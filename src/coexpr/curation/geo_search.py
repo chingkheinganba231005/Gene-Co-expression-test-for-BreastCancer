@@ -30,7 +30,10 @@ EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 GEO_FTP = "https://ftp.ncbi.nlm.nih.gov/geo/series"
 
 QUERY = (
-    '(breast cancer[All Fields] OR breast carcinoma[All Fields] OR breast neoplasms[MeSH Terms]) '
+    '(breast cancer[All Fields] OR breast carcinoma[All Fields] OR breast neoplasms[MeSH Terms] '
+    'OR breast tumor[All Fields] OR breast tumour[All Fields] OR mammary carcinoma[All Fields] '
+    'OR triple-negative[All Fields] OR triple negative[All Fields] OR TNBC[All Fields] '
+    'OR HER2-positive[All Fields] OR "HR-positive"[All Fields] OR "ER-positive"[All Fields]) '
     'AND "Homo sapiens"[Organism] '
     'AND "expression profiling by high throughput sequencing"[DataSet Type] '
     'AND gse[Entry Type] '
@@ -78,27 +81,68 @@ def series_dir(gse: str) -> str:
     return f"{GEO_FTP}/{gse[:-3]}nnn/{gse}"
 
 
-def fetch_matrix_header(gse: str) -> tuple[list[str], str | None]:
-    """Return the '!' header lines of the series matrix (stops at the data table)."""
-    url = f"{series_dir(gse)}/matrix/{gse}_series_matrix.txt.gz"
-    try:
-        r = requests.get(url, timeout=120, stream=True)
+def _get(url: str, stream: bool = False, tries: int = 5) -> requests.Response:
+    """GET with exponential backoff; NCBI returns XML/HTML error pages when throttled."""
+    for i in range(tries):
+        try:
+            r = requests.get(url, timeout=120, stream=stream)
+            if r.status_code in (429, 500, 502, 503, 504):
+                raise requests.HTTPError(f"HTTP {r.status_code}")
+            return r
+        except requests.RequestException:
+            if i == tries - 1:
+                raise
+            time.sleep(2 ** i + 1)
+    raise RuntimeError("unreachable")
+
+
+def _read_header_gz(url: str) -> list[str]:
+    for i in range(5):
+        r = _get(url, stream=True)
         if r.status_code != 200:
-            # multi-platform series use GSExxx-GPLyyy_series_matrix.txt.gz
-            idx = requests.get(f"{series_dir(gse)}/matrix/", timeout=60)
-            files = re.findall(r'href="(GSE[^"]+_series_matrix\.txt\.gz)"', idx.text)
-            if not files:
-                return [], f"no series matrix (HTTP {r.status_code})"
-            r = requests.get(f"{series_dir(gse)}/matrix/{files[0]}", timeout=120, stream=True)
-        lines = []
-        with gzip.GzipFile(fileobj=io.BufferedReader(r.raw)) as gz:
-            for raw in gz:
-                line = raw.decode("utf-8", "replace").rstrip("\n")
-                if line.startswith("!series_matrix_table_begin"):
-                    break
-                lines.append(line)
-        r.close()
-        return lines, None
+            raise FileNotFoundError(f"HTTP {r.status_code}")
+        lines: list[str] = []
+        try:
+            with gzip.GzipFile(fileobj=io.BufferedReader(r.raw)) as gz:
+                for raw in gz:
+                    line = raw.decode("utf-8", "replace").rstrip("\n")
+                    if line.startswith("!series_matrix_table_begin"):
+                        break
+                    lines.append(line)
+            return lines
+        except (OSError, EOFError):  # throttling page instead of gzip -> back off and retry
+            time.sleep(2 ** i + 1)
+        finally:
+            r.close()
+    raise OSError("not a gzip file after retries (throttled?)")
+
+
+def fetch_matrix_header(gse: str) -> tuple[list[str], str | None]:
+    """Return the '!' header lines of all series matrices of a series (stops at the data table).
+
+    Multi-platform series have one matrix per platform (GSExxx-GPLyyy_series_matrix.txt.gz);
+    their sample columns are concatenated.
+    """
+    try:
+        idx = _get(f"{series_dir(gse)}/matrix/")
+        files = sorted(set(re.findall(r'href="(GSE[^"]+_series_matrix\.txt\.gz)"', idx.text)))
+        if not files:
+            return [], f"no series matrix (HTTP {idx.status_code})"
+        merged: dict[str, list[str]] = {}
+        order: list[str] = []
+        for f in files:
+            for line in _read_header_gz(f"{series_dir(gse)}/matrix/{f}"):
+                key, _, rest = line.partition("\t")
+                if not key.startswith("!Sample"):
+                    continue
+                if key.startswith("!Sample_characteristics"):
+                    # characteristic rows repeat the key; keep them distinct per file+position
+                    key = f"{key}#{f}#{len([k for k in order if k.startswith(key + '#' + f)])}"
+                if key not in merged:
+                    merged[key] = []
+                    order.append(key)
+                merged[key].append(rest)
+        return [k.split("#")[0] + "\t" + "\t".join(merged[k]) for k in order], None
     except Exception as e:  # noqa: BLE001
         return [], f"matrix header error: {e}"
 
@@ -177,19 +221,37 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="data/curation/geo_screen.tsv")
     ap.add_argument("--min-patients", type=int, default=30)
+    ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--rescreen-errors", action="store_true",
+                    help="only re-screen rows of an existing --out table whose header fetch failed")
     args = ap.parse_args()
 
     ids = esearch(QUERY)
     print(f"GEO search hits: {len(ids)}", flush=True)
     sums = esummary(ids)
+    previous = None
+    if args.rescreen_errors and Path(args.out).exists():
+        previous = pd.read_csv(args.out, sep="\t")
+        bad = set(previous.loc[previous.reasons.fillna("").str.contains(
+            "matrix header error|no series matrix"), "gse"])
+        sums = [s for s in sums if s["accession"] in bad]
+        previous = previous[~previous.gse.isin(bad)]
+        print(f"re-screening {len(sums)} series with failed header fetch", flush=True)
+    elif Path(args.out).exists():
+        previous = pd.read_csv(args.out, sep="\t")
+        sums = [s for s in sums if s["accession"] not in set(previous.gse)]
+        print(f"screening {len(sums)} new series not in existing table", flush=True)
     rows = []
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=args.workers) as ex:
         futs = [ex.submit(screen, s, args.min_patients) for s in sums]
         for i, f in enumerate(as_completed(futs), 1):
             rows.append(f.result())
             if i % 25 == 0:
                 print(f"  screened {i}/{len(sums)}", flush=True)
-    df = pd.DataFrame(rows).sort_values(["decision", "n_samples"], ascending=[True, False])
+    df = pd.DataFrame(rows)
+    if previous is not None:
+        df = pd.concat([previous, df], ignore_index=True)
+    df = df.sort_values(["decision", "n_samples"], ascending=[True, False])
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(args.out, sep="\t", index=False)
     print(df["decision"].value_counts().to_string())
