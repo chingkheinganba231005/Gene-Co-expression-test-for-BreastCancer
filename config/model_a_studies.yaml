@@ -1,0 +1,88 @@
+# Model A: resistance = no pCR (residual disease) after neoadjuvant chemotherapy.
+# Every curation decision is recorded here; nothing is excluded outside this file.
+# label_map values: 1 = resistant (residual disease), 0 = sensitive (pCR).
+
+model: A
+label: "residual disease (no pCR / RCB-I..III) after standard neoadjuvant chemotherapy"
+
+studies:
+  GSE240671:
+    role: train
+    counts_file: GSE240671_raw_count_all_libraries.csv.gz   # tab-separated despite .csv
+    counts_type: raw_counts
+    gene_id_field: Identifier        # Ensembl ID embedded in an ensembl.org URL
+    preservation: unknown        # TODO confirm from paper
+    sample_filter: {"timing biopsies": "pre-surgery"}
+    patient_field: "patient id"
+    label_field: "rcb category"
+    label_map: {"no residual disease": 0, "minimal residual disease": 1,
+                "moderate residual disease": 1, "extensive residual disease": 1}
+    pcr_definition: RCB
+    subtype_field: "molecular category"
+    batch_field: "sequencing batch"
+    notes: "27 post-surgery samples excluded (WRONG_TIMEPOINT)."
+
+  GSE192341:
+    role: train
+    counts_file: GSE192341_processed_data.txt.gz
+    counts_type: raw_counts       # integer counts despite file name; verified by integrity check
+    preservation: unknown
+    patient_field: sample_title
+    label_field: "pathological complete response (pcr)"
+    label_map: {"pCR": 0, "No pCR": 1}
+    pcr_definition: unknown
+    subtype_field: subtype
+
+  GSE280902:
+    role: train
+    counts_file: GSE280902_RawDataMichelleFirstPaper.txt.gz
+    counts_type: raw_counts
+    preservation: FFPE
+    sample_filter: {"biopsy time": "Baseline"}
+    patient_field: sample_title
+    label_field: "treatment response"
+    label_map: {"Complete": 0, "No Response": 1}
+    pcr_definition: "ypT0/is ypN0"
+    subtype_field: "molecular subtype"
+    flags: [FFPE, balanced_case_control_selection]
+    notes: "Columns X138B_S11 / X205B_S12 do not match titles B138_S11 / B205_S12; not guessed, excluded."
+
+  GSE341672:
+    role: train
+    counts_file: GSE341672_MEDIOLA_gene_counts.tsv.gz
+    counts_type: expected_counts     # fractional (RSEM-style); rounded before DESeq2
+    preservation: fresh_frozen
+    sample_filter: {"timepoint": "baseline (pre-treatment)", "qc status": "pass"}
+    patient_field: "patient id"
+    label_field: "pathologic complete response"
+    label_map: {"yes": 0, "no": 1}
+    pcr_definition: unknown
+    subtype_fixed: "TNBC/ER-low"
+    batch_field: batch
+    flags: [window_olaparib_durvalumab_before_NAC, batch2_reduced_RNA_quality]
+
+  GSE163882:
+    role: train
+    counts_type: reprocess_from_fastq   # supplementary file is TPM only; reads public on ENA (SRP299609)
+    ena_study: SRP299609
+    label_field: "response to nac"
+    label_map: {"pCR": 0, "RD": 1}
+    status: pending_reprocessing
+
+  GSE164458:
+    role: external_test                 # BrighTNess; log2 processed only, reads controlled
+    counts_file: GSE164458_BrighTNess_RNAseq_log2_Processed_ASTOR.txt.gz
+    counts_type: log2_processed
+    id_regex: '^(\d+)_RNAseq$'
+    label_field: pathologic_complete_response
+    label_map: {"pCR": 0, "RD": 1}
+    subtype_fixed: TNBC
+    notes: "Never used for fitting anything. Scored only with rank-based pathway scores."
+
+excluded:
+  GSE243375: {reason: WRONG_TREATMENT, detail: "T-DM1 + pertuzumab without standard chemotherapy (130 patients)"}
+  GSE207248: {reason: TOO_FEW, detail: "22 patients (pre-treatment)"}
+  GSE191127: {reason: TOO_FEW, detail: "20 patients"}
+  GSE201085: {reason: WRONG_TISSUE, detail: "PBMC blood; keep for future blood-based phase"}
+  GSE309004: {reason: TOO_FEW, detail: "single class (non-responders only)"}
+  GSE145325: {reason: WRONG_TREATMENT, detail: "neoadjuvant letrozole (endocrine only)"}

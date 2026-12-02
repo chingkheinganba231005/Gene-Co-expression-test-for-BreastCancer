@@ -1,0 +1,910 @@
+gse	gsm	sample_title	patient	role	label	subtype	preservation	batch_within_study	count_column	include	reason
+GSE240671	GSM7707262	primary mammary tumor, pre-treatment, Patient1	R01_UCL	train	1.0	Luminal B	unknown	batch_oct_2019	A_NAC_01	True	
+GSE240671	GSM7707263	primary mammary tumor, pre-treatment, Patient2	R02_UCL	train	1.0	TNBC	unknown	batch_oct_2019	A_NAC_02	True	
+GSE240671	GSM7707264	primary mammary tumor, pre-treatment, Patient3	R03_UCL	train	1.0	Luminal B	unknown	batch_oct_2019	A_NAC_03	True	
+GSE240671	GSM7707265	primary mammary tumor, pre-treatment, Patient4	R04_UCL	train	1.0	Luminal A	unknown	batch_oct_2019	A_NAC_04	True	
+GSE240671	GSM7707266	primary mammary tumor, pre-treatment, Patient5	R05_UCL	train	1.0	Luminal B	unknown	batch_oct_2019	A_NAC_05	True	
+GSE240671	GSM7707267	primary mammary tumor, pre-treatment, Patient6	R06_UCL	train	1.0	HER2+_HR+	unknown	batch_oct_2019	A_NAC_06	True	
+GSE240671	GSM7707268	primary mammary tumor, pre-treatment, Patient7	R07_UCL	train	0.0	TNBC	unknown	batch_oct_2019	A_NAC_07	True	
+GSE240671	GSM7707269	primary mammary tumor, pre-treatment, Patient8	R08_UCL	train	1.0	Luminal B	unknown	batch_oct_2019	A_NAC_08	True	
+GSE240671	GSM7707270	primary mammary tumor, pre-treatment, Patient9	R09_UCL	train	1.0	HER2+_HR+	unknown	batch_oct_2019	A_NAC_09	True	
+GSE240671	GSM7707271	primary mammary tumor, pre-treatment, Patient10	R10_UCL	train	1.0	Luminal B	unknown	batch_oct_2019	A_NAC_10	True	
+GSE240671	GSM7707272	primary mammary tumor, pre-treatment, Patient11	R11_UCL	train	1.0	TNBC	unknown	batch_dec_2021	A_NAC_11	True	
+GSE240671	GSM7707273	primary mammary tumor, pre-treatment, Patient12	R12_UCL	train	1.0	Luminal A	unknown	batch_oct_2019	A_NAC_12	True	
+GSE240671	GSM7707274	primary mammary tumor, pre-treatment, Patient13	R13_UCL	train	1.0	TNBC	unknown	batch_oct_2019	A_NAC_13	True	
+GSE240671	GSM7707275	primary mammary tumor, pre-treatment, Patient14	R14_UCL	train	1.0	HER2+_HR+	unknown	batch_oct_2019	A_NAC_14	True	
+GSE240671	GSM7707276	primary mammary tumor, pre-treatment, Patient15	R15_UCL	train	0.0	Luminal B	unknown	batch_oct_2019	A_NAC_15	True	
+GSE240671	GSM7707277	primary mammary tumor, pre-treatment, Patient16	R16_UCL	train	0.0	HER2+	unknown	batch_oct_2019	A_NAC_16	True	
+GSE240671	GSM7707278	primary mammary tumor, pre-treatment, Patient17	R17_UCL	train	1.0	HER2+_HR+	unknown	batch_oct_2019	A_NAC_17	True	
+GSE240671	GSM7707279	primary mammary tumor, pre-treatment, Patient18	R18_UCL	train	1.0	TNBC	unknown	batch_oct_2019	A_NAC_18	True	
+GSE240671	GSM7707280	primary mammary tumor, pre-treatment, Patient19	R19_UCL	train	1.0	HER2+_HR+	unknown	batch_oct_2019	A_NAC_19	True	
+GSE240671	GSM7707281	primary mammary tumor, pre-treatment, Patient20	R20_UCL	train	1.0	HER2+_HR+	unknown	batch_oct_2019	A_NAC_20	True	
+GSE240671	GSM7707282	primary mammary tumor, pre-treatment, Patient21	R21_UCL	train	1.0	TNBC	unknown	batch_oct_2019	A_NAC_21	True	
+GSE240671	GSM7707283	primary mammary tumor, pre-treatment, Patient22	R22_UCL	train	1.0	Luminal B	unknown	batch_oct_2019	A_NAC_22	True	
+GSE240671	GSM7707284	primary mammary tumor, pre-treatment, Patient23	R23_UCL	train	1.0	Luminal B	unknown	batch_oct_2019	A_NAC_23	True	
+GSE240671	GSM7707285	primary mammary tumor, pre-treatment, Patient24	R24G_UCL	train	1.0	Luminal B	unknown	batch_oct_2019	A_NAC_24	True	
+GSE240671	GSM7707286	primary mammary tumor, pre-treatment, Patient25	R25_UCL	train	0.0	TNBC	unknown	batch_oct_2019	A_NAC_25	True	
+GSE240671	GSM7707287	primary mammary tumor, pre-treatment, Patient26	R26_UCL	train	0.0	HER2+	unknown	batch_oct_2019	A_NAC_26	True	
+GSE240671	GSM7707288	primary mammary tumor, pre-treatment, Patient27	R27_UCL	train	1.0	TNBC	unknown	batch_oct_2019	A_NAC_27	True	
+GSE240671	GSM7707289	primary mammary tumor, pre-treatment, Patient28	R28_UCL	train	1.0	Luminal B	unknown	batch_oct_2019	A_NAC_28	True	
+GSE240671	GSM7707290	primary mammary tumor, pre-treatment, Patient29	R29_UCL	train	1.0	TNBC	unknown	batch_oct_2019	A_NAC_29	True	
+GSE240671	GSM7707291	primary mammary tumor, pre-treatment, Patient30	R30_UCL	train	1.0	HER2+_HR+	unknown	batch_oct_2019	A_NAC_30	True	
+GSE240671	GSM7707292	primary mammary tumor, pre-treatment, Patient31	R31_UCL	train	1.0	Luminal B	unknown	batch_oct_2019	A_NAC_31	True	
+GSE240671	GSM7707293	primary mammary tumor, pre-treatment, Patient32	R32_UCL	train	1.0	Luminal A	unknown	batch_oct_2019	A_NAC_32	True	
+GSE240671	GSM7707294	primary mammary tumor, pre-treatment, Patient33	R33_UCL	train	1.0	Luminal B	unknown	batch_oct_2019	A_NAC_33	True	
+GSE240671	GSM7707295	primary mammary tumor, pre-treatment, Patient34	R34_UCL	train	0.0	TNBC	unknown	batch_oct_2019	A_NAC_34	True	
+GSE240671	GSM7707296	primary mammary tumor, pre-treatment, Patient35	R35_UCL	train	1.0	HER2+_HR+	unknown	batch_oct_2019	A_NAC_35	True	
+GSE240671	GSM7707297	primary mammary tumor, pre-treatment, Patient36	R36_UCL	train	0.0	HER2+	unknown	batch_dec_2021	A_NAC_36	True	
+GSE240671	GSM7707298	primary mammary tumor, pre-treatment, Patient37	R37_UCL	train	1.0	Luminal A	unknown	batch_oct_2019	A_NAC_37	True	
+GSE240671	GSM7707299	primary mammary tumor, pre-treatment, Patient38	R38_UCL	train	1.0	Luminal B	unknown	batch_oct_2019	A_NAC_38	True	
+GSE240671	GSM7707300	primary mammary tumor, pre-treatment, Patient39	R39_UCL	train	1.0	Luminal B	unknown	batch_dec_2021	A_NAC_39	True	
+GSE240671	GSM7707301	primary mammary tumor, pre-treatment, Patient40	R40_UCL	train	1.0	Luminal B	unknown	batch_oct_2019	A_NAC_40	True	
+GSE240671	GSM7707302	residual primary mammary tumor, post-treatment, Patient1	R01_UCL	train	1.0	Luminal B	unknown	batch_dec_2022	PO_NAC_01	False	WRONG_TIMEPOINT
+GSE240671	GSM7707303	residual primary mammary tumor, post-treatment, Patient2	R02_UCL	train	1.0	TNBC	unknown	batch_dec_2022	PO_NAC_02	False	WRONG_TIMEPOINT
+GSE240671	GSM7707304	residual primary mammary tumor, post-treatment, Patient3	R03_UCL	train	1.0	Luminal B	unknown	batch_dec_2022	PO_NAC_03	False	WRONG_TIMEPOINT
+GSE240671	GSM7707305	residual primary mammary tumor, post-treatment, Patient6	R06_UCL	train	1.0	HER2+_HR+	unknown	batch_dec_2022	PO_NAC_05	False	WRONG_TIMEPOINT
+GSE240671	GSM7707306	residual primary mammary tumor, post-treatment, Patient8	R08_UCL	train	1.0	Luminal B	unknown	batch_dec_2022	PO_NAC_06	False	WRONG_TIMEPOINT
+GSE240671	GSM7707307	residual primary mammary tumor, post-treatment, Patient11	R11_UCL	train	1.0	TNBC	unknown	batch_dec_2022	PO_NAC_08	False	WRONG_TIMEPOINT
+GSE240671	GSM7707308	residual primary mammary tumor, post-treatment, Patient12	R12_UCL	train	1.0	Luminal A	unknown	batch_dec_2022	PO_NAC_09	False	WRONG_TIMEPOINT
+GSE240671	GSM7707309	residual primary mammary tumor, post-treatment, Patient13	R13_UCL	train	1.0	TNBC	unknown	batch_dec_2022	PO_NAC_10	False	WRONG_TIMEPOINT
+GSE240671	GSM7707310	residual primary mammary tumor, post-treatment, Patient14	R14_UCL	train	1.0	HER2+_HR+	unknown	batch_dec_2022	PO_NAC_11	False	WRONG_TIMEPOINT
+GSE240671	GSM7707311	residual primary mammary tumor, post-treatment, Patient20	R20_UCL	train	1.0	HER2+_HR+	unknown	batch_dec_2022	PO_NAC_13	False	WRONG_TIMEPOINT
+GSE240671	GSM7707312	residual primary mammary tumor, post-treatment, Patient22	R22_UCL	train	1.0	Luminal B	unknown	batch_dec_2022	PO_NAC_14	False	WRONG_TIMEPOINT
+GSE240671	GSM7707313	residual primary mammary tumor, post-treatment, Patient23	R23_UCL	train	1.0	Luminal B	unknown	batch_dec_2022	PO_NAC_15	False	WRONG_TIMEPOINT
+GSE240671	GSM7707314	residual primary mammary tumor, post-treatment, Patient27	R27_UCL	train	1.0	TNBC	unknown	batch_dec_2022	PO_NAC_18	False	WRONG_TIMEPOINT
+GSE240671	GSM7707315	residual primary mammary tumor, post-treatment, Patient28	R28_UCL	train	1.0	Luminal B	unknown	batch_dec_2022	PO_NAC_19	False	WRONG_TIMEPOINT
+GSE240671	GSM7707316	residual primary mammary tumor, post-treatment, Patient29	R29_UCL	train	1.0	TNBC	unknown	batch_dec_2022	PO_NAC_20	False	WRONG_TIMEPOINT
+GSE240671	GSM7707317	residual primary mammary tumor, post-treatment, Patient30	R30_UCL	train	1.0	HER2+_HR+	unknown	batch_dec_2022	PO_NAC_21	False	WRONG_TIMEPOINT
+GSE240671	GSM7707318	residual primary mammary tumor, post-treatment, Patient31	R31_UCL	train	1.0	Luminal B	unknown	batch_dec_2022	PO_NAC_22	False	WRONG_TIMEPOINT
+GSE240671	GSM7707319	residual primary mammary tumor, post-treatment, Patient37	R37_UCL	train	1.0	Luminal A	unknown	batch_dec_2022	PO_NAC_25	False	WRONG_TIMEPOINT
+GSE240671	GSM7707320	residual primary mammary tumor, post-treatment, Patient38	R38_UCL	train	1.0	Luminal B	unknown	batch_dec_2022	PO_NAC_26	False	WRONG_TIMEPOINT
+GSE240671	GSM7707321	residual primary mammary tumor, post-treatment, Patient39	R39_UCL	train	1.0	Luminal B	unknown	batch_dec_2022	PO_NAC_27	False	WRONG_TIMEPOINT
+GSE240671	GSM7707322	residual primary mammary tumor, post-treatment, Patient43	P04_UCL	train	1.0	Luminal B	unknown	batch_dec_2022	PO_NAC_29	False	WRONG_TIMEPOINT
+GSE240671	GSM7707323	residual primary mammary tumor, post-treatment, Patient44	P05_UCL	train	1.0	Luminal B	unknown	batch_dec_2022	PO_NAC_30	False	WRONG_TIMEPOINT
+GSE240671	GSM7707324	residual primary mammary tumor, post-treatment, Patient50	P12_UCL	train	1.0	HER2+	unknown	batch_dec_2022	PO_NAC_31	False	WRONG_TIMEPOINT
+GSE240671	GSM7707325	residual primary mammary tumor, post-treatment, Patient83	P49_UCL	train	1.0	HER2+_HR+	unknown	batch_dec_2022	PO_NAC_38	False	WRONG_TIMEPOINT
+GSE240671	GSM7707326	residual primary mammary tumor, post-treatment, Patient89	P56_UCL	train	1.0	TNBC	unknown	batch_dec_2022	PO_NAC_40	False	WRONG_TIMEPOINT
+GSE240671	GSM7707327	residual primary mammary tumor, post-treatment, Patient90	P59_UCL	train	1.0	Luminal B	unknown	batch_dec_2022	PO_NAC_42	False	WRONG_TIMEPOINT
+GSE240671	GSM7707328	residual primary mammary tumor, post-treatment, Patient92	P62_UCL	train	1.0	Luminal B	unknown	batch_dec_2022	PO_NAC_43	False	WRONG_TIMEPOINT
+GSE240671	GSM7707329	primary mammary tumor, pre-treatment, Patient41	P01_UCL	train	0.0	TNBC	unknown	batch_dec_2021	V_NAC_01	True	
+GSE240671	GSM7707330	primary mammary tumor, pre-treatment, Patient42	P02_UCL	train	0.0	TNBC	unknown	batch_dec_2022	V_NAC_02	True	
+GSE240671	GSM7707331	primary mammary tumor, pre-treatment, Patient43	P04_UCL	train	1.0	Luminal B	unknown	batch_dec_2021	V_NAC_03	False	REPLICATE
+GSE240671	GSM7707332	primary mammary tumor, pre-treatment, Patient44	P05_UCL	train	1.0	Luminal B	unknown	batch_dec_2021	V_NAC_04	False	REPLICATE
+GSE240671	GSM7707333	primary mammary tumor, pre-treatment, Patient45	P06_UCL	train	1.0	Luminal A	unknown	batch_dec_2021	V_NAC_05	True	
+GSE240671	GSM7707334	primary mammary tumor, pre-treatment, Patient46	P07_UCL	train	0.0	HER2+	unknown	batch_dec_2021	V_NAC_06	True	
+GSE240671	GSM7707335	primary mammary tumor, pre-treatment, Patient47	P08_UCL	train	0.0	Luminal B	unknown	batch_dec_2021	V_NAC_07	True	
+GSE240671	GSM7707336	primary mammary tumor, pre-treatment, Patient48	P09_UCL	train	1.0	Luminal B	unknown	batch_dec_2021	V_NAC_08	True	
+GSE240671	GSM7707337	primary mammary tumor, pre-treatment, Patient49	P11_UCL	train	0.0	TNBC	unknown	batch_dec_2021	V_NAC_09	True	
+GSE240671	GSM7707338	primary mammary tumor, pre-treatment, Patient50	P12_UCL	train	1.0	HER2+	unknown	batch_dec_2021	V_NAC_10	False	REPLICATE
+GSE240671	GSM7707339	primary mammary tumor, pre-treatment, Patient51	P13_UCL	train	0.0	HER2+	unknown	batch_dec_2021	V_NAC_11	True	
+GSE240671	GSM7707340	primary mammary tumor, pre-treatment, Patient52	P14_UCL	train	0.0	HER2+	unknown	batch_dec_2021	V_NAC_12	True	
+GSE240671	GSM7707341	primary mammary tumor, pre-treatment, Patient53	P15_UCL	train	0.0	HER2+_HR+	unknown	batch_dec_2021	V_NAC_13	True	
+GSE240671	GSM7707342	primary mammary tumor, pre-treatment, Patient54	P16_UCL	train	1.0	TNBC	unknown	batch_dec_2021	V_NAC_14	True	
+GSE240671	GSM7707343	primary mammary tumor, pre-treatment, Patient55	P17_UCL	train	0.0	HER2+_HR+	unknown	batch_dec_2022	V_NAC_15	True	
+GSE240671	GSM7707344	primary mammary tumor, pre-treatment, Patient56	P18_UCL	train	1.0	Luminal B	unknown	batch_dec_2021	V_NAC_16	True	
+GSE240671	GSM7707345	primary mammary tumor, pre-treatment, Patient57	P19_UCL	train	0.0	Luminal B	unknown	batch_dec_2021	V_NAC_17	True	
+GSE240671	GSM7707346	primary mammary tumor, pre-treatment, Patient58	P21_UCL	train	1.0	Luminal B	unknown	batch_dec_2021	V_NAC_18	True	
+GSE240671	GSM7707347	primary mammary tumor, pre-treatment, Patient59	P22_UCL	train	0.0	HER2+	unknown	batch_dec_2021	V_NAC_19	True	
+GSE240671	GSM7707348	primary mammary tumor, pre-treatment, Patient60	P23_UCL	train	0.0	HER2+_HR+	unknown	batch_dec_2021	V_NAC_20	True	
+GSE240671	GSM7707349	primary mammary tumor, pre-treatment, Patient61	P25_UCL	train	0.0	HER2+	unknown	batch_dec_2021	V_NAC_21	True	
+GSE240671	GSM7707350	primary mammary tumor, pre-treatment, Patient62	P26_UCL	train	1.0	HER2+	unknown	batch_dec_2021	V_NAC_22	True	
+GSE240671	GSM7707351	primary mammary tumor, pre-treatment, Patient63	P27_UCL	train	1.0	TNBC	unknown	batch_dec_2021	V_NAC_23	True	
+GSE240671	GSM7707352	primary mammary tumor, pre-treatment, Patient64	P28_UCL	train	0.0	HER2+_HR+	unknown	batch_dec_2021	V_NAC_24	True	
+GSE240671	GSM7707353	primary mammary tumor, pre-treatment, Patient65	P30_UCL	train	1.0	HER2+_HR+	unknown	batch_dec_2021	V_NAC_25	True	
+GSE240671	GSM7707354	primary mammary tumor, pre-treatment, Patient66	P31_UCL	train	0.0	TNBC	unknown	batch_dec_2021	V_NAC_26	True	
+GSE240671	GSM7707355	primary mammary tumor, pre-treatment, Patient67	P32_UCL	train	0.0	TNBC	unknown	batch_dec_2021	V_NAC_27	True	
+GSE240671	GSM7707356	primary mammary tumor, pre-treatment, Patient68	P34_UCL	train	0.0	HER2+_HR+	unknown	batch_dec_2021	V_NAC_29	True	
+GSE240671	GSM7707357	primary mammary tumor, pre-treatment, Patient69	P35_UCL	train	0.0	Luminal B	unknown	batch_dec_2021	V_NAC_30	True	
+GSE240671	GSM7707358	primary mammary tumor, pre-treatment, Patient70	P36_UCL	train	0.0	TNBC	unknown	batch_dec_2021	V_NAC_31	True	
+GSE240671	GSM7707359	primary mammary tumor, pre-treatment, Patient71	P37_UCL	train	1.0	TNBC	unknown	batch_dec_2021	V_NAC_32	True	
+GSE240671	GSM7707360	primary mammary tumor, pre-treatment, Patient72	P38D_UCL	train	1.0	Luminal B	unknown	batch_dec_2021	V_NAC_33	True	
+GSE240671	GSM7707361	primary mammary tumor, pre-treatment, Patient73	P38G_UCL	train	0.0	HER2+_HR+	unknown	batch_dec_2021	V_NAC_34	True	
+GSE240671	GSM7707362	primary mammary tumor, pre-treatment, Patient74	P39_UCL	train	1.0	TNBC	unknown	batch_dec_2021	V_NAC_35	True	
+GSE240671	GSM7707363	primary mammary tumor, pre-treatment, Patient75	P40_UCL	train	1.0	HER2+	unknown	batch_dec_2022	V_NAC_36	True	
+GSE240671	GSM7707364	primary mammary tumor, pre-treatment, Patient76	P41_UCL	train	1.0	Luminal B	unknown	batch_dec_2021	V_NAC_37	True	
+GSE240671	GSM7707365	primary mammary tumor, pre-treatment, Patient77	P43_UCL	train	0.0	TNBC	unknown	batch_dec_2021	V_NAC_38	True	
+GSE240671	GSM7707366	primary mammary tumor, pre-treatment, Patient78	P44_UCL	train	1.0	TNBC	unknown	batch_dec_2021	V_NAC_39	True	
+GSE240671	GSM7707367	primary mammary tumor, pre-treatment, Patient79	P45_UCL	train	0.0	TNBC	unknown	batch_dec_2021	V_NAC_40	True	
+GSE240671	GSM7707368	primary mammary tumor, pre-treatment, Patient80	P46_UCL	train	0.0	TNBC	unknown	batch_dec_2021	V_NAC_41	True	
+GSE240671	GSM7707369	primary mammary tumor, pre-treatment, Patient81	P47_UCL	train	0.0	TNBC	unknown	batch_dec_2021	V_NAC_42	True	
+GSE240671	GSM7707370	primary mammary tumor, pre-treatment, Patient82	P48_UCL	train	0.0	TNBC	unknown	batch_dec_2022	V_NAC_43	True	
+GSE240671	GSM7707371	primary mammary tumor, pre-treatment, Patient83	P49_UCL	train	1.0	HER2+_HR+	unknown	batch_dec_2021	V_NAC_44	False	REPLICATE
+GSE240671	GSM7707372	primary mammary tumor, pre-treatment, Patient84	P50_UCL	train	0.0	HER2+_HR+	unknown	batch_dec_2021	V_NAC_45	True	
+GSE240671	GSM7707373	primary mammary tumor, pre-treatment, Patient85	P51_UCL	train	0.0	Luminal B	unknown	batch_dec_2021	V_NAC_46	True	
+GSE240671	GSM7707374	primary mammary tumor, pre-treatment, Patient86	P52_UCL	train	0.0	HER2+	unknown	batch_dec_2021	V_NAC_47	True	
+GSE240671	GSM7707375	primary mammary tumor, pre-treatment, Patient87	P53_UCL	train	1.0	HER2+	unknown	batch_dec_2021	V_NAC_48	True	
+GSE240671	GSM7707376	primary mammary tumor, pre-treatment, Patient88	P55_UCL	train	1.0	HER2+_HR+	unknown	batch_dec_2021	V_NAC_50	True	
+GSE240671	GSM7707377	primary mammary tumor, pre-treatment, Patient89	P56_UCL	train	1.0	TNBC	unknown	batch_dec_2022	V_NAC_51	False	REPLICATE
+GSE240671	GSM7707378	primary mammary tumor, pre-treatment, Patient90	P59_UCL	train	1.0	Luminal B	unknown	batch_dec_2021	V_NAC_52	False	REPLICATE
+GSE240671	GSM7707379	primary mammary tumor, pre-treatment, Patient91	P61_UCL	train	0.0	HER2+	unknown	batch_dec_2022	V_NAC_54	True	
+GSE240671	GSM7707380	primary mammary tumor, pre-treatment, Patient92	P62_UCL	train	1.0	Luminal B	unknown	batch_dec_2022	V_NAC_55	False	REPLICATE
+GSE240671	GSM7707381	primary mammary tumor, pre-treatment, Patient93	P64_UCL	train	1.0	HER2+_HR+	unknown	batch_dec_2022	V_NAC_57	True	
+GSE240671	GSM7707382	primary mammary tumor, pre-treatment, Patient94	P65_UCL	train	1.0	Luminal B	unknown	batch_dec_2022	V_NAC_58	True	
+GSE240671	GSM7707383	primary mammary tumor, pre-treatment, Patient95	P66_UCL	train	0.0	HER2+	unknown	batch_dec_2022	V_NAC_59	True	
+GSE192341	GSM5745082	2123	2123	train	1.0	TN	unknown		2123	True	
+GSE192341	GSM5745083	2288	2288	train	1.0	LUM	unknown		2288	True	
+GSE192341	GSM5745084	2292	2292	train	1.0	LUM	unknown		2292	True	
+GSE192341	GSM5745085	2300	2300	train	1.0	LUM	unknown		2300	True	
+GSE192341	GSM5745086	2303	2303	train	0.0	TN	unknown		2303	True	
+GSE192341	GSM5745087	2311	2311	train	1.0	TN	unknown		2311	True	
+GSE192341	GSM5745088	2312	2312	train	0.0	TN	unknown		2312	True	
+GSE192341	GSM5745089	2313	2313	train	0.0	TN	unknown		2313	True	
+GSE192341	GSM5745090	2328	2328	train	1.0	TN	unknown		2328	True	
+GSE192341	GSM5745091	2334	2334	train	1.0	LUM	unknown		2334	True	
+GSE192341	GSM5745092	2337	2337	train	1.0	TN	unknown		2337	True	
+GSE192341	GSM5745093	2340	2340	train	1.0	LUM	unknown		2340	True	
+GSE192341	GSM5745094	2347	2347	train	0.0	TN	unknown		2347	True	
+GSE192341	GSM5745095	2351	2351	train	1.0	TN	unknown		2351	True	
+GSE192341	GSM5745096	2352	2352	train	1.0	TN	unknown		2352	True	
+GSE192341	GSM5745097	2354	2354	train	1.0	LUM	unknown		2354	True	
+GSE192341	GSM5745098	2376	2376	train	1.0	LUM	unknown		2376	True	
+GSE192341	GSM5745099	2377	2377	train	0.0	TN	unknown		2377	True	
+GSE192341	GSM5745100	2381	2381	train	1.0	LUM	unknown		2381	True	
+GSE192341	GSM5745101	2383	2383	train	1.0	LUM	unknown		2383	True	
+GSE192341	GSM5745102	2390	2390	train	0.0	TN	unknown		2390	True	
+GSE192341	GSM5745103	2393	2393	train	0.0	TN	unknown		2393	True	
+GSE192341	GSM5745104	2396	2396	train	1.0	TN	unknown		2396	True	
+GSE192341	GSM5745105	2398	2398	train	1.0	LUM	unknown		2398	True	
+GSE192341	GSM5745106	2400	2400	train	1.0	TN	unknown		2400	True	
+GSE192341	GSM5745107	2401	2401	train	1.0	TN	unknown		2401	True	
+GSE192341	GSM5745108	2402	2402	train	1.0	LUM	unknown		2402	True	
+GSE192341	GSM5745109	2407	2407	train	0.0	TN	unknown		2407	True	
+GSE192341	GSM5745110	2412	2412	train	0.0	TN	unknown		2412	True	
+GSE192341	GSM5745111	2416	2416	train	1.0	LUM	unknown		2416	True	
+GSE192341	GSM5745112	2419	2419	train	1.0	LUM	unknown		2419	True	
+GSE192341	GSM5745113	2420	2420	train	1.0	TN	unknown		2420	True	
+GSE192341	GSM5745114	2432	2432	train	1.0	LUM	unknown		2432	True	
+GSE192341	GSM5745115	2435	2435	train	1.0	LUM	unknown		2435	True	
+GSE192341	GSM5745116	2442	2442	train	0.0	TN	unknown		2442	True	
+GSE192341	GSM5745117	2443	2443	train	1.0	LUM	unknown		2443	True	
+GSE192341	GSM5745118	2444	2444	train	1.0	TN	unknown		2444	True	
+GSE192341	GSM5745119	2445	2445	train	1.0	LUM	unknown		2445	True	
+GSE192341	GSM5745120	2448	2448	train	0.0	TN	unknown		2448	True	
+GSE192341	GSM5745121	2449	2449	train	1.0	LUM	unknown		2449	True	
+GSE192341	GSM5745122	2453	2453	train	0.0	TN	unknown		2453	True	
+GSE192341	GSM5745123	2455	2455	train	1.0	LUM	unknown		2455	True	
+GSE192341	GSM5745124	2463	2463	train	1.0	TN	unknown		2463	True	
+GSE192341	GSM5745125	2472	2472	train	1.0	TN	unknown		2472	True	
+GSE192341	GSM5745126	2473	2473	train	0.0	TN	unknown		2473	True	
+GSE192341	GSM5745127	2479	2479	train	1.0	LUM	unknown		2479	True	
+GSE192341	GSM5745128	2483	2483	train	0.0	TN	unknown		2483	True	
+GSE192341	GSM5745129	2486	2486	train	1.0	LUM	unknown		2486	True	
+GSE192341	GSM5745130	2489	2489	train	1.0	LUM	unknown		2489	True	
+GSE192341	GSM5745131	2490	2490	train	1.0	TN	unknown		2490	True	
+GSE192341	GSM5745132	2491	2491	train	1.0	TN	unknown		2491	True	
+GSE192341	GSM5745133	2492	2492	train	1.0	TN	unknown		2492	True	
+GSE192341	GSM5745134	2498	2498	train	1.0	TN	unknown		2498	True	
+GSE192341	GSM5745135	2499	2499	train	1.0	LUM	unknown		2499	True	
+GSE192341	GSM5745136	2500	2500	train	1.0	LUM	unknown		2500	True	
+GSE192341	GSM5745137	2502	2502	train	0.0	LUM	unknown		2502	True	
+GSE192341	GSM5745138	2509	2509	train	1.0	TN	unknown		2509	True	
+GSE192341	GSM5745139	2512	2512	train		TN	unknown		2512	False	NO_OUTCOME
+GSE192341	GSM5745140	2514	2514	train	1.0	TN	unknown		2514	True	
+GSE192341	GSM5745141	2519	2519	train	0.0	TN	unknown		2519	True	
+GSE192341	GSM5745142	2532	2532	train	0.0	TN	unknown		2532	True	
+GSE192341	GSM5745143	2537	2537	train	1.0	TN	unknown		2537	True	
+GSE192341	GSM5745144	2538	2538	train	1.0	TN	unknown		2538	True	
+GSE192341	GSM5745145	2541	2541	train	1.0	TN	unknown		2541	True	
+GSE192341	GSM5745146	2546	2546	train	1.0	LUM	unknown		2546	True	
+GSE192341	GSM5745147	2549	2549	train	1.0	LUM	unknown		2549	True	
+GSE192341	GSM5745148	2555	2555	train	1.0	LUM	unknown		2555	True	
+GSE192341	GSM5745149	2556	2556	train	1.0	LUM	unknown		2556	True	
+GSE192341	GSM5745150	2563	2563	train	1.0	TN	unknown		2563	True	
+GSE192341	GSM5745151	2565	2565	train	1.0	LUM	unknown		2565	True	
+GSE192341	GSM5745152	2571	2571	train	0.0	LUM	unknown		2571	True	
+GSE192341	GSM5745153	2589	2589	train	1.0	LUM	unknown		2589	True	
+GSE192341	GSM5745154	2605	2605	train	0.0	LUM	unknown		2605	True	
+GSE192341	GSM5745155	2608	2608	train	1.0	TN	unknown		2608	True	
+GSE192341	GSM5745156	2623	2623	train	1.0	LUM	unknown		2623	True	
+GSE192341	GSM5745157	2644	2644	train	1.0	TN	unknown		2644	True	
+GSE192341	GSM5745158	2665	2665	train	1.0	TN	unknown		2665	True	
+GSE192341	GSM5745159	2666	2666	train	0.0	TN	unknown		2666	True	
+GSE192341	GSM5745160	2673	2673	train	1.0	TN	unknown		2673	True	
+GSE192341	GSM5745161	2675	2675	train	1.0	TN	unknown		2675	True	
+GSE192341	GSM5745162	2688	2688	train	1.0	TN	unknown		2688	True	
+GSE192341	GSM5745163	2694	2694	train	0.0	TN	unknown		2694	True	
+GSE192341	GSM5745164	2699	2699	train	1.0	LUM	unknown		2699	True	
+GSE192341	GSM5745165	2701	2701	train	0.0	TN	unknown		2701	True	
+GSE192341	GSM5745166	2711	2711	train		TN	unknown		2711	False	NO_OUTCOME
+GSE192341	GSM5745167	2731	2731	train	0.0	TN	unknown		2731	True	
+GSE192341	GSM5745168	2735	2735	train	0.0	TN	unknown		2735	True	
+GSE280902	GSM8607304	014B-Tn_S14	014B-Tn_S14	train	1.0	TNBC	FFPE		X014B-Tn_S14	True	
+GSE280902	GSM8607305	018B-Bp-C_S12	018B-Bp-C_S12	train	0.0	LumBHer2+	FFPE		X018B-Bp-C_S12	True	
+GSE280902	GSM8607306	047B-Bn-C_S3	047B-Bn-C_S3	train	0.0	LumBHer2-	FFPE		X047B-Bn-C_S3	True	
+GSE280902	GSM8607307	050B-A_S9	050B-A_S9	train	1.0	LumA	FFPE		X050B-A_S9	True	
+GSE280902	GSM8607308	051B-Bn-C_S4	051B-Bn-C_S4	train	0.0	LumBHer2-	FFPE		X051B-Bn-C_S4	True	
+GSE280902	GSM8607309	058-B_S1	058-B_S1	train	0.0	TNBC	FFPE		X058-B_S1	True	
+GSE280902	GSM8607310	065BBn-C_S9	065BBn-C_S9	train	0.0	LumBHer2-	FFPE		X065BBn-C_S9	True	
+GSE280902	GSM8607311	066-B_S3	066-B_S3	train	1.0	LumBHer2-	FFPE		X066-B_S3	True	
+GSE280902	GSM8607312	069B_S4	069B_S4	train	0.0	HER2	FFPE		X069-B_S4	True	
+GSE280902	GSM8607313	084B-Bn_S10	084B-Bn_S10	train	1.0	LumBHer2-	FFPE		X084B-Bn_S10	True	
+GSE280902	GSM8607314	090B-Bn_S6	090B-Bn_S6	train	1.0	LumBHer2-	FFPE		X090B-Bn_S6	True	
+GSE280902	GSM8607315	108-B_S4	108-B_S4	train	0.0	TNBC	FFPE		X108-B_S4	True	
+GSE280902	GSM8607316	115-B_S7	115-B_S7	train	1.0	LumBHer2+	FFPE		X115-B_S7	True	
+GSE280902	GSM8607317	116BBp-C_S11	116BBp-C_S11	train	0.0	LumBHer2+	FFPE		X116BBp-C_S11	True	
+GSE280902	GSM8607318	117B-Bp_S3	117B-Bp_S3	train	1.0	LumBHer2+	FFPE		X117B-Bp_S3	True	
+GSE280902	GSM8607319	125B-Bn_S10	125B-Bn_S10	train	1.0	LumBHer2-	FFPE		X125B-Bn_S10	True	
+GSE280902	GSM8607320	B138_S11	B138_S11	train	0.0	LumA	FFPE			False	NO_RAW (no matching count column)
+GSE280902	GSM8607321	142B-Bp-C_S2	142B-Bp-C_S2	train	0.0	LumBHer2+	FFPE		X142B-Bp-C_S2	True	
+GSE280902	GSM8607322	145B-Bp-C_S1	145B-Bp-C_S1	train	0.0	LumBHer2+	FFPE		X145B-Bp-C_S1	True	
+GSE280902	GSM8607323	146BBp-C_S7	146BBp-C_S7	train	0.0	LumBHer2+	FFPE		X146BBp-C_S7	True	
+GSE280902	GSM8607324	155B-Bn-C_S1	155B-Bn-C_S1	train	0.0	LumBHer2-	FFPE		X155B-Bn-C_S1	True	
+GSE280902	GSM8607325	160B-A_S11	160B-A_S11	train	1.0	LumA	FFPE		X160B-A_S11	True	
+GSE280902	GSM8607326	163B_S11	163B_S11	train	1.0	TNBC	FFPE		X163-B_S11	True	
+GSE280902	GSM8607327	175B-Bp-C_S11	175B-Bp-C_S11	train	0.0	LumBHer2+	FFPE		X175B-Bp-C_S11	True	
+GSE280902	GSM8607328	187B-Bn_S14	187B-Bn_S14	train	1.0	LumBHer2-	FFPE		X187B-Bn_S14	True	
+GSE280902	GSM8607329	188B-Bn-C_S16	188B-Bn-C_S16	train	0.0	LumBHer2-	FFPE		X188B-Bn-C_S16	True	
+GSE280902	GSM8607330	189B_S12	189B_S12	train	1.0	HER2	FFPE		X189-B_S12	True	
+GSE280902	GSM8607331	200B-Tn-C_S4	200B-Tn-C_S4	train	0.0	TNBC	FFPE		X200B-Tn-C_S4	True	
+GSE280902	GSM8607332	B205_S12	B205_S12	train	1.0	LumA	FFPE			False	NO_RAW (no matching count column)
+GSE280902	GSM8607333	208B-Bp_S8	208B-Bp_S8	train	1.0	LumBHer2+	FFPE		X208B-Bp_S8	True	
+GSE280902	GSM8607334	213B-H2-C_S5	213B-H2-C_S5	train	0.0	HER2	FFPE		X213B-H2-C_S5	True	
+GSE280902	GSM8607335	219B-Bn_S16	219B-Bn_S16	train	1.0	LumBHer2-	FFPE		X219B-Bn_S16	True	
+GSE280902	GSM8607336	226B-Tn_S12	226B-Tn_S12	train	1.0	TNBC	FFPE		X226B-Tn_S12	True	
+GSE280902	GSM8607337	239B-Bn_S1	239B-Bn_S1	train	1.0	LumBHer2-	FFPE		X239B-Bn_S1	True	
+GSE280902	GSM8607338	247B-A_S1	247B-A_S1	train	1.0	LumA	FFPE		X247B-A_S1	True	
+GSE280902	GSM8607339	255B-H2_S9	255B-H2_S9	train	1.0	HER2	FFPE		X255B-H2_S9	True	
+GSE280902	GSM8607340	260B-Bp-C_S5	260B-Bp-C_S5	train	0.0	LumBHer2+	FFPE		X260B-Bp-C_S5	True	
+GSE280902	GSM8607341	261B-Bp-C_S15	261B-Bp-C_S15	train	0.0	LumBHer2+	FFPE		X261B-Bp-C_S15	True	
+GSE280902	GSM8607342	275B-A_S6	275B-A_S6	train	1.0	LumA	FFPE		X275B-A_S6	True	
+GSE280902	GSM8607343	277B-Bp_S13	277B-Bp_S13	train	1.0	LumBHer2+	FFPE		X277B-Bp_S13	True	
+GSE280902	GSM8607344	293BA-C_S15	293BA-C_S15	train	0.0	LumA	FFPE		X293BA-C_S15	True	
+GSE280902	GSM8607345	295-B_S8	295-B_S8	train	0.0	LumBHer2-	FFPE		X295-B_S8	True	
+GSE280902	GSM8607346	300B_S6	300B_S6	train	0.0	LumA	FFPE		X300-B_S6	True	
+GSE280902	GSM8607347	307-B_S7	307-B_S7	train	0.0	TNBC	FFPE		X307-B_S7	True	
+GSE280902	GSM8607348	309B_S5	309B_S5	train	0.0	TNBC	FFPE		X309-B_S5	True	
+GSE280902	GSM8607349	314B-Bn_S9	314B-Bn_S9	train	1.0	LumBHer2-	FFPE		X314B-Bn_S9	True	
+GSE280902	GSM8607350	315B-Tn-C_S4	315B-Tn-C_S4	train	0.0	TNBC	FFPE		X315B-Tn-C_S4	True	
+GSE280902	GSM8607351	F07B-Tn-C_S3	F07B-Tn-C_S3	train	0.0	TNBC	FFPE		F07B-Tn-C_S3	True	
+GSE280902	GSM8607352	F08B-Bn_S8	F08B-Bn_S8	train	1.0	LumBHer2-	FFPE		F08B-Bn_S8	True	
+GSE280902	GSM8607353	F20B-Bn-C_S13	F20B-Bn-C_S13	train	0.0	LumBHer2-	FFPE		F20B-Bn-C_S13	True	
+GSE280902	GSM8607354	F31B-Bn_S10	F31B-Bn_S10	train	1.0	LumBHer2-	FFPE		F31B-Bn_S10	True	
+GSE280902	GSM8607355	F34-B_S9	F34-B_S9	train	1.0	LumBHer2+	FFPE		F34-B_S9	True	
+GSE280902	GSM8607356	F51B-Bn_S7	F51B-Bn_S7	train	1.0	LumBHer2-	FFPE		F51B-Bn_S7	True	
+GSE280902	GSM8607357	F58B-Tn_S2	F58B-Tn_S2	train	1.0	TNBC	FFPE		F58B-Tn_S2	True	
+GSE280902	GSM8607358	F70B-Bn_S15	F70B-Bn_S15	train	1.0	LumBHer2-	FFPE		F70B-Bn_S15	True	
+GSE280902	GSM8607359	F71B-Tn-C_S2	F71B-Tn-C_S2	train	0.0	TNBC	FFPE		F71B-Tn-C_S2	True	
+GSE280902	GSM8607360	F80-B_S2	F80-B_S2	train	0.0	HER2	FFPE		F80-B_S2	True	
+GSE280902	GSM8607361	F81-B_S3	F81-B_S3	train	1.0	TNBC	FFPE		F81-B_S3	True	
+GSE341672	GSM9914736	Breast tumor, S01, baseline	S01	train	0.0	TNBC/ER-low	fresh_frozen	batch 1	S01_B	True	
+GSE341672	GSM9914737	Breast tumor, S01, OT1	S01	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S01_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914738	Breast tumor, S01, OT2	S01	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S01_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914739	Breast tumor, S02, baseline	S02	train	0.0	TNBC/ER-low	fresh_frozen	batch 1	S02_B	True	
+GSE341672	GSM9914740	Breast tumor, S02, OT1	S02	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S02_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914741	Breast tumor, S02, OT2	S02	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S02_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914742	Breast tumor, S03, baseline	S03	train	1.0	TNBC/ER-low	fresh_frozen	batch 1	S03_B	True	
+GSE341672	GSM9914743	Breast tumor, S03, OT1	S03	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S03_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914744	Breast tumor, S03, OT2	S03	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S03_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914745	Breast tumor, S04, baseline	S04	train	1.0	TNBC/ER-low	fresh_frozen	batch 1	S04_B	True	
+GSE341672	GSM9914746	Breast tumor, S04, OT1	S04	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S04_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914747	Breast tumor, S04, OT2	S04	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S04_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914748	Breast tumor, S05, baseline	S05	train	0.0	TNBC/ER-low	fresh_frozen	batch 1	S05_B	True	
+GSE341672	GSM9914749	Breast tumor, S05, OT1	S05	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S05_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914750	Breast tumor, S05, OT2	S05	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S05_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914751	Breast tumor, S06, baseline	S06	train	0.0	TNBC/ER-low	fresh_frozen	batch 1	S06_B	True	
+GSE341672	GSM9914752	Breast tumor, S06, OT1	S06	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S06_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914753	Breast tumor, S06, OT2	S06	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S06_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914754	Breast tumor, S07, baseline	S07	train	1.0	TNBC/ER-low	fresh_frozen	batch 1	S07_B	True	
+GSE341672	GSM9914755	Breast tumor, S07, OT1	S07	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S07_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914756	Breast tumor, S07, OT2	S07	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S07_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914757	Breast tumor, S08, baseline	S08	train	0.0	TNBC/ER-low	fresh_frozen	batch 1	S08_B	True	
+GSE341672	GSM9914758	Breast tumor, S08, OT1	S08	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S08_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914759	Breast tumor, S08, OT2	S08	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S08_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914760	Breast tumor, S09, baseline	S09	train	0.0	TNBC/ER-low	fresh_frozen	batch 1	S09_B	True	
+GSE341672	GSM9914761	Breast tumor, S09, OT1	S09	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S09_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914762	Breast tumor, S09, OT2	S09	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S09_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914763	Breast tumor, S10, baseline	S10	train	0.0	TNBC/ER-low	fresh_frozen	batch 1	S10_B	True	
+GSE341672	GSM9914764	Breast tumor, S10, OT1	S10	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S10_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914765	Breast tumor, S10, OT2	S10	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S10_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914766	Breast tumor, S11, baseline	S11	train	0.0	TNBC/ER-low	fresh_frozen	batch 1	S11_B	True	
+GSE341672	GSM9914767	Breast tumor, S11, OT1	S11	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S11_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914768	Breast tumor, S11, OT2	S11	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S11_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914769	Breast tumor, S12, baseline	S12	train	0.0	TNBC/ER-low	fresh_frozen	batch 1	S12_B	True	
+GSE341672	GSM9914770	Breast tumor, S12, OT1	S12	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S12_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914771	Breast tumor, S12, OT2	S12	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S12_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914772	Breast tumor, S13, baseline	S13	train	1.0	TNBC/ER-low	fresh_frozen	batch 1	S13_B	True	
+GSE341672	GSM9914773	Breast tumor, S13, OT1	S13	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S13_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914774	Breast tumor, S13, OT2	S13	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S13_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914775	Breast tumor, S14, baseline	S14	train	0.0	TNBC/ER-low	fresh_frozen	batch 1	S14_B	True	
+GSE341672	GSM9914776	Breast tumor, S14, OT1	S14	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S14_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914777	Breast tumor, S14, OT2	S14	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S14_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914778	Breast tumor, S15, baseline	S15	train	0.0	TNBC/ER-low	fresh_frozen	batch 1	S15_B	True	
+GSE341672	GSM9914779	Breast tumor, S15, OT1	S15	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S15_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914780	Breast tumor, S16, baseline	S16	train	0.0	TNBC/ER-low	fresh_frozen	batch 1	S16_B	True	
+GSE341672	GSM9914781	Breast tumor, S16, OT1	S16	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S16_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914782	Breast tumor, S16, OT2	S16	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S16_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914783	Breast tumor, S17, baseline	S17	train	0.0	TNBC/ER-low	fresh_frozen	batch 1	S17_B	True	
+GSE341672	GSM9914784	Breast tumor, S17, OT1	S17	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S17_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914785	Breast tumor, S17, OT2	S17	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S17_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914786	Breast tumor, S18, baseline	S18	train	0.0	TNBC/ER-low	fresh_frozen	batch 1	S18_B	True	
+GSE341672	GSM9914787	Breast tumor, S18, OT1	S18	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S18_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914788	Breast tumor, S18, OT2	S18	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S18_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914789	Breast tumor, S19, baseline	S19	train	0.0	TNBC/ER-low	fresh_frozen	batch 1	S19_B	True	
+GSE341672	GSM9914790	Breast tumor, S19, OT1	S19	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S19_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914791	Breast tumor, S19, OT2	S19	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S19_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914792	Breast tumor, S20, baseline	S20	train	0.0	TNBC/ER-low	fresh_frozen	batch 1	S20_B	True	
+GSE341672	GSM9914793	Breast tumor, S20, OT1	S20	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S20_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914794	Breast tumor, S20, OT2	S20	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S20_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914795	Breast tumor, S21, baseline	S21	train	1.0	TNBC/ER-low	fresh_frozen	batch 1	S21_B	True	
+GSE341672	GSM9914796	Breast tumor, S21, OT1	S21	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S21_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914797	Breast tumor, S21, OT2	S21	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S21_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914798	Breast tumor, S22, baseline	S22	train	0.0	TNBC/ER-low	fresh_frozen	batch 1	S22_B	True	
+GSE341672	GSM9914799	Breast tumor, S22, OT1	S22	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S22_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914800	Breast tumor, S22, OT2	S22	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S22_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914801	Breast tumor, S23, baseline	S23	train	1.0	TNBC/ER-low	fresh_frozen	batch 1	S23_B	True	
+GSE341672	GSM9914802	Breast tumor, S23, OT1	S23	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S23_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914803	Breast tumor, S23, OT2	S23	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S23_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914804	Breast tumor, S24, baseline	S24	train	0.0	TNBC/ER-low	fresh_frozen	batch 1	S24_B	True	
+GSE341672	GSM9914805	Breast tumor, S24, OT1	S24	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S24_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914806	Breast tumor, S24, OT2	S24	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S24_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914807	Breast tumor, S25, baseline	S25	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S25_B	False	QC_FAIL_AUTHOR
+GSE341672	GSM9914808	Breast tumor, S25, OT1	S25	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S25_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914809	Breast tumor, S25, OT2	S25	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S25_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914810	Breast tumor, S26, baseline	S26	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S26_B	True	
+GSE341672	GSM9914811	Breast tumor, S26, OT1	S26	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S26_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914812	Breast tumor, S26, OT2	S26	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S26_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914813	Breast tumor, S27, baseline	S27	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S27_B	True	
+GSE341672	GSM9914814	Breast tumor, S27, OT1	S27	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S27_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914815	Breast tumor, S27, OT2	S27	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S27_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914816	Breast tumor, S28, baseline	S28	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S28_B	True	
+GSE341672	GSM9914817	Breast tumor, S28, OT1	S28	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S28_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914818	Breast tumor, S28, OT2	S28	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S28_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914819	Breast tumor, S30, baseline	S30	train	1.0	TNBC/ER-low	fresh_frozen	batch 2	S30_B	True	
+GSE341672	GSM9914820	Breast tumor, S30, OT1	S30	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S30_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914821	Breast tumor, S31, baseline	S31	train	1.0	TNBC/ER-low	fresh_frozen	batch 2	S31_B	True	
+GSE341672	GSM9914822	Breast tumor, S31, OT1	S31	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S31_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914823	Breast tumor, S31, OT2	S31	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S31_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914824	Breast tumor, S32, baseline	S32	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S32_B	True	
+GSE341672	GSM9914825	Breast tumor, S32, OT1	S32	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S32_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914826	Breast tumor, S32, OT2	S32	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S32_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914827	Breast tumor, S33, baseline	S33	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S33_B	True	
+GSE341672	GSM9914828	Breast tumor, S33, OT1	S33	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S33_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914829	Breast tumor, S33, OT2	S33	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S33_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914830	Breast tumor, S34, baseline	S34	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S34_B	True	
+GSE341672	GSM9914831	Breast tumor, S34, OT1	S34	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S34_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914832	Breast tumor, S34, OT2	S34	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S34_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914833	Breast tumor, S35, baseline	S35	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S35_B	True	
+GSE341672	GSM9914834	Breast tumor, S35, OT1	S35	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S35_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914835	Breast tumor, S35, OT2	S35	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S35_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914836	Breast tumor, S36, baseline	S36	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S36_B	True	
+GSE341672	GSM9914837	Breast tumor, S36, OT1	S36	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S36_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914838	Breast tumor, S36, OT2	S36	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S36_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914839	Breast tumor, S37, baseline	S37	train	1.0	TNBC/ER-low	fresh_frozen	batch 2	S37_B	True	
+GSE341672	GSM9914840	Breast tumor, S37, OT1	S37	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S37_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914841	Breast tumor, S37, OT2	S37	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S37_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914842	Breast tumor, S38, baseline	S38	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S38_B	False	QC_FAIL_AUTHOR
+GSE341672	GSM9914843	Breast tumor, S38, OT1	S38	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S38_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914844	Breast tumor, S38, OT2	S38	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S38_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914845	Breast tumor, S40, baseline	S40	train	1.0	TNBC/ER-low	fresh_frozen	batch 2	S40_B	False	QC_FAIL_AUTHOR
+GSE341672	GSM9914846	Breast tumor, S40, OT1	S40	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S40_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914847	Breast tumor, S40, OT2	S40	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S40_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914848	Breast tumor, S42, baseline	S42	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S42_B	True	
+GSE341672	GSM9914849	Breast tumor, S42, OT1	S42	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S42_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914850	Breast tumor, S42, OT2	S42	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S42_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914851	Breast tumor, S43, baseline	S43	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S43_B	True	
+GSE341672	GSM9914852	Breast tumor, S43, OT1	S43	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S43_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914853	Breast tumor, S43, OT2	S43	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S43_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914854	Breast tumor, S44, baseline	S44	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S44_B	False	QC_FAIL_AUTHOR
+GSE341672	GSM9914855	Breast tumor, S44, OT1	S44	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S44_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914856	Breast tumor, S44, OT2	S44	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S44_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914857	Breast tumor, S46, baseline	S46	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S46_B	True	
+GSE341672	GSM9914858	Breast tumor, S46, OT1	S46	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S46_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914859	Breast tumor, S46, OT2	S46	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S46_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914860	Breast tumor, S47, baseline	S47	train	1.0	TNBC/ER-low	fresh_frozen	batch 2	S47_B	True	
+GSE341672	GSM9914861	Breast tumor, S47, OT1	S47	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S47_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914862	Breast tumor, S47, OT2	S47	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S47_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914863	Breast tumor, S49, baseline	S49	train	1.0	TNBC/ER-low	fresh_frozen	batch 2	S49_B	True	
+GSE341672	GSM9914864	Breast tumor, S49, OT1	S49	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S49_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914865	Breast tumor, S49, OT2	S49	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S49_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914866	Breast tumor, S50, baseline	S50	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S50_B	True	
+GSE341672	GSM9914870	Breast tumor, S50, OT1	S50	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S50_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914877	Breast tumor, S50, OT2	S50	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S50_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914879	Breast tumor, S51, baseline	S51	train	1.0	TNBC/ER-low	fresh_frozen	batch 2	S51_B	True	
+GSE341672	GSM9914880	Breast tumor, S51, OT1	S51	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S51_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914881	Breast tumor, S51, OT2	S51	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S51_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914882	Breast tumor, S53, baseline	S53	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S53_B	True	
+GSE341672	GSM9914883	Breast tumor, S53, OT1	S53	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S53_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914884	Breast tumor, S53, OT2	S53	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S53_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914885	Breast tumor, S54, baseline	S54	train	1.0	TNBC/ER-low	fresh_frozen	batch 2	S54_B	True	
+GSE341672	GSM9914886	Breast tumor, S54, OT1	S54	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S54_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914887	Breast tumor, S54, OT2	S54	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S54_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914888	Breast tumor, S55, baseline	S55	train	1.0	TNBC/ER-low	fresh_frozen	batch 2	S55_B	True	
+GSE341672	GSM9914889	Breast tumor, S55, OT1	S55	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S55_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914890	Breast tumor, S55, OT2	S55	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S55_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914891	Breast tumor, S56, baseline	S56	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S56_B	True	
+GSE341672	GSM9914892	Breast tumor, S56, OT1	S56	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S56_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914893	Breast tumor, S56, OT2	S56	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S56_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914894	Breast tumor, S57, baseline	S57	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S57_B	True	
+GSE341672	GSM9914895	Breast tumor, S57, OT1	S57	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S57_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914896	Breast tumor, S57, OT2	S57	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S57_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914897	Breast tumor, S58, baseline	S58	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S58_B	True	
+GSE341672	GSM9914898	Breast tumor, S58, OT1	S58	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S58_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914899	Breast tumor, S58, OT2	S58	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S58_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914900	Breast tumor, S60, baseline	S60	train	0.0	TNBC/ER-low	fresh_frozen	batch 2	S60_B	False	QC_FAIL_AUTHOR
+GSE341672	GSM9914901	Breast tumor, S60, OT1	S60	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S60_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914902	Breast tumor, S60, OT2	S60	train	0.0	TNBC/ER-low	fresh_frozen	batch 3	S60_OT2	False	WRONG_TIMEPOINT
+GSE341672	GSM9914903	Breast tumor, S61, baseline	S61	train	1.0	TNBC/ER-low	fresh_frozen	batch 2	S61_B	True	
+GSE341672	GSM9914904	Breast tumor, S61, OT1	S61	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S61_OT1	False	WRONG_TIMEPOINT
+GSE341672	GSM9914905	Breast tumor, S61, OT2	S61	train	1.0	TNBC/ER-low	fresh_frozen	batch 3	S61_OT2	False	WRONG_TIMEPOINT
+GSE164458	GSM5010296	102001_RNAseq	102001_RNAseq	external_test	1.0	TNBC	unknown		102001	True	
+GSE164458	GSM5010297	102003_RNAseq	102003_RNAseq	external_test	1.0	TNBC	unknown		102003	True	
+GSE164458	GSM5010298	102004_RNAseq	102004_RNAseq	external_test	0.0	TNBC	unknown		102004	True	
+GSE164458	GSM5010299	104006_RNAseq	104006_RNAseq	external_test	0.0	TNBC	unknown		104006	True	
+GSE164458	GSM5010300	104007_RNAseq	104007_RNAseq	external_test	1.0	TNBC	unknown		104007	True	
+GSE164458	GSM5010301	104008_RNAseq	104008_RNAseq	external_test	0.0	TNBC	unknown		104008	True	
+GSE164458	GSM5010302	104009_RNAseq	104009_RNAseq	external_test	0.0	TNBC	unknown		104009	True	
+GSE164458	GSM5010303	104010_RNAseq	104010_RNAseq	external_test	1.0	TNBC	unknown		104010	True	
+GSE164458	GSM5010304	105002_RNAseq	105002_RNAseq	external_test	1.0	TNBC	unknown		105002	True	
+GSE164458	GSM5010305	105003_RNAseq	105003_RNAseq	external_test	0.0	TNBC	unknown		105003	True	
+GSE164458	GSM5010306	105004_RNAseq	105004_RNAseq	external_test	0.0	TNBC	unknown		105004	True	
+GSE164458	GSM5010307	105005_RNAseq	105005_RNAseq	external_test	0.0	TNBC	unknown		105005	True	
+GSE164458	GSM5010308	105006_RNAseq	105006_RNAseq	external_test	0.0	TNBC	unknown		105006	True	
+GSE164458	GSM5010309	105007_RNAseq	105007_RNAseq	external_test	0.0	TNBC	unknown		105007	True	
+GSE164458	GSM5010310	106004_RNAseq	106004_RNAseq	external_test	0.0	TNBC	unknown		106004	True	
+GSE164458	GSM5010311	106006_RNAseq	106006_RNAseq	external_test	1.0	TNBC	unknown		106006	True	
+GSE164458	GSM5010312	106007_RNAseq	106007_RNAseq	external_test	0.0	TNBC	unknown		106007	True	
+GSE164458	GSM5010313	106008_RNAseq	106008_RNAseq	external_test	0.0	TNBC	unknown		106008	True	
+GSE164458	GSM5010314	106009_RNAseq	106009_RNAseq	external_test	1.0	TNBC	unknown		106009	True	
+GSE164458	GSM5010315	106010_RNAseq	106010_RNAseq	external_test	1.0	TNBC	unknown		106010	True	
+GSE164458	GSM5010316	106012_RNAseq	106012_RNAseq	external_test	0.0	TNBC	unknown		106012	True	
+GSE164458	GSM5010317	106013_RNAseq	106013_RNAseq	external_test	1.0	TNBC	unknown		106013	True	
+GSE164458	GSM5010318	107003_RNAseq	107003_RNAseq	external_test	0.0	TNBC	unknown		107003	True	
+GSE164458	GSM5010319	107007_RNAseq	107007_RNAseq	external_test	0.0	TNBC	unknown		107007	True	
+GSE164458	GSM5010320	107008_RNAseq	107008_RNAseq	external_test	1.0	TNBC	unknown		107008	True	
+GSE164458	GSM5010321	107010_RNAseq	107010_RNAseq	external_test	1.0	TNBC	unknown		107010	True	
+GSE164458	GSM5010322	107015_RNAseq	107015_RNAseq	external_test	0.0	TNBC	unknown		107015	True	
+GSE164458	GSM5010323	107016_RNAseq	107016_RNAseq	external_test	1.0	TNBC	unknown		107016	True	
+GSE164458	GSM5010324	107017_RNAseq	107017_RNAseq	external_test	0.0	TNBC	unknown		107017	True	
+GSE164458	GSM5010325	107019_RNAseq	107019_RNAseq	external_test	0.0	TNBC	unknown		107019	True	
+GSE164458	GSM5010326	109002_RNAseq	109002_RNAseq	external_test	1.0	TNBC	unknown		109002	True	
+GSE164458	GSM5010327	110008_RNAseq	110008_RNAseq	external_test	0.0	TNBC	unknown		110008	True	
+GSE164458	GSM5010328	110010_RNAseq	110010_RNAseq	external_test	1.0	TNBC	unknown		110010	True	
+GSE164458	GSM5010329	110014_RNAseq	110014_RNAseq	external_test	1.0	TNBC	unknown		110014	True	
+GSE164458	GSM5010330	110015_RNAseq	110015_RNAseq	external_test	0.0	TNBC	unknown		110015	True	
+GSE164458	GSM5010331	110016_RNAseq	110016_RNAseq	external_test	1.0	TNBC	unknown		110016	True	
+GSE164458	GSM5010332	110018_RNAseq	110018_RNAseq	external_test	1.0	TNBC	unknown		110018	True	
+GSE164458	GSM5010333	110019_RNAseq	110019_RNAseq	external_test	0.0	TNBC	unknown		110019	True	
+GSE164458	GSM5010334	112004_RNAseq	112004_RNAseq	external_test	1.0	TNBC	unknown		112004	True	
+GSE164458	GSM5010335	112006_RNAseq	112006_RNAseq	external_test	0.0	TNBC	unknown		112006	True	
+GSE164458	GSM5010336	112007_RNAseq	112007_RNAseq	external_test	0.0	TNBC	unknown		112007	True	
+GSE164458	GSM5010337	113001_RNAseq	113001_RNAseq	external_test	0.0	TNBC	unknown		113001	True	
+GSE164458	GSM5010338	114001_RNAseq	114001_RNAseq	external_test	1.0	TNBC	unknown		114001	True	
+GSE164458	GSM5010339	114003_RNAseq	114003_RNAseq	external_test	1.0	TNBC	unknown		114003	True	
+GSE164458	GSM5010340	114007_RNAseq	114007_RNAseq	external_test	0.0	TNBC	unknown		114007	True	
+GSE164458	GSM5010341	114008_RNAseq	114008_RNAseq	external_test	1.0	TNBC	unknown		114008	True	
+GSE164458	GSM5010342	116001_RNAseq	116001_RNAseq	external_test	1.0	TNBC	unknown		116001	True	
+GSE164458	GSM5010343	117003_RNAseq	117003_RNAseq	external_test	0.0	TNBC	unknown		117003	True	
+GSE164458	GSM5010344	117005_RNAseq	117005_RNAseq	external_test	1.0	TNBC	unknown		117005	True	
+GSE164458	GSM5010345	117007_RNAseq	117007_RNAseq	external_test	0.0	TNBC	unknown		117007	True	
+GSE164458	GSM5010346	117009_RNAseq	117009_RNAseq	external_test	1.0	TNBC	unknown		117009	True	
+GSE164458	GSM5010347	121002_RNAseq	121002_RNAseq	external_test	1.0	TNBC	unknown		121002	True	
+GSE164458	GSM5010348	121003_RNAseq	121003_RNAseq	external_test	1.0	TNBC	unknown		121003	True	
+GSE164458	GSM5010349	121004_RNAseq	121004_RNAseq	external_test	1.0	TNBC	unknown		121004	True	
+GSE164458	GSM5010350	121005_RNAseq	121005_RNAseq	external_test	0.0	TNBC	unknown		121005	True	
+GSE164458	GSM5010351	123001_RNAseq	123001_RNAseq	external_test	1.0	TNBC	unknown		123001	True	
+GSE164458	GSM5010352	123002_RNAseq	123002_RNAseq	external_test	1.0	TNBC	unknown		123002	True	
+GSE164458	GSM5010353	124003_RNAseq	124003_RNAseq	external_test	1.0	TNBC	unknown		124003	True	
+GSE164458	GSM5010354	124004_RNAseq	124004_RNAseq	external_test	0.0	TNBC	unknown		124004	True	
+GSE164458	GSM5010355	128001_RNAseq	128001_RNAseq	external_test	0.0	TNBC	unknown		128001	True	
+GSE164458	GSM5010356	128002_RNAseq	128002_RNAseq	external_test	0.0	TNBC	unknown		128002	True	
+GSE164458	GSM5010357	129001_RNAseq	129001_RNAseq	external_test	1.0	TNBC	unknown		129001	True	
+GSE164458	GSM5010358	129002_RNAseq	129002_RNAseq	external_test	1.0	TNBC	unknown		129002	True	
+GSE164458	GSM5010359	129005_RNAseq	129005_RNAseq	external_test	0.0	TNBC	unknown		129005	True	
+GSE164458	GSM5010360	129006_RNAseq	129006_RNAseq	external_test	1.0	TNBC	unknown		129006	True	
+GSE164458	GSM5010361	129008_RNAseq	129008_RNAseq	external_test	1.0	TNBC	unknown		129008	True	
+GSE164458	GSM5010362	132001_RNAseq	132001_RNAseq	external_test	0.0	TNBC	unknown		132001	True	
+GSE164458	GSM5010363	133001_RNAseq	133001_RNAseq	external_test	1.0	TNBC	unknown		133001	True	
+GSE164458	GSM5010364	135001_RNAseq	135001_RNAseq	external_test	0.0	TNBC	unknown		135001	True	
+GSE164458	GSM5010365	136003_RNAseq	136003_RNAseq	external_test	0.0	TNBC	unknown		136003	True	
+GSE164458	GSM5010366	136004_RNAseq	136004_RNAseq	external_test	1.0	TNBC	unknown		136004	True	
+GSE164458	GSM5010367	139001_RNAseq	139001_RNAseq	external_test	1.0	TNBC	unknown		139001	True	
+GSE164458	GSM5010368	139002_RNAseq	139002_RNAseq	external_test	0.0	TNBC	unknown		139002	True	
+GSE164458	GSM5010369	144001_RNAseq	144001_RNAseq	external_test	1.0	TNBC	unknown		144001	True	
+GSE164458	GSM5010370	147001_RNAseq	147001_RNAseq	external_test	1.0	TNBC	unknown		147001	True	
+GSE164458	GSM5010371	147002_RNAseq	147002_RNAseq	external_test	0.0	TNBC	unknown		147002	True	
+GSE164458	GSM5010372	148001_RNAseq	148001_RNAseq	external_test	0.0	TNBC	unknown		148001	True	
+GSE164458	GSM5010373	148002_RNAseq	148002_RNAseq	external_test	1.0	TNBC	unknown		148002	True	
+GSE164458	GSM5010374	149001_RNAseq	149001_RNAseq	external_test	1.0	TNBC	unknown		149001	True	
+GSE164458	GSM5010375	149003_RNAseq	149003_RNAseq	external_test	0.0	TNBC	unknown		149003	True	
+GSE164458	GSM5010376	150001_RNAseq	150001_RNAseq	external_test	1.0	TNBC	unknown		150001	True	
+GSE164458	GSM5010377	154002_RNAseq	154002_RNAseq	external_test	0.0	TNBC	unknown		154002	True	
+GSE164458	GSM5010378	154003_RNAseq	154003_RNAseq	external_test	1.0	TNBC	unknown		154003	True	
+GSE164458	GSM5010379	156001_RNAseq	156001_RNAseq	external_test	1.0	TNBC	unknown		156001	True	
+GSE164458	GSM5010380	156002_RNAseq	156002_RNAseq	external_test	0.0	TNBC	unknown		156002	True	
+GSE164458	GSM5010381	156003_RNAseq	156003_RNAseq	external_test	0.0	TNBC	unknown		156003	True	
+GSE164458	GSM5010382	159001_RNAseq	159001_RNAseq	external_test	1.0	TNBC	unknown		159001	True	
+GSE164458	GSM5010383	159002_RNAseq	159002_RNAseq	external_test	0.0	TNBC	unknown		159002	True	
+GSE164458	GSM5010384	159003_RNAseq	159003_RNAseq	external_test	1.0	TNBC	unknown		159003	True	
+GSE164458	GSM5010385	159004_RNAseq	159004_RNAseq	external_test	1.0	TNBC	unknown		159004	True	
+GSE164458	GSM5010386	161001_RNAseq	161001_RNAseq	external_test	1.0	TNBC	unknown		161001	True	
+GSE164458	GSM5010387	161002_RNAseq	161002_RNAseq	external_test	0.0	TNBC	unknown		161002	True	
+GSE164458	GSM5010388	161003_RNAseq	161003_RNAseq	external_test	1.0	TNBC	unknown		161003	True	
+GSE164458	GSM5010389	164001_RNAseq	164001_RNAseq	external_test	1.0	TNBC	unknown		164001	True	
+GSE164458	GSM5010390	164002_RNAseq	164002_RNAseq	external_test	0.0	TNBC	unknown		164002	True	
+GSE164458	GSM5010391	164003_RNAseq	164003_RNAseq	external_test	1.0	TNBC	unknown		164003	True	
+GSE164458	GSM5010392	164004_RNAseq	164004_RNAseq	external_test	0.0	TNBC	unknown		164004	True	
+GSE164458	GSM5010393	164005_RNAseq	164005_RNAseq	external_test	1.0	TNBC	unknown		164005	True	
+GSE164458	GSM5010394	165002_RNAseq	165002_RNAseq	external_test	0.0	TNBC	unknown		165002	True	
+GSE164458	GSM5010395	190001_RNAseq	190001_RNAseq	external_test	0.0	TNBC	unknown		190001	True	
+GSE164458	GSM5010396	190002_RNAseq	190002_RNAseq	external_test	1.0	TNBC	unknown		190002	True	
+GSE164458	GSM5010397	190003_RNAseq	190003_RNAseq	external_test	0.0	TNBC	unknown		190003	True	
+GSE164458	GSM5010398	190004_RNAseq	190004_RNAseq	external_test	0.0	TNBC	unknown		190004	True	
+GSE164458	GSM5010399	192001_RNAseq	192001_RNAseq	external_test	1.0	TNBC	unknown		192001	True	
+GSE164458	GSM5010400	193001_RNAseq	193001_RNAseq	external_test	0.0	TNBC	unknown		193001	True	
+GSE164458	GSM5010401	193002_RNAseq	193002_RNAseq	external_test	1.0	TNBC	unknown		193002	True	
+GSE164458	GSM5010402	193003_RNAseq	193003_RNAseq	external_test	1.0	TNBC	unknown		193003	True	
+GSE164458	GSM5010403	193004_RNAseq	193004_RNAseq	external_test	0.0	TNBC	unknown		193004	True	
+GSE164458	GSM5010404	200004_RNAseq	200004_RNAseq	external_test	0.0	TNBC	unknown		200004	True	
+GSE164458	GSM5010405	200006_RNAseq	200006_RNAseq	external_test	0.0	TNBC	unknown		200006	True	
+GSE164458	GSM5010406	200009_RNAseq	200009_RNAseq	external_test	0.0	TNBC	unknown		200009	True	
+GSE164458	GSM5010407	200010_RNAseq	200010_RNAseq	external_test	1.0	TNBC	unknown		200010	True	
+GSE164458	GSM5010408	200012_RNAseq	200012_RNAseq	external_test	0.0	TNBC	unknown		200012	True	
+GSE164458	GSM5010409	200013_RNAseq	200013_RNAseq	external_test	1.0	TNBC	unknown		200013	True	
+GSE164458	GSM5010410	200016_RNAseq	200016_RNAseq	external_test	1.0	TNBC	unknown		200016	True	
+GSE164458	GSM5010411	200018_RNAseq	200018_RNAseq	external_test	0.0	TNBC	unknown		200018	True	
+GSE164458	GSM5010412	200021_RNAseq	200021_RNAseq	external_test	1.0	TNBC	unknown		200021	True	
+GSE164458	GSM5010413	201006_RNAseq	201006_RNAseq	external_test	0.0	TNBC	unknown		201006	True	
+GSE164458	GSM5010414	201008_RNAseq	201008_RNAseq	external_test	0.0	TNBC	unknown		201008	True	
+GSE164458	GSM5010415	201010_RNAseq	201010_RNAseq	external_test	0.0	TNBC	unknown		201010	True	
+GSE164458	GSM5010416	201011_RNAseq	201011_RNAseq	external_test	0.0	TNBC	unknown		201011	True	
+GSE164458	GSM5010417	201013_RNAseq	201013_RNAseq	external_test	1.0	TNBC	unknown		201013	True	
+GSE164458	GSM5010418	201014_RNAseq	201014_RNAseq	external_test	0.0	TNBC	unknown		201014	True	
+GSE164458	GSM5010419	201015_RNAseq	201015_RNAseq	external_test	0.0	TNBC	unknown		201015	True	
+GSE164458	GSM5010420	201016_RNAseq	201016_RNAseq	external_test	1.0	TNBC	unknown		201016	True	
+GSE164458	GSM5010421	201017_RNAseq	201017_RNAseq	external_test	0.0	TNBC	unknown		201017	True	
+GSE164458	GSM5010422	202003_RNAseq	202003_RNAseq	external_test	0.0	TNBC	unknown		202003	True	
+GSE164458	GSM5010423	202004_RNAseq	202004_RNAseq	external_test	0.0	TNBC	unknown		202004	True	
+GSE164458	GSM5010424	202012_RNAseq	202012_RNAseq	external_test	0.0	TNBC	unknown		202012	True	
+GSE164458	GSM5010425	203001_RNAseq	203001_RNAseq	external_test	1.0	TNBC	unknown		203001	True	
+GSE164458	GSM5010426	203006_RNAseq	203006_RNAseq	external_test	0.0	TNBC	unknown		203006	True	
+GSE164458	GSM5010427	204002_RNAseq	204002_RNAseq	external_test	0.0	TNBC	unknown		204002	True	
+GSE164458	GSM5010428	204003_RNAseq	204003_RNAseq	external_test	0.0	TNBC	unknown		204003	True	
+GSE164458	GSM5010429	204004_RNAseq	204004_RNAseq	external_test	0.0	TNBC	unknown		204004	True	
+GSE164458	GSM5010430	204005_RNAseq	204005_RNAseq	external_test	1.0	TNBC	unknown		204005	True	
+GSE164458	GSM5010431	204006_RNAseq	204006_RNAseq	external_test	1.0	TNBC	unknown		204006	True	
+GSE164458	GSM5010432	204007_RNAseq	204007_RNAseq	external_test	1.0	TNBC	unknown		204007	True	
+GSE164458	GSM5010433	204008_RNAseq	204008_RNAseq	external_test	0.0	TNBC	unknown		204008	True	
+GSE164458	GSM5010434	204010_RNAseq	204010_RNAseq	external_test	1.0	TNBC	unknown		204010	True	
+GSE164458	GSM5010435	204012_RNAseq	204012_RNAseq	external_test	1.0	TNBC	unknown		204012	True	
+GSE164458	GSM5010436	204015_RNAseq	204015_RNAseq	external_test	0.0	TNBC	unknown		204015	True	
+GSE164458	GSM5010437	210007_RNAseq	210007_RNAseq	external_test	0.0	TNBC	unknown		210007	True	
+GSE164458	GSM5010438	210008_RNAseq	210008_RNAseq	external_test	0.0	TNBC	unknown		210008	True	
+GSE164458	GSM5010439	210011_RNAseq	210011_RNAseq	external_test	1.0	TNBC	unknown		210011	True	
+GSE164458	GSM5010440	211003_RNAseq	211003_RNAseq	external_test	0.0	TNBC	unknown		211003	True	
+GSE164458	GSM5010441	211004_RNAseq	211004_RNAseq	external_test	0.0	TNBC	unknown		211004	True	
+GSE164458	GSM5010442	211005_RNAseq	211005_RNAseq	external_test	1.0	TNBC	unknown		211005	True	
+GSE164458	GSM5010443	211006_RNAseq	211006_RNAseq	external_test	1.0	TNBC	unknown		211006	True	
+GSE164458	GSM5010444	211007_RNAseq	211007_RNAseq	external_test	0.0	TNBC	unknown		211007	True	
+GSE164458	GSM5010445	211009_RNAseq	211009_RNAseq	external_test	1.0	TNBC	unknown		211009	True	
+GSE164458	GSM5010446	211010_RNAseq	211010_RNAseq	external_test	1.0	TNBC	unknown		211010	True	
+GSE164458	GSM5010447	211011_RNAseq	211011_RNAseq	external_test	1.0	TNBC	unknown		211011	True	
+GSE164458	GSM5010448	211012_RNAseq	211012_RNAseq	external_test	1.0	TNBC	unknown		211012	True	
+GSE164458	GSM5010449	212006_RNAseq	212006_RNAseq	external_test	1.0	TNBC	unknown		212006	True	
+GSE164458	GSM5010450	212007_RNAseq	212007_RNAseq	external_test	0.0	TNBC	unknown		212007	True	
+GSE164458	GSM5010451	212008_RNAseq	212008_RNAseq	external_test	0.0	TNBC	unknown		212008	True	
+GSE164458	GSM5010452	212009_RNAseq	212009_RNAseq	external_test	0.0	TNBC	unknown		212009	True	
+GSE164458	GSM5010453	214006_RNAseq	214006_RNAseq	external_test	1.0	TNBC	unknown		214006	True	
+GSE164458	GSM5010454	214007_RNAseq	214007_RNAseq	external_test	0.0	TNBC	unknown		214007	True	
+GSE164458	GSM5010455	214009_RNAseq	214009_RNAseq	external_test	1.0	TNBC	unknown		214009	True	
+GSE164458	GSM5010456	214010_RNAseq	214010_RNAseq	external_test	1.0	TNBC	unknown		214010	True	
+GSE164458	GSM5010457	214011_RNAseq	214011_RNAseq	external_test	0.0	TNBC	unknown		214011	True	
+GSE164458	GSM5010458	214012_RNAseq	214012_RNAseq	external_test	1.0	TNBC	unknown		214012	True	
+GSE164458	GSM5010459	214014_RNAseq	214014_RNAseq	external_test	1.0	TNBC	unknown		214014	True	
+GSE164458	GSM5010460	214015_RNAseq	214015_RNAseq	external_test	0.0	TNBC	unknown		214015	True	
+GSE164458	GSM5010461	215005_RNAseq	215005_RNAseq	external_test	1.0	TNBC	unknown		215005	True	
+GSE164458	GSM5010462	215008_RNAseq	215008_RNAseq	external_test	0.0	TNBC	unknown		215008	True	
+GSE164458	GSM5010463	216002_RNAseq	216002_RNAseq	external_test	0.0	TNBC	unknown		216002	True	
+GSE164458	GSM5010464	216004_RNAseq	216004_RNAseq	external_test	1.0	TNBC	unknown		216004	True	
+GSE164458	GSM5010465	217004_RNAseq	217004_RNAseq	external_test	0.0	TNBC	unknown		217004	True	
+GSE164458	GSM5010466	217005_RNAseq	217005_RNAseq	external_test	0.0	TNBC	unknown		217005	True	
+GSE164458	GSM5010467	217006_RNAseq	217006_RNAseq	external_test	0.0	TNBC	unknown		217006	True	
+GSE164458	GSM5010468	217007_RNAseq	217007_RNAseq	external_test	1.0	TNBC	unknown		217007	True	
+GSE164458	GSM5010469	217008_RNAseq	217008_RNAseq	external_test	0.0	TNBC	unknown		217008	True	
+GSE164458	GSM5010470	217009_RNAseq	217009_RNAseq	external_test	0.0	TNBC	unknown		217009	True	
+GSE164458	GSM5010471	217010_RNAseq	217010_RNAseq	external_test	0.0	TNBC	unknown		217010	True	
+GSE164458	GSM5010472	217011_RNAseq	217011_RNAseq	external_test	1.0	TNBC	unknown		217011	True	
+GSE164458	GSM5010473	217012_RNAseq	217012_RNAseq	external_test	0.0	TNBC	unknown		217012	True	
+GSE164458	GSM5010474	217013_RNAseq	217013_RNAseq	external_test	1.0	TNBC	unknown		217013	True	
+GSE164458	GSM5010475	217014_RNAseq	217014_RNAseq	external_test	0.0	TNBC	unknown		217014	True	
+GSE164458	GSM5010476	217017_RNAseq	217017_RNAseq	external_test	1.0	TNBC	unknown		217017	True	
+GSE164458	GSM5010477	219005_RNAseq	219005_RNAseq	external_test	0.0	TNBC	unknown		219005	True	
+GSE164458	GSM5010478	219006_RNAseq	219006_RNAseq	external_test	0.0	TNBC	unknown		219006	True	
+GSE164458	GSM5010479	219007_RNAseq	219007_RNAseq	external_test	1.0	TNBC	unknown		219007	True	
+GSE164458	GSM5010480	220001_RNAseq	220001_RNAseq	external_test	1.0	TNBC	unknown		220001	True	
+GSE164458	GSM5010481	220002_RNAseq	220002_RNAseq	external_test	1.0	TNBC	unknown		220002	True	
+GSE164458	GSM5010482	220005_RNAseq	220005_RNAseq	external_test	0.0	TNBC	unknown		220005	True	
+GSE164458	GSM5010483	220006_RNAseq	220006_RNAseq	external_test	0.0	TNBC	unknown		220006	True	
+GSE164458	GSM5010484	221003_RNAseq	221003_RNAseq	external_test	1.0	TNBC	unknown		221003	True	
+GSE164458	GSM5010485	221004_RNAseq	221004_RNAseq	external_test	0.0	TNBC	unknown		221004	True	
+GSE164458	GSM5010486	221005_RNAseq	221005_RNAseq	external_test	0.0	TNBC	unknown		221005	True	
+GSE164458	GSM5010487	221006_RNAseq	221006_RNAseq	external_test	1.0	TNBC	unknown		221006	True	
+GSE164458	GSM5010488	221007_RNAseq	221007_RNAseq	external_test	1.0	TNBC	unknown		221007	True	
+GSE164458	GSM5010489	221008_RNAseq	221008_RNAseq	external_test	0.0	TNBC	unknown		221008	True	
+GSE164458	GSM5010490	230001_RNAseq	230001_RNAseq	external_test	1.0	TNBC	unknown		230001	True	
+GSE164458	GSM5010491	232001_RNAseq	232001_RNAseq	external_test	0.0	TNBC	unknown		232001	True	
+GSE164458	GSM5010492	250001_RNAseq	250001_RNAseq	external_test	0.0	TNBC	unknown		250001	True	
+GSE164458	GSM5010493	260001_RNAseq	260001_RNAseq	external_test	1.0	TNBC	unknown		260001	True	
+GSE164458	GSM5010494	270001_RNAseq	270001_RNAseq	external_test	1.0	TNBC	unknown		270001	True	
+GSE164458	GSM5010495	270002_RNAseq	270002_RNAseq	external_test	1.0	TNBC	unknown		270002	True	
+GSE164458	GSM5010496	300001_RNAseq	300001_RNAseq	external_test	1.0	TNBC	unknown		300001	True	
+GSE164458	GSM5010497	300002_RNAseq	300002_RNAseq	external_test	1.0	TNBC	unknown		300002	True	
+GSE164458	GSM5010498	300003_RNAseq	300003_RNAseq	external_test	1.0	TNBC	unknown		300003	True	
+GSE164458	GSM5010499	300004_RNAseq	300004_RNAseq	external_test	0.0	TNBC	unknown		300004	True	
+GSE164458	GSM5010500	300005_RNAseq	300005_RNAseq	external_test	1.0	TNBC	unknown		300005	True	
+GSE164458	GSM5010501	300006_RNAseq	300006_RNAseq	external_test	0.0	TNBC	unknown		300006	True	
+GSE164458	GSM5010502	301001_RNAseq	301001_RNAseq	external_test	0.0	TNBC	unknown		301001	True	
+GSE164458	GSM5010503	401001_RNAseq	401001_RNAseq	external_test	0.0	TNBC	unknown		401001	True	
+GSE164458	GSM5010504	402004_RNAseq	402004_RNAseq	external_test	1.0	TNBC	unknown		402004	True	
+GSE164458	GSM5010505	402005_RNAseq	402005_RNAseq	external_test	1.0	TNBC	unknown		402005	True	
+GSE164458	GSM5010506	402006_RNAseq	402006_RNAseq	external_test	1.0	TNBC	unknown		402006	True	
+GSE164458	GSM5010507	403001_RNAseq	403001_RNAseq	external_test	1.0	TNBC	unknown		403001	True	
+GSE164458	GSM5010508	403002_RNAseq	403002_RNAseq	external_test	1.0	TNBC	unknown		403002	True	
+GSE164458	GSM5010509	403003_RNAseq	403003_RNAseq	external_test	0.0	TNBC	unknown		403003	True	
+GSE164458	GSM5010510	403006_RNAseq	403006_RNAseq	external_test	1.0	TNBC	unknown		403006	True	
+GSE164458	GSM5010511	403008_RNAseq	403008_RNAseq	external_test	0.0	TNBC	unknown		403008	True	
+GSE164458	GSM5010512	404001_RNAseq	404001_RNAseq	external_test	0.0	TNBC	unknown		404001	True	
+GSE164458	GSM5010513	408001_RNAseq	408001_RNAseq	external_test	0.0	TNBC	unknown		408001	True	
+GSE164458	GSM5010514	408002_RNAseq	408002_RNAseq	external_test	1.0	TNBC	unknown		408002	True	
+GSE164458	GSM5010515	408005_RNAseq	408005_RNAseq	external_test	0.0	TNBC	unknown		408005	True	
+GSE164458	GSM5010516	408006_RNAseq	408006_RNAseq	external_test	0.0	TNBC	unknown		408006	True	
+GSE164458	GSM5010517	408007_RNAseq	408007_RNAseq	external_test	0.0	TNBC	unknown		408007	True	
+GSE164458	GSM5010518	408008_RNAseq	408008_RNAseq	external_test	1.0	TNBC	unknown		408008	True	
+GSE164458	GSM5010519	408009_RNAseq	408009_RNAseq	external_test	1.0	TNBC	unknown		408009	True	
+GSE164458	GSM5010520	408010_RNAseq	408010_RNAseq	external_test	1.0	TNBC	unknown		408010	True	
+GSE164458	GSM5010521	408011_RNAseq	408011_RNAseq	external_test	0.0	TNBC	unknown		408011	True	
+GSE164458	GSM5010522	408012_RNAseq	408012_RNAseq	external_test	0.0	TNBC	unknown		408012	True	
+GSE164458	GSM5010523	408013_RNAseq	408013_RNAseq	external_test	0.0	TNBC	unknown		408013	True	
+GSE164458	GSM5010524	408014_RNAseq	408014_RNAseq	external_test	0.0	TNBC	unknown		408014	True	
+GSE164458	GSM5010525	451003_RNAseq	451003_RNAseq	external_test	1.0	TNBC	unknown		451003	True	
+GSE164458	GSM5010526	451004_RNAseq	451004_RNAseq	external_test	1.0	TNBC	unknown		451004	True	
+GSE164458	GSM5010527	451006_RNAseq	451006_RNAseq	external_test	1.0	TNBC	unknown		451006	True	
+GSE164458	GSM5010528	451007_RNAseq	451007_RNAseq	external_test	1.0	TNBC	unknown		451007	True	
+GSE164458	GSM5010529	453001_RNAseq	453001_RNAseq	external_test	0.0	TNBC	unknown		453001	True	
+GSE164458	GSM5010530	500001_RNAseq	500001_RNAseq	external_test	0.0	TNBC	unknown		500001	True	
+GSE164458	GSM5010531	500002_RNAseq	500002_RNAseq	external_test	0.0	TNBC	unknown		500002	True	
+GSE164458	GSM5010532	500003_RNAseq	500003_RNAseq	external_test	0.0	TNBC	unknown		500003	True	
+GSE164458	GSM5010533	500005_RNAseq	500005_RNAseq	external_test	1.0	TNBC	unknown		500005	True	
+GSE164458	GSM5010534	501003_RNAseq	501003_RNAseq	external_test	1.0	TNBC	unknown		501003	True	
+GSE164458	GSM5010535	501004_RNAseq	501004_RNAseq	external_test	0.0	TNBC	unknown		501004	True	
+GSE164458	GSM5010536	501005_RNAseq	501005_RNAseq	external_test	1.0	TNBC	unknown		501005	True	
+GSE164458	GSM5010537	501006_RNAseq	501006_RNAseq	external_test	1.0	TNBC	unknown		501006	True	
+GSE164458	GSM5010538	502001_RNAseq	502001_RNAseq	external_test	0.0	TNBC	unknown		502001	True	
+GSE164458	GSM5010539	502002_RNAseq	502002_RNAseq	external_test	1.0	TNBC	unknown		502002	True	
+GSE164458	GSM5010540	502003_RNAseq	502003_RNAseq	external_test	0.0	TNBC	unknown		502003	True	
+GSE164458	GSM5010541	502004_RNAseq	502004_RNAseq	external_test	1.0	TNBC	unknown		502004	True	
+GSE164458	GSM5010542	507001_RNAseq	507001_RNAseq	external_test	0.0	TNBC	unknown		507001	True	
+GSE164458	GSM5010543	507003_RNAseq	507003_RNAseq	external_test	1.0	TNBC	unknown		507003	True	
+GSE164458	GSM5010544	508001_RNAseq	508001_RNAseq	external_test	0.0	TNBC	unknown		508001	True	
+GSE164458	GSM5010545	508002_RNAseq	508002_RNAseq	external_test	0.0	TNBC	unknown		508002	True	
+GSE164458	GSM5010546	508003_RNAseq	508003_RNAseq	external_test	0.0	TNBC	unknown		508003	True	
+GSE164458	GSM5010547	508004_RNAseq	508004_RNAseq	external_test	0.0	TNBC	unknown		508004	True	
+GSE164458	GSM5010548	508005_RNAseq	508005_RNAseq	external_test	0.0	TNBC	unknown		508005	True	
+GSE164458	GSM5010549	508006_RNAseq	508006_RNAseq	external_test	0.0	TNBC	unknown		508006	True	
+GSE164458	GSM5010550	509001_RNAseq	509001_RNAseq	external_test	0.0	TNBC	unknown		509001	True	
+GSE164458	GSM5010551	512001_RNAseq	512001_RNAseq	external_test	1.0	TNBC	unknown		512001	True	
+GSE164458	GSM5010552	512002_RNAseq	512002_RNAseq	external_test	0.0	TNBC	unknown		512002	True	
+GSE164458	GSM5010553	512003_RNAseq	512003_RNAseq	external_test	0.0	TNBC	unknown		512003	True	
+GSE164458	GSM5010554	512004_RNAseq	512004_RNAseq	external_test	0.0	TNBC	unknown		512004	True	
+GSE164458	GSM5010555	512005_RNAseq	512005_RNAseq	external_test	1.0	TNBC	unknown		512005	True	
+GSE164458	GSM5010556	512006_RNAseq	512006_RNAseq	external_test	0.0	TNBC	unknown		512006	True	
+GSE164458	GSM5010557	512007_RNAseq	512007_RNAseq	external_test	0.0	TNBC	unknown		512007	True	
+GSE164458	GSM5010558	512009_RNAseq	512009_RNAseq	external_test	1.0	TNBC	unknown		512009	True	
+GSE164458	GSM5010559	512010_RNAseq	512010_RNAseq	external_test	1.0	TNBC	unknown		512010	True	
+GSE164458	GSM5010560	514001_RNAseq	514001_RNAseq	external_test	0.0	TNBC	unknown		514001	True	
+GSE164458	GSM5010561	514002_RNAseq	514002_RNAseq	external_test	0.0	TNBC	unknown		514002	True	
+GSE164458	GSM5010562	514007_RNAseq	514007_RNAseq	external_test	1.0	TNBC	unknown		514007	True	
+GSE164458	GSM5010563	516001_RNAseq	516001_RNAseq	external_test	1.0	TNBC	unknown		516001	True	
+GSE164458	GSM5010564	555002_RNAseq	555002_RNAseq	external_test	1.0	TNBC	unknown		555002	True	
+GSE164458	GSM5010565	555003_RNAseq	555003_RNAseq	external_test	0.0	TNBC	unknown		555003	True	
+GSE164458	GSM5010566	555004_RNAseq	555004_RNAseq	external_test	1.0	TNBC	unknown		555004	True	
+GSE164458	GSM5010567	555005_RNAseq	555005_RNAseq	external_test	0.0	TNBC	unknown		555005	True	
+GSE164458	GSM5010568	555006_RNAseq	555006_RNAseq	external_test	1.0	TNBC	unknown		555006	True	
+GSE164458	GSM5010569	555007_RNAseq	555007_RNAseq	external_test	0.0	TNBC	unknown		555007	True	
+GSE164458	GSM5010570	555008_RNAseq	555008_RNAseq	external_test	1.0	TNBC	unknown		555008	True	
+GSE164458	GSM5010571	556002_RNAseq	556002_RNAseq	external_test	1.0	TNBC	unknown		556002	True	
+GSE164458	GSM5010572	556003_RNAseq	556003_RNAseq	external_test	1.0	TNBC	unknown		556003	True	
+GSE164458	GSM5010573	557001_RNAseq	557001_RNAseq	external_test	1.0	TNBC	unknown		557001	True	
+GSE164458	GSM5010574	557002_RNAseq	557002_RNAseq	external_test	1.0	TNBC	unknown		557002	True	
+GSE164458	GSM5010575	557004_RNAseq	557004_RNAseq	external_test	1.0	TNBC	unknown		557004	True	
+GSE164458	GSM5010576	558002_RNAseq	558002_RNAseq	external_test	0.0	TNBC	unknown		558002	True	
+GSE164458	GSM5010577	560002_RNAseq	560002_RNAseq	external_test	0.0	TNBC	unknown		560002	True	
+GSE164458	GSM5010578	560003_RNAseq	560003_RNAseq	external_test	0.0	TNBC	unknown		560003	True	
+GSE164458	GSM5010579	560004_RNAseq	560004_RNAseq	external_test	0.0	TNBC	unknown		560004	True	
+GSE164458	GSM5010580	564001_RNAseq	564001_RNAseq	external_test	1.0	TNBC	unknown		564001	True	
+GSE164458	GSM5010581	564002_RNAseq	564002_RNAseq	external_test	1.0	TNBC	unknown		564002	True	
+GSE164458	GSM5010582	566001_RNAseq	566001_RNAseq	external_test	1.0	TNBC	unknown		566001	True	
+GSE164458	GSM5010583	567001_RNAseq	567001_RNAseq	external_test	1.0	TNBC	unknown		567001	True	
+GSE164458	GSM5010584	569001_RNAseq	569001_RNAseq	external_test	1.0	TNBC	unknown		569001	True	
+GSE164458	GSM5010585	573001_RNAseq	573001_RNAseq	external_test	1.0	TNBC	unknown		573001	True	
+GSE164458	GSM5010586	573002_RNAseq	573002_RNAseq	external_test	0.0	TNBC	unknown		573002	True	
+GSE164458	GSM5010587	573003_RNAseq	573003_RNAseq	external_test	0.0	TNBC	unknown		573003	True	
+GSE164458	GSM5010588	573004_RNAseq	573004_RNAseq	external_test	0.0	TNBC	unknown		573004	True	
+GSE164458	GSM5010589	574001_RNAseq	574001_RNAseq	external_test	1.0	TNBC	unknown		574001	True	
+GSE164458	GSM5010590	574002_RNAseq	574002_RNAseq	external_test	1.0	TNBC	unknown		574002	True	
+GSE164458	GSM5010591	574003_RNAseq	574003_RNAseq	external_test	0.0	TNBC	unknown		574003	True	
+GSE164458	GSM5010592	574005_RNAseq	574005_RNAseq	external_test	1.0	TNBC	unknown		574005	True	
+GSE164458	GSM5010593	575001_RNAseq	575001_RNAseq	external_test	0.0	TNBC	unknown		575001	True	
+GSE164458	GSM5010594	575002_RNAseq	575002_RNAseq	external_test	1.0	TNBC	unknown		575002	True	
+GSE164458	GSM5010595	581001_RNAseq	581001_RNAseq	external_test	0.0	TNBC	unknown		581001	True	
+GSE164458	GSM5010596	581002_RNAseq	581002_RNAseq	external_test	1.0	TNBC	unknown		581002	True	
+GSE164458	GSM5010597	581004_RNAseq	581004_RNAseq	external_test	1.0	TNBC	unknown		581004	True	
+GSE164458	GSM5010598	581005_RNAseq	581005_RNAseq	external_test	1.0	TNBC	unknown		581005	True	
+GSE164458	GSM5010599	584001_RNAseq	584001_RNAseq	external_test	0.0	TNBC	unknown		584001	True	
+GSE164458	GSM5010600	584002_RNAseq	584002_RNAseq	external_test	0.0	TNBC	unknown		584002	True	
+GSE164458	GSM5010601	584003_RNAseq	584003_RNAseq	external_test	0.0	TNBC	unknown		584003	True	
+GSE164458	GSM5010602	584004_RNAseq	584004_RNAseq	external_test	0.0	TNBC	unknown		584004	True	
+GSE164458	GSM5010603	593001_RNAseq	593001_RNAseq	external_test	1.0	TNBC	unknown		593001	True	
+GSE164458	GSM5010604	593002_RNAseq	593002_RNAseq	external_test	1.0	TNBC	unknown		593002	True	
+GSE164458	GSM5010605	651001_RNAseq	651001_RNAseq	external_test	1.0	TNBC	unknown		651001	True	
+GSE164458	GSM5010606	651002_RNAseq	651002_RNAseq	external_test	0.0	TNBC	unknown		651002	True	
+GSE164458	GSM5010607	652001_RNAseq	652001_RNAseq	external_test	1.0	TNBC	unknown		652001	True	
+GSE164458	GSM5010608	652003_RNAseq	652003_RNAseq	external_test	1.0	TNBC	unknown		652003	True	
+GSE164458	GSM5010609	652004_RNAseq	652004_RNAseq	external_test	0.0	TNBC	unknown		652004	True	
+GSE164458	GSM5010610	652008_RNAseq	652008_RNAseq	external_test	1.0	TNBC	unknown		652008	True	
+GSE164458	GSM5010611	653001_RNAseq	653001_RNAseq	external_test	1.0	TNBC	unknown		653001	True	
+GSE164458	GSM5010612	653002_RNAseq	653002_RNAseq	external_test	1.0	TNBC	unknown		653002	True	
+GSE164458	GSM5010613	653005_RNAseq	653005_RNAseq	external_test	0.0	TNBC	unknown		653005	True	
+GSE164458	GSM5010614	653006_RNAseq	653006_RNAseq	external_test	1.0	TNBC	unknown		653006	True	
+GSE164458	GSM5010615	655001_RNAseq	655001_RNAseq	external_test	0.0	TNBC	unknown		655001	True	
+GSE164458	GSM5010616	702001_RNAseq	702001_RNAseq	external_test	0.0	TNBC	unknown		702001	True	
+GSE164458	GSM5010617	702002_RNAseq	702002_RNAseq	external_test	1.0	TNBC	unknown		702002	True	
+GSE164458	GSM5010618	702003_RNAseq	702003_RNAseq	external_test	1.0	TNBC	unknown		702003	True	
+GSE164458	GSM5010619	702004_RNAseq	702004_RNAseq	external_test	0.0	TNBC	unknown		702004	True	
+GSE164458	GSM5010620	702005_RNAseq	702005_RNAseq	external_test	0.0	TNBC	unknown		702005	True	
+GSE164458	GSM5010621	702007_RNAseq	702007_RNAseq	external_test	0.0	TNBC	unknown		702007	True	
+GSE164458	GSM5010622	702009_RNAseq	702009_RNAseq	external_test	0.0	TNBC	unknown		702009	True	
+GSE164458	GSM5010623	702011_RNAseq	702011_RNAseq	external_test	0.0	TNBC	unknown		702011	True	
+GSE164458	GSM5010624	702012_RNAseq	702012_RNAseq	external_test	1.0	TNBC	unknown		702012	True	
+GSE164458	GSM5010625	704004_RNAseq	704004_RNAseq	external_test	1.0	TNBC	unknown		704004	True	
+GSE164458	GSM5010626	704005_RNAseq	704005_RNAseq	external_test	1.0	TNBC	unknown		704005	True	
+GSE164458	GSM5010627	706002_RNAseq	706002_RNAseq	external_test	0.0	TNBC	unknown		706002	True	
+GSE164458	GSM5010628	706003_RNAseq	706003_RNAseq	external_test	1.0	TNBC	unknown		706003	True	
+GSE164458	GSM5010629	706005_RNAseq	706005_RNAseq	external_test	0.0	TNBC	unknown		706005	True	
+GSE164458	GSM5010630	706006_RNAseq	706006_RNAseq	external_test	0.0	TNBC	unknown		706006	True	
+GSE164458	GSM5010631	706007_RNAseq	706007_RNAseq	external_test	0.0	TNBC	unknown		706007	True	
+GSE164458	GSM5010632	706008_RNAseq	706008_RNAseq	external_test	0.0	TNBC	unknown		706008	True	
+GSE164458	GSM5010633	706012_RNAseq	706012_RNAseq	external_test	1.0	TNBC	unknown		706012	True	
+GSE164458	GSM5010634	721001_RNAseq	721001_RNAseq	external_test	1.0	TNBC	unknown		721001	True	
+GSE164458	GSM5010635	721002_RNAseq	721002_RNAseq	external_test	0.0	TNBC	unknown		721002	True	
+GSE164458	GSM5010636	721004_RNAseq	721004_RNAseq	external_test	0.0	TNBC	unknown		721004	True	
+GSE164458	GSM5010637	740002_RNAseq	740002_RNAseq	external_test	0.0	TNBC	unknown		740002	True	
+GSE164458	GSM5010638	740003_RNAseq	740003_RNAseq	external_test	1.0	TNBC	unknown		740003	True	
+GSE164458	GSM5010639	740005_RNAseq	740005_RNAseq	external_test	0.0	TNBC	unknown		740005	True	
+GSE164458	GSM5010640	740006_RNAseq	740006_RNAseq	external_test	1.0	TNBC	unknown		740006	True	
+GSE164458	GSM5010641	740008_RNAseq	740008_RNAseq	external_test	0.0	TNBC	unknown		740008	True	
+GSE164458	GSM5010642	740009_RNAseq	740009_RNAseq	external_test	1.0	TNBC	unknown		740009	True	
+GSE164458	GSM5010643	744001_RNAseq	744001_RNAseq	external_test	1.0	TNBC	unknown		744001	True	
+GSE164458	GSM5010644	744002_RNAseq	744002_RNAseq	external_test	1.0	TNBC	unknown		744002	True	
+GSE164458	GSM5010645	744004_RNAseq	744004_RNAseq	external_test	1.0	TNBC	unknown		744004	True	
+GSE164458	GSM5010646	745002_RNAseq	745002_RNAseq	external_test	0.0	TNBC	unknown		745002	True	
+GSE164458	GSM5010647	745003_RNAseq	745003_RNAseq	external_test	0.0	TNBC	unknown		745003	True	
+GSE164458	GSM5010648	745005_RNAseq	745005_RNAseq	external_test	1.0	TNBC	unknown		745005	True	
+GSE164458	GSM5010649	745006_RNAseq	745006_RNAseq	external_test	1.0	TNBC	unknown		745006	True	
+GSE164458	GSM5010650	745007_RNAseq	745007_RNAseq	external_test	0.0	TNBC	unknown		745007	True	
+GSE164458	GSM5010651	745010_RNAseq	745010_RNAseq	external_test	1.0	TNBC	unknown		745010	True	
+GSE164458	GSM5010652	745011_RNAseq	745011_RNAseq	external_test	0.0	TNBC	unknown		745011	True	
+GSE164458	GSM5010653	747002_RNAseq	747002_RNAseq	external_test	0.0	TNBC	unknown		747002	True	
+GSE164458	GSM5010654	747003_RNAseq	747003_RNAseq	external_test	1.0	TNBC	unknown		747003	True	
+GSE164458	GSM5010655	747008_RNAseq	747008_RNAseq	external_test	1.0	TNBC	unknown		747008	True	
+GSE164458	GSM5010656	747011_RNAseq	747011_RNAseq	external_test	1.0	TNBC	unknown		747011	True	
+GSE164458	GSM5010657	760002_RNAseq	760002_RNAseq	external_test	1.0	TNBC	unknown		760002	True	
+GSE164458	GSM5010658	762002_RNAseq	762002_RNAseq	external_test	0.0	TNBC	unknown		762002	True	
+GSE164458	GSM5010659	763001_RNAseq	763001_RNAseq	external_test	1.0	TNBC	unknown		763001	True	
+GSE164458	GSM5010660	763003_RNAseq	763003_RNAseq	external_test	0.0	TNBC	unknown		763003	True	
+GSE164458	GSM5010661	763004_RNAseq	763004_RNAseq	external_test	0.0	TNBC	unknown		763004	True	
+GSE164458	GSM5010662	763005_RNAseq	763005_RNAseq	external_test	0.0	TNBC	unknown		763005	True	
+GSE164458	GSM5010663	764002_RNAseq	764002_RNAseq	external_test	0.0	TNBC	unknown		764002	True	
+GSE164458	GSM5010664	764003_RNAseq	764003_RNAseq	external_test	1.0	TNBC	unknown		764003	True	
+GSE164458	GSM5010665	766001_RNAseq	766001_RNAseq	external_test	1.0	TNBC	unknown		766001	True	
+GSE164458	GSM5010666	767001_RNAseq	767001_RNAseq	external_test	1.0	TNBC	unknown		767001	True	
+GSE164458	GSM5010667	767003_RNAseq	767003_RNAseq	external_test	1.0	TNBC	unknown		767003	True	
+GSE164458	GSM5010668	770001_RNAseq	770001_RNAseq	external_test	1.0	TNBC	unknown		770001	True	
+GSE164458	GSM5010669	770003_RNAseq	770003_RNAseq	external_test	0.0	TNBC	unknown		770003	True	
+GSE164458	GSM5010670	770004_RNAseq	770004_RNAseq	external_test	1.0	TNBC	unknown		770004	True	
+GSE164458	GSM5010671	770005_RNAseq	770005_RNAseq	external_test	1.0	TNBC	unknown		770005	True	
+GSE164458	GSM5010672	771001_RNAseq	771001_RNAseq	external_test	1.0	TNBC	unknown		771001	True	
+GSE164458	GSM5010673	820002_RNAseq	820002_RNAseq	external_test	0.0	TNBC	unknown		820002	True	
+GSE164458	GSM5010674	820003_RNAseq	820003_RNAseq	external_test	0.0	TNBC	unknown		820003	True	
+GSE164458	GSM5010675	820005_RNAseq	820005_RNAseq	external_test	0.0	TNBC	unknown		820005	True	
+GSE164458	GSM5010676	820006_RNAseq	820006_RNAseq	external_test	0.0	TNBC	unknown		820006	True	
+GSE164458	GSM5010677	820007_RNAseq	820007_RNAseq	external_test	0.0	TNBC	unknown		820007	True	
+GSE164458	GSM5010678	820008_RNAseq	820008_RNAseq	external_test	0.0	TNBC	unknown		820008	True	
+GSE164458	GSM5010679	820009_RNAseq	820009_RNAseq	external_test	1.0	TNBC	unknown		820009	True	
+GSE164458	GSM5010680	820010_RNAseq	820010_RNAseq	external_test	1.0	TNBC	unknown		820010	True	
+GSE164458	GSM5010681	820011_RNAseq	820011_RNAseq	external_test	0.0	TNBC	unknown		820011	True	
+GSE164458	GSM5010682	820012_RNAseq	820012_RNAseq	external_test	1.0	TNBC	unknown		820012	True	
+GSE164458	GSM5010683	820013_RNAseq	820013_RNAseq	external_test	1.0	TNBC	unknown		820013	True	
+GSE164458	GSM5010684	821002_RNAseq	821002_RNAseq	external_test	1.0	TNBC	unknown		821002	True	
+GSE164458	GSM5010685	821003_RNAseq	821003_RNAseq	external_test	0.0	TNBC	unknown		821003	True	
+GSE164458	GSM5010686	821005_RNAseq	821005_RNAseq	external_test	1.0	TNBC	unknown		821005	True	
+GSE164458	GSM5010687	821006_RNAseq	821006_RNAseq	external_test	1.0	TNBC	unknown		821006	True	
+GSE164458	GSM5010688	821009_RNAseq	821009_RNAseq	external_test	1.0	TNBC	unknown		821009	True	
+GSE164458	GSM5010689	821010_RNAseq	821010_RNAseq	external_test	1.0	TNBC	unknown		821010	True	
+GSE164458	GSM5010690	821011_RNAseq	821011_RNAseq	external_test	0.0	TNBC	unknown		821011	True	
+GSE164458	GSM5010691	821012_RNAseq	821012_RNAseq	external_test	0.0	TNBC	unknown		821012	True	
+GSE164458	GSM5010692	821013_RNAseq	821013_RNAseq	external_test	0.0	TNBC	unknown		821013	True	
+GSE164458	GSM5010693	821014_RNAseq	821014_RNAseq	external_test	0.0	TNBC	unknown		821014	True	
+GSE164458	GSM5010694	821017_RNAseq	821017_RNAseq	external_test	1.0	TNBC	unknown		821017	True	
+GSE164458	GSM5010695	821018_RNAseq	821018_RNAseq	external_test	0.0	TNBC	unknown		821018	True	
+GSE164458	GSM5010696	821019_RNAseq	821019_RNAseq	external_test	1.0	TNBC	unknown		821019	True	
+GSE164458	GSM5010697	821020_RNAseq	821020_RNAseq	external_test	1.0	TNBC	unknown		821020	True	
+GSE164458	GSM5010698	821021_RNAseq	821021_RNAseq	external_test	1.0	TNBC	unknown		821021	True	
+GSE164458	GSM5010699	822001_RNAseq	822001_RNAseq	external_test	0.0	TNBC	unknown		822001	True	
+GSE164458	GSM5010700	822002_RNAseq	822002_RNAseq	external_test	0.0	TNBC	unknown		822002	True	
+GSE164458	GSM5010701	822003_RNAseq	822003_RNAseq	external_test	1.0	TNBC	unknown		822003	True	
+GSE164458	GSM5010702	823001_RNAseq	823001_RNAseq	external_test	1.0	TNBC	unknown		823001	True	
+GSE164458	GSM5010703	823002_RNAseq	823002_RNAseq	external_test	1.0	TNBC	unknown		823002	True	
+GSE164458	GSM5010704	823003_RNAseq	823003_RNAseq	external_test	1.0	TNBC	unknown		823003	True	
+GSE164458	GSM5010705	823004_RNAseq	823004_RNAseq	external_test	0.0	TNBC	unknown		823004	True	
+GSE164458	GSM5010706	823006_RNAseq	823006_RNAseq	external_test	1.0	TNBC	unknown		823006	True	
+GSE164458	GSM5010707	823007_RNAseq	823007_RNAseq	external_test	0.0	TNBC	unknown		823007	True	
+GSE164458	GSM5010708	823008_RNAseq	823008_RNAseq	external_test	0.0	TNBC	unknown		823008	True	
+GSE164458	GSM5010709	823009_RNAseq	823009_RNAseq	external_test	0.0	TNBC	unknown		823009	True	
+GSE164458	GSM5010710	823010_RNAseq	823010_RNAseq	external_test	0.0	TNBC	unknown		823010	True	
+GSE164458	GSM5010711	823011_RNAseq	823011_RNAseq	external_test	0.0	TNBC	unknown		823011	True	
+GSE164458	GSM5010712	823012_RNAseq	823012_RNAseq	external_test	1.0	TNBC	unknown		823012	True	
+GSE164458	GSM5010713	823013_RNAseq	823013_RNAseq	external_test	0.0	TNBC	unknown		823013	True	
+GSE164458	GSM5010714	823014_RNAseq	823014_RNAseq	external_test	1.0	TNBC	unknown		823014	True	
+GSE164458	GSM5010715	824003_RNAseq	824003_RNAseq	external_test	1.0	TNBC	unknown		824003	True	
+GSE164458	GSM5010716	824004_RNAseq	824004_RNAseq	external_test	1.0	TNBC	unknown		824004	True	
+GSE164458	GSM5010717	824005_RNAseq	824005_RNAseq	external_test	1.0	TNBC	unknown		824005	True	
+GSE164458	GSM5010718	824006_RNAseq	824006_RNAseq	external_test	1.0	TNBC	unknown		824006	True	
+GSE164458	GSM5010719	824007_RNAseq	824007_RNAseq	external_test	1.0	TNBC	unknown		824007	True	
+GSE164458	GSM5010720	824008_RNAseq	824008_RNAseq	external_test	1.0	TNBC	unknown		824008	True	
+GSE164458	GSM5010721	824009_RNAseq	824009_RNAseq	external_test	0.0	TNBC	unknown		824009	True	
+GSE164458	GSM5010722	824010_RNAseq	824010_RNAseq	external_test	1.0	TNBC	unknown		824010	True	
+GSE164458	GSM5010723	825007_RNAseq	825007_RNAseq	external_test	0.0	TNBC	unknown		825007	True	
+GSE164458	GSM5010724	825008_RNAseq	825008_RNAseq	external_test	1.0	TNBC	unknown		825008	True	
+GSE164458	GSM5010725	825009_RNAseq	825009_RNAseq	external_test	1.0	TNBC	unknown		825009	True	
+GSE164458	GSM5010726	825010_RNAseq	825010_RNAseq	external_test	0.0	TNBC	unknown		825010	True	
+GSE164458	GSM5010727	825011_RNAseq	825011_RNAseq	external_test	0.0	TNBC	unknown		825011	True	
+GSE164458	GSM5010728	825012_RNAseq	825012_RNAseq	external_test	0.0	TNBC	unknown		825012	True	
+GSE164458	GSM5010729	825013_RNAseq	825013_RNAseq	external_test	1.0	TNBC	unknown		825013	True	
+GSE164458	GSM5010730	825015_RNAseq	825015_RNAseq	external_test	0.0	TNBC	unknown		825015	True	
+GSE164458	GSM5010731	826002_RNAseq	826002_RNAseq	external_test	1.0	TNBC	unknown		826002	True	
+GSE164458	GSM5010732	827001_RNAseq	827001_RNAseq	external_test	0.0	TNBC	unknown		827001	True	
+GSE164458	GSM5010733	827002_RNAseq	827002_RNAseq	external_test	0.0	TNBC	unknown		827002	True	
+GSE164458	GSM5010734	827003_RNAseq	827003_RNAseq	external_test	1.0	TNBC	unknown		827003	True	
+GSE164458	GSM5010735	827005_RNAseq	827005_RNAseq	external_test	1.0	TNBC	unknown		827005	True	
+GSE164458	GSM5010736	827006_RNAseq	827006_RNAseq	external_test	0.0	TNBC	unknown		827006	True	
+GSE164458	GSM5010737	827008_RNAseq	827008_RNAseq	external_test	1.0	TNBC	unknown		827008	True	
+GSE164458	GSM5010738	827009_RNAseq	827009_RNAseq	external_test	1.0	TNBC	unknown		827009	True	
+GSE164458	GSM5010739	840001_RNAseq	840001_RNAseq	external_test	1.0	TNBC	unknown		840001	True	
+GSE164458	GSM5010740	840002_RNAseq	840002_RNAseq	external_test	1.0	TNBC	unknown		840002	True	
+GSE164458	GSM5010741	840004_RNAseq	840004_RNAseq	external_test	0.0	TNBC	unknown		840004	True	
+GSE164458	GSM5010742	840005_RNAseq	840005_RNAseq	external_test	0.0	TNBC	unknown		840005	True	
+GSE164458	GSM5010743	841001_RNAseq	841001_RNAseq	external_test	0.0	TNBC	unknown		841001	True	
+GSE164458	GSM5010744	841002_RNAseq	841002_RNAseq	external_test	1.0	TNBC	unknown		841002	True	
+GSE164458	GSM5010745	842001_RNAseq	842001_RNAseq	external_test	0.0	TNBC	unknown		842001	True	
+GSE164458	GSM5010746	842002_RNAseq	842002_RNAseq	external_test	1.0	TNBC	unknown		842002	True	
+GSE164458	GSM5010747	842003_RNAseq	842003_RNAseq	external_test	1.0	TNBC	unknown		842003	True	
+GSE164458	GSM5010748	842004_RNAseq	842004_RNAseq	external_test	0.0	TNBC	unknown		842004	True	
+GSE164458	GSM5010749	844004_RNAseq	844004_RNAseq	external_test	1.0	TNBC	unknown		844004	True	
+GSE164458	GSM5010750	847001_RNAseq	847001_RNAseq	external_test	1.0	TNBC	unknown		847001	True	
+GSE164458	GSM5010751	850001_RNAseq	850001_RNAseq	external_test	1.0	TNBC	unknown		850001	True	
+GSE164458	GSM5010752	850003_RNAseq	850003_RNAseq	external_test	0.0	TNBC	unknown		850003	True	
+GSE164458	GSM5010753	850004_RNAseq	850004_RNAseq	external_test	0.0	TNBC	unknown		850004	True	
+GSE164458	GSM5010754	862001_RNAseq	862001_RNAseq	external_test	1.0	TNBC	unknown		862001	True	
+GSE164458	GSM5010755	862002_RNAseq	862002_RNAseq	external_test	1.0	TNBC	unknown		862002	True	
+GSE164458	GSM5010756	865009_RNAseq	865009_RNAseq	external_test	1.0	TNBC	unknown		865009	True	
+GSE164458	GSM5010757	867001_RNAseq	867001_RNAseq	external_test	1.0	TNBC	unknown		867001	True	
+GSE164458	GSM5010758	867002_RNAseq	867002_RNAseq	external_test	1.0	TNBC	unknown		867002	True	
+GSE164458	GSM5010759	868001_RNAseq	868001_RNAseq	external_test	0.0	TNBC	unknown		868001	True	
+GSE164458	GSM5010760	868002_RNAseq	868002_RNAseq	external_test	1.0	TNBC	unknown		868002	True	
+GSE164458	GSM5010761	868007_RNAseq	868007_RNAseq	external_test	0.0	TNBC	unknown		868007	True	
+GSE164458	GSM5010762	868008_RNAseq	868008_RNAseq	external_test	1.0	TNBC	unknown		868008	True	
+GSE164458	GSM5010763	868009_RNAseq	868009_RNAseq	external_test	0.0	TNBC	unknown		868009	True	
+GSE164458	GSM5010764	868010_RNAseq	868010_RNAseq	external_test	1.0	TNBC	unknown		868010	True	
+GSE164458	GSM5010765	868011_RNAseq	868011_RNAseq	external_test	0.0	TNBC	unknown		868011	True	
+GSE164458	GSM5010766	869001_RNAseq	869001_RNAseq	external_test	0.0	TNBC	unknown		869001	True	
+GSE164458	GSM5010767	869002_RNAseq	869002_RNAseq	external_test	0.0	TNBC	unknown		869002	True	
+GSE164458	GSM5010768	869003_RNAseq	869003_RNAseq	external_test	1.0	TNBC	unknown		869003	True	
+GSE164458	GSM5010769	869004_RNAseq	869004_RNAseq	external_test	1.0	TNBC	unknown		869004	True	
+GSE164458	GSM5010770	869005_RNAseq	869005_RNAseq	external_test	0.0	TNBC	unknown		869005	True	
+GSE164458	GSM5010771	880001_RNAseq	880001_RNAseq	external_test	0.0	TNBC	unknown		880001	True	
+GSE164458	GSM5010772	881001_RNAseq	881001_RNAseq	external_test	1.0	TNBC	unknown		881001	True	
+GSE164458	GSM5010773	881002_RNAseq	881002_RNAseq	external_test	0.0	TNBC	unknown		881002	True	
+GSE164458	GSM5010774	881003_RNAseq	881003_RNAseq	external_test	1.0	TNBC	unknown		881003	True	
+GSE164458	GSM5010775	883003_RNAseq	883003_RNAseq	external_test	0.0	TNBC	unknown		883003	True	
+GSE164458	GSM5010776	883004_RNAseq	883004_RNAseq	external_test	1.0	TNBC	unknown		883004	True	
+GSE164458	GSM5010777	883005_RNAseq	883005_RNAseq	external_test	1.0	TNBC	unknown		883005	True	

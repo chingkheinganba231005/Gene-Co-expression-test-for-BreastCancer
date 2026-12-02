@@ -130,18 +130,22 @@ def fetch_matrix_header(gse: str) -> tuple[list[str], str | None]:
             return [], f"no series matrix (HTTP {idx.status_code})"
         merged: dict[str, list[str]] = {}
         order: list[str] = []
+        per_file: dict[str, Counter] = {}
         for f in files:
             for line in _read_header_gz(f"{series_dir(gse)}/matrix/{f}"):
                 key, _, rest = line.partition("\t")
                 if not key.startswith("!Sample"):
                     continue
-                if key.startswith("!Sample_characteristics"):
-                    # characteristic rows repeat the key; keep them distinct per file+position
-                    key = f"{key}#{f}#{len([k for k in order if k.startswith(key + '#' + f)])}"
-                if key not in merged:
-                    merged[key] = []
-                    order.append(key)
-                merged[key].append(rest)
+                # rows such as characteristics/description repeat the same key within a file;
+                # number repeats per file so the n-th row of each platform's file lines up
+                seen = per_file.setdefault(f, Counter())
+                rep = seen[key]
+                seen[key] += 1
+                slot = f"{key}#{rep}"
+                if slot not in merged:
+                    merged[slot] = []
+                    order.append(slot)
+                merged[slot].append(rest)
         return [k.split("#")[0] + "\t" + "\t".join(merged[k]) for k in order], None
     except Exception as e:  # noqa: BLE001
         return [], f"matrix header error: {e}"
