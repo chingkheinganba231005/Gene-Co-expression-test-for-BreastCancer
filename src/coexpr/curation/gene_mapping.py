@@ -1,0 +1,267 @@
+"""O3: map every study's gene identifiers to Ensembl gene IDs (unversioned, pinned release).
+
+Symbols:  current HGNC symbol -> Ensembl gene_name -> HGNC previous symbol -> HGNC alias,
+          with case-insensitive and Excel-date-mangling ('1-Mar' -> MARCH1) repair.
+Ensembl:  strip version -> present in pinned release? -> else Ensembl ID history (REST archive).
+
+A mapping is accepted only when it resolves to exactly one Ensembl gene. Multiple input
+features mapping to the same gene are summed (counts) and logged as 'collapsed'.
+Every input feature appears in the audit table with its status; nothing is dropped silently.
+
+Usage:
+    python -m coexpr.curation.gene_mapping --registry config/model_a_studies.yaml
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import time
+from pathlib import Path
+
+import pandas as pd
+import requests
+import yaml
+
+ROOT = Path(__file__).resolve().parents[3]
+REF = ROOT / "data" / "reference"
+ENSEMBL_RELEASE = 116
+PRIMARY = {str(i) for i in range(1, 23)} | {"X", "Y", "MT"}
+MONTHS = {"mar": "MARCH", "sep": "SEPT", "dec": "DEC", "oct": "OCT", "apr": "APR", "nov": "NOV"}
+
+
+class GeneMapper:
+    def __init__(self) -> None:
+        hg = pd.read_csv(REF / "hgnc_complete_set.txt", sep="\t", dtype=str, low_memory=False)
+        hg = hg[hg.status == "Approved"]
+        ens = pd.read_csv(REF / f"ensembl{ENSEMBL_RELEASE}_genes.tsv", sep="\t", dtype=str).fillna("")
+        self.ens_ids = set(ens.gene_id)
+        self.ens_primary = set(ens.gene_id[ens.seqname.isin(PRIMARY)])
+
+        def add(index: dict, key: str, gid: str) -> None:
+            if key and gid:
+                index.setdefault(key, set()).add(gid)
+
+        self.current, self.ens_name, self.prev, self.alias = {}, {}, {}, {}
+        for r in hg.itertuples():
+            gid = r.ensembl_gene_id if isinstance(r.ensembl_gene_id, str) else ""
+            add(self.current, r.symbol, gid)
+            for col, idx in (("prev_symbol", self.prev), ("alias_symbol", self.alias)):
+                v = getattr(r, col)
+                if isinstance(v, str):
+                    for s in v.split("|"):
+                        add(idx, s.strip(), gid)
+        # Ensembl gene names; prefer primary-assembly genes when a name has several IDs
+        for r in ens.itertuples():
+            add(self.ens_name, r.gene_name, r.gene_id)
+        for k, v in self.ens_name.items():
+            prim = v & self.ens_primary
+            if prim:
+                self.ens_name[k] = prim
+        # older Ensembl releases: retired IDs -> name; old (clone-based) names -> IDs
+        self.old_name_by_id: dict[str, str] = {}
+        self.old_ids_by_name: dict[str, set] = {}
+        old = REF / "ensembl_old_names.tsv"
+        if old.exists():
+            o = pd.read_csv(old, sep="\t", dtype=str).fillna("")
+            o = o[o.gene_name != ""].sort_values("release", key=lambda x: x.astype(int))
+            self.old_name_by_id = dict(zip(o.gene_id, o.gene_name))  # latest release wins
+            for gid, nm in zip(o.gene_id, o.gene_name):
+                self.old_ids_by_name.setdefault(nm, set()).add(gid)
+        self.entrez: dict[str, set] = {}
+        e2e = REF / "ncbi_gene2ensembl_human.tsv"
+        if e2e.exists():
+            e = pd.read_csv(e2e, sep="\t", dtype=str)
+            for a, b in zip(e.entrez_id, e.ensembl_gene_id):
+                self.entrez.setdefault(a, set()).add(b)
+        self._upper = {}
+        for name, idx in (("current", self.current), ("ens_name", self.ens_name),
+                          ("prev", self.prev), ("alias", self.alias)):
+            up: dict[str, set] = {}
+            for k, v in idx.items():
+                up.setdefault(k.upper(), set()).update(v)
+            self._upper[name] = up
+
+    # ------------------------------------------------------------------ symbols
+    def _lookup(self, sym: str) -> tuple[str | None, str, str]:
+        tiers = (("current", self.current), ("ens_name", self.ens_name),
+                 ("prev", self.prev), ("alias", self.alias))
+        for case_label, transform in (("", lambda s: s), ("_ci", str.upper)):
+            for name, idx in tiers:
+                hits = (idx if not case_label else self._upper[name]).get(transform(sym))
+                if hits:
+                    hits = hits & self.ens_ids if hits & self.ens_ids else hits
+                    if len(hits) == 1:
+                        gid = next(iter(hits))
+                        if gid not in self.ens_ids:
+                            return None, f"{name}{case_label}", f"HGNC Ensembl ID {gid} not in release"
+                        return gid, f"{name}{case_label}", ""
+                    return None, f"{name}{case_label}", "ambiguous: " + ",".join(sorted(hits))
+        return None, "", "not found"
+
+    def map_symbol(self, raw: str) -> tuple[str | None, str, str]:
+        sym = str(raw).strip()
+        gid, method, note = self._lookup(sym)
+        if gid or note.startswith("ambiguous"):
+            return gid, method, note
+        m = re.fullmatch(r"(\d{1,2})-([A-Za-z]{3})|([A-Za-z]{3})-(\d{1,2})", sym)
+        if m:  # Excel date mangling, e.g. 1-Mar -> MARCH1, Sep-2 -> SEPT2
+            day, mon = (m.group(1), m.group(2)) if m.group(1) else (m.group(4), m.group(3))
+            if mon.lower() in MONTHS:
+                g2, m2, n2 = self._lookup(f"{MONTHS[mon.lower()]}{int(day)}")
+                return g2, f"excel_date>{m2}", n2
+        if "." in sym:  # R make.names turns '-' into '.', e.g. MT.CO3 -> MT-CO3, RNU4.2 -> RNU4-2
+            g2, m2, n2 = self._lookup(sym.replace(".", "-"))
+            if g2 or n2.startswith("ambiguous"):
+                return g2, f"dot_to_dash>{m2}", n2
+        m = re.fullmatch(r"LOC(\d+)", sym)
+        if m and m.group(1) in self.entrez:  # NCBI placeholder symbol -> Entrez -> Ensembl
+            hits = self.entrez[m.group(1)] & self.ens_ids
+            if len(hits) == 1:
+                return next(iter(hits)), "entrez_loc", ""
+            if hits:
+                return None, "entrez_loc", "ambiguous: " + ",".join(sorted(hits))
+        for cand in dict.fromkeys([sym, sym.replace(".", "-")]):  # old clone names, e.g. RP11-...
+            ids = self.old_ids_by_name.get(cand, set())
+            hits = ids & self.ens_ids
+            if len(hits) == 1:
+                return next(iter(hits)), "old_name", ""
+            if len(hits) > 1:
+                return None, "old_name", "ambiguous: " + ",".join(sorted(hits))
+        base = re.sub(r"\.\d+$", "", sym)  # R make.unique duplicate, e.g. GENE.1
+        if base != sym:
+            g2, m2, n2 = self._lookup(base)
+            if g2:
+                return g2, f"strip_suffix>{m2}", n2
+        return None, "", note
+
+    # ------------------------------------------------------------------ Ensembl IDs
+    def map_ensembl_ids(self, ids: list[str]) -> dict[str, tuple[str | None, str, str]]:
+        out, retired = {}, []
+        for raw in ids:
+            gid = re.sub(r"\.\d+(_PAR_Y)?$", "", str(raw).strip())
+            if raw.endswith("_PAR_Y"):
+                out[raw] = (None, "par_y", "PAR_Y duplicate of X-linked gene")
+            elif gid in self.ens_ids:
+                note = "" if gid in self.ens_primary else "non-primary assembly"
+                out[raw] = (gid, "ensembl_current", note)
+            else:
+                retired.append((raw, gid))
+        for i in range(0, len(retired), 500):  # Ensembl stable-ID history
+            chunk = retired[i:i + 500]
+            for attempt in range(5):
+                try:
+                    r = requests.post("https://rest.ensembl.org/archive/id",
+                                      json={"id": [g for _, g in chunk]},
+                                      headers={"Content-Type": "application/json",
+                                               "Accept": "application/json"}, timeout=120)
+                    r.raise_for_status()
+                    break
+                except requests.RequestException:
+                    time.sleep(2 ** attempt + 1)
+            hist = {h["id"]: h for h in r.json()}
+            for raw, gid in chunk:
+                h = hist.get(gid)
+                if h is None:
+                    nm = self.old_name_by_id.get(gid, "")
+                    g2, m2, _ = self._lookup(nm) if nm else (None, "", "")
+                    out[raw] = (g2, f"retired_old_name>{m2}", f"unknown to archive; was {nm}") if g2 \
+                        else (None, "ensembl_history", "unknown ID")
+                    continue
+                repl = {p["stable_id"] for p in (h.get("possible_replacement") or [])
+                        if p.get("stable_id", "").startswith("ENSG")}
+                repl &= self.ens_ids
+                if len(repl) == 1:
+                    out[raw] = (next(iter(repl)), "ensembl_history", f"retired in {h.get('release')}")
+                elif repl:
+                    out[raw] = (None, "ensembl_history", "ambiguous: " + ",".join(sorted(repl)))
+                else:
+                    nm = self.old_name_by_id.get(gid, "")
+                    g2, m2, n2 = self._lookup(nm) if nm else (None, "", "")
+                    if g2:
+                        out[raw] = (g2, f"retired_old_name>{m2}", f"retired in {h.get('release')} as {nm}")
+                    else:
+                        out[raw] = (None, "ensembl_history",
+                                    f"retired in {h.get('release')}, no replacement"
+                                    + (f" ({nm}: {n2})" if nm else ""))
+            time.sleep(0.5)
+        return out
+
+
+def harmonize(counts: pd.DataFrame, mapper: GeneMapper) -> tuple[pd.DataFrame, pd.DataFrame]:
+    ids = list(counts.index)
+    is_ens = sum(str(i).startswith("ENSG") for i in ids) > 0.5 * len(ids)
+    if is_ens:
+        res = mapper.map_ensembl_ids(ids)
+        if any(not str(i).startswith("ENSG") for i in ids):  # e.g. spike-ins, __no_feature rows
+            for i in ids:
+                if not str(i).startswith("ENSG"):
+                    res[i] = (None, "non_gene_row", "not an Ensembl gene ID")
+    else:
+        res = {i: mapper.map_symbol(i) for i in ids}
+    audit = pd.DataFrame(
+        [(i, *res[i]) for i in ids], columns=["input_id", "ensembl_gene_id", "method", "note"])
+    # A rescued mapping (via old names) must not be summed into a gene the study already
+    # measures directly: in the old annotation they were distinct loci.
+    rescued = audit.method.str.contains("old_name")
+    direct_targets = set(audit.loc[~rescued & audit.ensembl_gene_id.notna(), "ensembl_gene_id"])
+    clash = rescued & audit.ensembl_gene_id.isin(direct_targets)
+    audit.loc[clash, "note"] = "conflict: target " + audit.loc[clash, "ensembl_gene_id"] + \
+        " already measured directly"
+    audit.loc[clash, "ensembl_gene_id"] = None
+    audit["input_type"] = "ensembl" if is_ens else "symbol"
+    audit["total_counts"] = counts.sum(axis=1).to_numpy()
+    dup = audit.ensembl_gene_id.notna() & audit.ensembl_gene_id.duplicated(keep=False)
+    audit["status"] = "mapped"
+    audit.loc[dup, "status"] = "collapsed"
+    audit.loc[audit.ensembl_gene_id.isna() & audit.note.str.startswith("ambiguous"), "status"] = "ambiguous"
+    audit.loc[audit.ensembl_gene_id.isna() & audit.note.str.startswith("conflict"), "status"] = "conflict"
+    audit.loc[audit.ensembl_gene_id.isna() & (audit.status == "mapped"), "status"] = "unmapped"
+    ok = audit.ensembl_gene_id.notna().to_numpy()
+    mapped = counts.loc[ok].groupby(audit.ensembl_gene_id[ok].to_numpy()).sum()
+    mapped.index.name = "ensembl_gene_id"
+    return mapped, audit
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--registry", default="config/model_a_studies.yaml")
+    args = ap.parse_args()
+    reg = yaml.safe_load(open(ROOT / args.registry))
+    mapper = GeneMapper()
+    src = ROOT / "data" / "processed" / "counts_original"
+    dst = ROOT / "data" / "processed" / "counts_ensembl"
+    aud_dir = ROOT / "data" / "curation" / "gene_mapping"
+    dst.mkdir(parents=True, exist_ok=True)
+    aud_dir.mkdir(parents=True, exist_ok=True)
+    summary = []
+    for gse in reg["studies"]:
+        f = src / f"{gse}.parquet"
+        if not f.exists():
+            continue
+        counts = pd.read_parquet(f)
+        if reg["studies"][gse]["counts_type"] == "log2_processed":
+            counts = 2 ** counts  # sums of collapsed features must happen on the linear scale
+        mapped, audit = harmonize(counts, mapper)
+        if reg["studies"][gse]["counts_type"] == "log2_processed":
+            import numpy as np
+            mapped = np.log2(mapped)
+        mapped.to_parquet(dst / f"{gse}.parquet")
+        audit.to_csv(aud_dir / f"{gse}_audit.tsv", sep="\t", index=False)
+        tot = audit.total_counts.sum()
+        row = {"gse": gse, "input_type": audit.input_type.iloc[0], "input_features": len(audit),
+               **audit.status.value_counts().to_dict(),
+               "output_genes": len(mapped),
+               "pct_counts_unassigned": round(100 * audit.loc[audit.ensembl_gene_id.isna(),
+                                                              "total_counts"].sum() / tot, 3),
+               "counts_conserved": bool(abs(counts.sum().sum() - audit.loc[
+                   audit.ensembl_gene_id.notna(), "total_counts"].sum()
+                   - audit.loc[audit.ensembl_gene_id.isna(), "total_counts"].sum()) < 1e-6 * tot)}
+        summary.append(row)
+        print(row, flush=True)
+    s = pd.DataFrame(summary).fillna(0)
+    s.to_csv(aud_dir / "summary.tsv", sep="\t", index=False)
+    print(s.to_string())
+
+
+if __name__ == "__main__":
+    main()

@@ -9,3 +9,5 @@ data/processed/*
 models/
 *.log
 data/curation/*.log
+data/reference/
+data/*.log
