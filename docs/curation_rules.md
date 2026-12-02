@@ -25,13 +25,22 @@ Every study and sample decision is logged with one of the reason codes below.
 each study gets a mapping table `original field/value → harmonized label` in
 `data/curation/label_maps/<study>.tsv`.
 
-**Decision pending:** which definition of "resistant"
+**Decision (2026-12-02):** two separate models, built in order A then B. Labels are never mixed.
 - **A. Neoadjuvant response:** 1 = residual disease after neoadjuvant chemotherapy
   (no pCR / RCB-I–III), 0 = pCR (RCB-0). Pre-treatment biopsy; no follow-up time needed.
 - **B. Relapse after adjuvant therapy:** 1 = recurrence within N years of standard treatment,
   0 = recurrence-free with ≥ N years of follow-up; patients censored before N years are excluded.
 
 A and B are different biological questions and must not be mixed in one label.
+
+Model A specifics:
+- "Standard treatment" = anthracycline- and/or taxane-based neoadjuvant chemotherapy,
+  ± platinum, ± anti-HER2 therapy for HER2+ disease. Endocrine-only neoadjuvant studies are excluded.
+- pCR = ypT0/is ypN0 where reported; RCB-0 counts as pCR. Studies using breast-only pCR
+  definitions are kept but flagged (`pcr_definition` column).
+- Clinical subtype (ER/PR/HER2 or TNBC/HER2+/HR+HER2-) is a required covariate; performance
+  is reported overall and within subtype to detect a model that only learns subtype.
+- Pre-treatment biopsies only; on-treatment and post-treatment samples are excluded (`WRONG_TIMEPOINT`).
 
 ## Gene identifiers
 - Target: Ensembl gene ID (unversioned), Ensembl release pinned in config.
