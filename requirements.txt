@@ -1,0 +1,17 @@
+numpy
+pandas
+scipy
+scikit-learn
+statsmodels
+networkx
+matplotlib
+seaborn
+requests
+pyarrow
+shap
+xgboost
+fastapi
+uvicorn
+streamlit
+pytest
+jupyter
