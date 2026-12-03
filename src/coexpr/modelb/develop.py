@@ -29,7 +29,7 @@ SIG = ["prolif", "immune", "er", "her2amp"]
 
 
 def modules() -> list[str]:
-    p = OUT / "network_v2_features.json"
+    p = ROOT / "data/processed/phase3/network_v2_features.json"
     return json.loads(p.read_text())["stable"] if p.exists() else []
 
 

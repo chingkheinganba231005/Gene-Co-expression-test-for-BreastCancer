@@ -422,10 +422,16 @@ Not in Phase 3: changing Model A v1, or calling anything here clinical before P3
 
 - **Cell-line module–drug associations** (DepMap / GDSC / PRISM), deferred from O11.
 
-- **Model B (relapse):** SCAN-B (GSE96058 / GSE202203 — overlapping patients, deduplicate;
-  relapse-free interval present in GSE202203), TCGA-BRCA, smaller cohorts.
-- **GSE163882 re-processing** if no uniformly processed counts exist (GEO NCBI counts → ARCHS4 → salmon).
-- **Blood phase:** a separate model on blood (e.g. PBMC, cfRNA) combined with the tissue
-  model by late fusion, evaluated only on cohorts with paired tissue and blood.
-  GSE201085 (PBMC, NAC response) is the first candidate.
+- **Model B (relapse) — development done, not accepted** (`docs/MB_protocol.md`,
+  `docs/reports/MB_development.md`). SCAN-B (2,893 patients, 155 relapses) and TCGA-BRCA (903,
+  91 events), Cox model stratified by cohort × subtype. Signatures over clinical factors (B1 − B0,
+  C within subtype): +0.017 [−0.023, +0.057] trained on SCAN-B, −0.008 [−0.031, +0.016] trained on
+  TCGA. The rule needs a CI above 0 in both directions, so B1 is not accepted and **METABRIC stays
+  locked**. Limits: median follow-up about 2 years among event-free patients; too few events to
+  rule a +0.02 gain in or out. Next: a longer-follow-up development cohort (e.g. GSE96058 OS, or
+  public Affymetrix cohorts with DMFS) before METABRIC is spent.
+- **Blood phase — screen done** (`docs/reports/MB_blood.md`). No public blood transcriptome
+  cohort with outcomes is large enough. GSE201085's blood was drawn at surgery (after NAC), so
+  the declared pre-treatment test could not be run. A paired tumour + blood design for a
+  clinical partner is written down there.
 - Other cancer types reuse the same pipeline with their own registries.
