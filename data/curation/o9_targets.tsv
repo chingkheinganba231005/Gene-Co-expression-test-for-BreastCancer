@@ -1,0 +1,9 @@
+rung	target	pass	detail
+R1	T1 Venn–Abers calibration (pooled)	False	slope 0.52 [0.42, 0.63]; intercept 0.13 [0.07, 0.20]
+R1	T2 site interval covers study RD rate (≥3 of 4)	True	3 of 4
+R1	T3 gate: ≤15% of included, more of quarantined	True	included 11.0%; quarantined 90.9%
+R1	T4 gate catches the largest FFPE-like shifts	True	withheld 52.4% of top-10% |Δp| vs 36.2% of the rest
+R2	T1 Venn–Abers calibration (pooled)	False	slope 0.79 [0.74, 0.83]; intercept -0.15 [-0.17, -0.14]
+R2	T2 site interval covers study RD rate (≥3 of 4)	True	3 of 4
+R2	T3 gate: ≤15% of included, more of quarantined	True	included 11.0%; quarantined 90.9%
+R2	T4 gate catches the largest FFPE-like shifts	True	withheld 39.7% of top-10% |Δp| vs 37.7% of the rest

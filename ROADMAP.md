@@ -154,6 +154,21 @@ FDR) used to *label* modules. Features remain module scores, not pathway gene se
   dropout, random dropout. Real FFPE check on GSE280902 and GSE163882.
 - DV200 is applied online as a reporting rule (no public cohort reports it).
 
+**O9 results** (`docs/O9_uncertainty_protocol.md`, `docs/reports/O9_uncertainty.md`):
+- [x] Targets: T1 FAIL (Venn–Abers calibration), T2 pass (but the site-adjusted interval is nearly
+      uninformative), T3 pass, T4 pass (R1 clearly, R2 marginally).
+- Venn–Abers on a small, heterogeneous calibration set makes probabilities worse (AUROC within
+      study × subtype R1 0.667 → 0.610; slope 0.52); the raw E1 probabilities are well calibrated
+      (slope 1.01, intercept 0.15).
+- Between-study shift is large (τ 0.5–3.5 logit; 1.7–1.9 for the deployment fit): absolute
+      probabilities do not transport; the within-subtype percentile does.
+- Gate (OOD + coherence) withholds 91% of QC-failed samples and 11% of included ones; it reacts to
+      gene dropout and low depth, ignores length bias (removed by the representation), but does not
+      improve accuracy among accepted patients and withholds 30% of GSE240671 and 37% of GSE163882.
+- Ranking (raw p) is robust to depth down to 100k counts; 20–40% gene dropout costs up to 0.08.
+- For O12 (as an amendment): raw probabilities or a smoother calibrator instead of isotonic
+      Venn–Abers; within-subtype percentile as the main output; depth rule defined on |Δ logit|.
+
 ### O10. Benchmark (LODO + locked BrighTNess)
 
 | Rung | Features | Purpose |

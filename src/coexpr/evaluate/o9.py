@@ -127,9 +127,15 @@ def main() -> None:
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--reps", type=int, default=3)
     ap.add_argument("--jobs", type=int, default=3)
+    ap.add_argument("--evaluate-only", action="store_true", help="reuse saved predictions")
     a = ap.parse_args()
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     smp_all = pd.read_csv(CUR / "samples_A.tsv", sep="\t").set_index("gsm")
+    if a.evaluate_only:
+        evaluate(pd.read_csv(CUR / "o9_predictions.tsv", sep="\t"),
+                 pd.read_csv(CUR / "o9_fold_parameters.tsv", sep="\t"),
+                 pd.read_parquet(ART / "degradation_predictions.parquet"), a, smp_all)
+        return
     labels = smp_all.label
     universe = pd.read_csv(CUR / "gene_universe_A.tsv", sep="\t").ensembl_gene_id.tolist()
     folds = {f: T.load_fold(f, labels) for f in [f"lodo_{s}" for s in T.STUDIES] + ["all"]}
@@ -165,17 +171,21 @@ def main() -> None:
     pd.concat(taus).to_csv(CUR / "o9_site_intercepts.tsv", sep="\t", index=False)
 
     # 3. degradation
-    tasks = [delayed(degradation_fold)(folds[f"lodo_{s}"], {r: bundles[(f"lodo_{s}", r)] for r in RUNGS},
+    # call through the importable module so loky workers can unpickle the function
+    from coexpr.evaluate import o9 as mod
+    tasks = [delayed(mod.degradation_fold)(folds[f"lodo_{s}"], {r: bundles[(f"lodo_{s}", r)] for r in RUNGS},
                                        universe, a.reps) for s in T.STUDIES]
     Dg = pd.concat(Parallel(n_jobs=a.jobs)(tasks))
     Dg.to_parquet(ART / "degradation_predictions.parquet")
     print("degradation done", flush=True)
 
-    evaluate(P, G, Dg, a)
+    evaluate(P, G, Dg, a, smp_all)
 
 
-def evaluate(P: pd.DataFrame, G: pd.DataFrame, Dg: pd.DataFrame, a) -> None:
+def evaluate(P: pd.DataFrame, G: pd.DataFrame, Dg: pd.DataFrame, a, smp_all: pd.DataFrame) -> None:
     out = {}
+    Dg = Dg.drop(columns=[c for c in ("label", "subtype") if c in Dg.columns]) \
+           .join(smp_all[["label", "subtype"]], on="gsm")
     held = P[(P.set == "held_out")]
     # calibration: pooled with bootstrap CIs (excl. GSE280902)
     rows = []
@@ -262,6 +272,9 @@ def evaluate(P: pd.DataFrame, G: pd.DataFrame, Dg: pd.DataFrame, a) -> None:
                      "dp_median": d.dp.median(), "dp_p90": d.dp.quantile(0.9),
                      "dlogit_median": d.dlogit.median(), "dlogit_p90": d.dlogit.quantile(0.9),
                      "auroc_ws": float(np.mean(aucs)), "auroc_ws_undegraded_same_samples": ws(bb),
+                     # post hoc (added after the first results): raw-probability AUROC, free of isotonic ties
+                     "auroc_ws_raw": float(np.mean([ws(e, "p_raw") for _, e in d.groupby("rep")])),
+                     "auroc_ws_raw_undegraded": ws(bb, "p_raw"),
                      "withheld_ood": d.withheld_ood.mean(), "withheld_coh": d.withheld_coh.mean(),
                      "withheld": d.withheld.mean(),
                      "dp_median_withheld": d.dp[d.withheld].median(), "dp_median_accepted": d.dp[~d.withheld].median()})
@@ -345,7 +358,34 @@ def write_report(o: dict, G: pd.DataFrame) -> None:
           "Undegraded withheld fraction (same path, recomputed from counts):", "", r(o["degradation_base"]), "",
           r(o["degradation"]), "",
           f"Derived depth rule (lowest tested depth with 90th percentile |Δp| ≤ 0.05, all higher depths too): "
-          f"{o['depth_rule']}.", ""]
+          f"{o['depth_rule']}.", "",
+          "## Interpretation (written after the results; not part of the pre-declared analysis)", "",
+          "- **Venn–Abers did not help here (T1 fails).** The isotonic calibrator, fitted on 130–220 inner "
+          "out-of-fold scores from 2–3 studies with different outcome rates, turns the scores into a few "
+          "flat steps: discrimination drops (AUROC within study × subtype R1 0.667 → 0.610, R2 0.642 → 0.571), "
+          "Brier and log-loss get worse, and the calibration slope falls to 0.52 (R1). The raw E1 "
+          "probabilities are better calibrated (slope 1.01, intercept 0.15).",
+          "- **The steps also mask shifts in the degradation table**: |Δp| on the Venn–Abers scale is 0 "
+          "for most samples because degraded and clean samples land on the same step. |Δ logit| and the raw "
+          "AUROC columns are the informative ones; the derived depth rule, which the protocol defines on "
+          "|Δp|, inherits this problem and should not be adopted as is.",
+          "- **Between-study shift is large** (τ 0.5–3.5 on the logit scale; 1.7–1.9 in the deployment fit). "
+          "The site-adjusted interval therefore spans most of [0, 1]: T2 passes, but only because the "
+          "interval is nearly uninformative. Absolute probabilities do not transport between sites with "
+          "these data; the within-subtype percentile is the transportable output.",
+          "- **The gate catches technical failures, not hard patients.** It withholds 91% of QC-failed "
+          "samples and 11% of included ones (T3), responds strongly to gene dropout and to lower depth, and "
+          "ignores fragmentation-type length bias, which the single-sample representation removes "
+          "(|Δ logit| ≤ 0.03 at λ = 1). It does not raise discrimination among accepted patients "
+          "(−0.003 [−0.023, 0.018], R1), and it withholds whole groups that are merely different: 30% of "
+          "GSE240671 (out-of-distribution) and 37% of GSE163882 (low coherence from pipeline offsets).",
+          "- **Ranking is robust to depth, less so to gene dropout.** On the raw probabilities, AUROC within "
+          "study × subtype barely moves from full depth down to 100k counts (R1 0.667 → 0.659), whereas "
+          "losing 20–40% of genes costs up to 0.08 (R1); the coherence gate withholds most of those samples "
+          "(69–88%).",
+          "- For O12: use raw model probabilities (or a smoother calibrator) instead of the isotonic "
+          "Venn–Abers output, report the within-subtype percentile as the main number, define the depth "
+          "rule on |Δ logit|, and pre-declare these choices as an amendment.", ""]
     (ROOT / "docs" / "reports" / "O9_uncertainty.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
 
