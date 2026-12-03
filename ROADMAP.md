@@ -28,8 +28,16 @@ per-patient explanations and evidence-tiered drug context.
 
 **Primary hypothesis.** Consensus co-expression module scores (R2) improve within-subtype
 discrimination of residual disease over a clinical/biological baseline of subtype +
-proliferation + immune signature (R1), measured by stratified within-subtype AUROC on pooled
-LODO out-of-fold predictions (paired bootstrap).
+proliferation + immune signature (R1), measured by **AUROC within study × subtype**
+(patient-weighted mean over strata with both classes) on LODO out-of-fold predictions;
+R2 − R1 tested by paired bootstrap within strata and a permutation test.
+
+> *Amendment (2026-12-03, before any real-label metric was computed; decided by the project
+> owner):* the metric was originally "stratified within-subtype AUROC on pooled LODO
+> out-of-fold predictions". The O8 leak check showed that metric is biased under the null
+> (0.39–0.40 on permuted labels, pooled leave-out bias across studies with different outcome
+> rates), whereas within study × subtype is unbiased (0.50 / 0.49). The pooled within-subtype
+> AUROC is still reported as a secondary metric.
 
 ---
 
@@ -156,7 +164,8 @@ FDR) used to *label* modules. Features remain module scores, not pathway gene se
 | R3 | + module coherence / hub-pair features | exploratory |
 | R4 | + Venn–Abers + abstention | risk–coverage, coverage under degradation, FFPE |
 
-- Metrics: stratified within-subtype AUROC (primary), AUPRC, Brier, calibration
+- Metrics: AUROC within study × subtype (primary); pooled within-subtype AUROC (secondary,
+  biased under the null — reported with its permutation null), AUPRC, Brier, calibration
   slope/intercept — all with bootstrap CIs; per-fold and pooled.
 - GSE280902 (balanced 29/29 design): discrimination only, no calibration claims.
 - BrighTNess reported overall and **by arm**: arm C (paclitaxel → AC, regimen-matched) vs
