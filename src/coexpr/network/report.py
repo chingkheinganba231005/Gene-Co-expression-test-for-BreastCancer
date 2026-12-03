@@ -11,6 +11,9 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
 O5 = ROOT / "data/processed/o5"
+import sys
+if len(sys.argv) > 1:  # optional: alternative network directory (e.g. o5_centered)
+    O5 = ROOT / "data/processed" / sys.argv[1]
 
 
 def load(fold: str) -> tuple[pd.Series, dict]:
@@ -58,7 +61,7 @@ def main() -> None:
     k["min"] = k.drop(columns="median").min(axis=1)
     stab = O5 / "all/result/stability.tsv"
     stab_md = pd.read_csv(stab, sep="\t").round(3).to_markdown(index=False) if stab.exists() else "_not run yet_"
-    out = ROOT / "docs/reports/O5_network.md"
+    out = ROOT / "docs/reports" / ("O5_network.md" if O5.name == "o5" else f"O5_network_{O5.name}.md")
     out.write_text(f"""# O5 — consensus co-expression networks
 
 Protocol: `docs/O5_network_protocol.md` (pre-declared). R {finfo['R']}, WGCNA {finfo['WGCNA']}.

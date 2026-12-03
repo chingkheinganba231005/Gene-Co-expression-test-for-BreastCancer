@@ -58,3 +58,19 @@ samples (WGCNA consensus functions accept only Pearson/bicor), so the standard W
 functions are used unmodified.
 Amended 2026-12-03 before any network was built: pruning defaults made explicit; stability
 restricted to the final network.
+
+## Amendment 1 (2026-12-03, after the first LODO run; no outcome labels used)
+Observation: module granularity depended on the subtype mix of the fold's studies (holding out
+the TNBC-only GSE341672 merged 7 luminal/ER modules into one; modules per fold 17/15/19/20/6;
+median cross-fold containment 0.67). In mixed-subtype studies, co-expression is dominated by
+between-subtype differences, which the baseline model (R1) already contains.
+
+Candidate: **subtype-centered networks** — within each study, subtract each gene's mean within
+its clinical subtype from the representation, then compute Spearman correlation as before.
+Identical gene lists per fold (only the correlation input changes). The online path is
+unchanged (modules only define gene sets; patients are scored on their own sample).
+
+Adoption rule, fixed before running the candidate: adopt if BOTH
+(a) median over final modules of the median cross-fold containment is higher, and
+(b) the standard deviation of the number of modules across the 4 LODO folds is lower,
+than under the original protocol. Otherwise keep the original protocol.

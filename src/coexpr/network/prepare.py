@@ -41,7 +41,11 @@ def representation(gse: str, gsm: list[str], universe: list[str], kind: str) -> 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="A")
+    ap.add_argument("--center-subtype", action="store_true",
+                    help="Amendment 1: subtract each gene's within-study subtype mean before correlation")
+    ap.add_argument("--out", default=None)
     args = ap.parse_args()
+    out_root = Path(args.out) if args.out else (ROOT / "data/processed/o5_centered" if args.center_subtype else OUT)
     kind = (CUR / f"representation_{args.model}.txt").read_text().strip()
     universe = pd.read_csv(CUR / f"gene_universe_{args.model}.tsv", sep="\t").ensembl_gene_id.tolist()
     s = pd.read_csv(CUR / f"samples_{args.model}.tsv", sep="\t")
@@ -60,12 +64,16 @@ def main() -> None:
         expressed = np.logical_and.reduce([(raw[g] > 0).mean(axis=1) >= MIN_EXPRESSED_FRAC for g in members])
         var = pd.concat([rep[g].var(axis=1) for g in members], axis=1).median(axis=1)
         genes = var[expressed].sort_values(ascending=False).index[:N_GENES]
-        d = OUT / fold
+        d = out_root / fold
         d.mkdir(parents=True, exist_ok=True)
         pd.Series(genes, name="ensembl_gene_id").to_csv(d / "genes.tsv", sep="\t", index=False)
         for g in members:
+            v = rep[g].loc[genes].T  # samples x genes
+            if args.center_subtype:  # remove between-subtype mean differences within the study
+                sub = train.set_index("gsm").loc[v.index, "subtype"]
+                v = v - v.groupby(sub).transform("mean")
             # per-gene ranks across the study's samples -> Pearson on these = Spearman
-            m = rep[g].loc[genes].T.rank(axis=0, method="average")
+            m = v.rank(axis=0, method="average")
             m.to_csv(d / f"{g}.tsv.gz", sep="\t")
         print(f"{fold}: studies={members} expressed={int(expressed.sum())} kept={len(genes)}")
 
