@@ -1,8 +1,9 @@
 import { motion } from "framer-motion";
 import type { Engine } from "../engine/engine";
+import { switchVersion, type Layout } from "../platform";
 import { spring } from "./controls";
 
-export default function ModelView({ engine }: { engine: Engine }) {
+export default function ModelView({ engine, layout }: { engine: Engine; layout: Layout }) {
   const m = engine.b.model;
   const stats = [
     { v: "0.64", k: "AUROC on 732 unseen patients", s: "locked test, run once" },
@@ -33,6 +34,9 @@ export default function ModelView({ engine }: { engine: Engine }) {
         <li>Co-expression modules explain the tumour but did not improve prediction in three tests.</li>
       </ul>
       <p className="small" style={{ marginTop: 22 }}>Frozen {m.created} · research use only · not a medical device.</p>
+      <button className="switch-link" onClick={() => switchVersion(layout === "mobile" ? "desktop" : "mobile")}>
+        Switch to the {layout === "mobile" ? "desktop" : "mobile"} version
+      </button>
     </>
   );
 }

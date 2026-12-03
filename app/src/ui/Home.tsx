@@ -1,11 +1,13 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useRef, useState } from "react";
 import type { Demo } from "../bundle";
+import type { Layout } from "../platform";
 import { Button, Icon, spring } from "./controls";
 
-export default function Home({ demos, onFile, onDemo, error }: {
-  demos: Demo[]; onFile: (text: string, name: string) => void; onDemo: (d: Demo) => void; error: string | null;
+export default function Home({ demos, onFile, onDemo, error, layout }: {
+  demos: Demo[]; onFile: (text: string, name: string) => void; onDemo: (d: Demo) => void; error: string | null; layout: Layout;
 }) {
+  const mobile = layout === "mobile";
   const [over, setOver] = useState(false);
   const [showDemos, setShowDemos] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -19,8 +21,8 @@ export default function Home({ demos, onFile, onDemo, error }: {
         <div>
           <motion.div className="drop-icon" animate={{ y: over ? -6 : [0, -4, 0] }}
             transition={over ? spring : { duration: 3.2, repeat: Infinity, ease: "easeInOut" }}>{Icon.upload}</motion.div>
-          <h1>Drop an expression file</h1>
-          <p className="sub" style={{ margin: "8px 0 22px" }}>One tumour biopsy, gene-level. CSV or TSV.</p>
+          <h1>{mobile ? "Open an expression file" : "Drop an expression file"}</h1>
+          <p className="sub" style={{ margin: "8px 0 22px" }}>{mobile ? "One tumour biopsy, gene-level CSV or TSV, from Files." : "One tumour biopsy, gene-level. CSV or TSV."}</p>
           <div className="row">
             <Button onClick={() => input.current?.click()}>Choose File</Button>
             <Button kind="secondary" onClick={() => setShowDemos((s) => !s)}>Try a Sample</Button>

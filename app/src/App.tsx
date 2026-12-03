@@ -4,6 +4,7 @@ import { demoText, loadBundle, type Demo } from "./bundle";
 import { Engine } from "./engine/engine";
 import { parseTable, type ParsedTable } from "./engine/parse";
 import type { InputType, Result, Subtype } from "./engine/types";
+import type { Layout } from "./platform";
 import { Icon } from "./ui/controls";
 import Home from "./ui/Home";
 import MarkersView from "./ui/MarkersView";
@@ -23,11 +24,12 @@ const NAV: { id: View; label: string; needsResult: boolean }[] = [
 
 export interface Analysis { result: Result; setup: Setup; name: string }
 
-export default function App() {
+export default function App({ layout }: { layout: Layout }) {
   const [engine, setEngine] = useState<Engine | null>(null);
   const [demos, setDemos] = useState<Demo[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<View>("analyse");
+  const isMobile = layout === "mobile";
   const [table, setTable] = useState<{ t: ParsedTable; name: string; preset?: Partial<Setup> } | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
 
@@ -69,7 +71,7 @@ export default function App() {
         <motion.div className="window" initial={{ opacity: 0, scale: 0.96, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ type: "spring", stiffness: 200, damping: 26 }}>
           <nav className="sidebar" aria-label="Sections">
-            <div className="traffic" aria-hidden><span style={{ background: "#ff5f57" }} /><span style={{ background: "#febc2e" }} /><span style={{ background: "#28c840" }} /></div>
+            {!isMobile && <div className="traffic" aria-hidden><span style={{ background: "#ff5f57" }} /><span style={{ background: "#febc2e" }} /><span style={{ background: "#28c840" }} /></div>}
             {NAV.map((n) => {
               const disabled = n.needsResult && !analysis;
               const active = view === n.id;
@@ -94,11 +96,11 @@ export default function App() {
                   <motion.section key={view} className="view" initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
                     animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
                     transition={{ type: "spring", stiffness: 260, damping: 30 }}>
-                    {view === "analyse" && <Home demos={demos} onFile={open} onDemo={openDemo} error={error} />}
+                    {view === "analyse" && <Home demos={demos} onFile={open} onDemo={openDemo} error={error} layout={layout} />}
                     {view === "result" && analysis && <ResultView a={analysis} engine={engine} onNew={() => setView("analyse")} />}
                     {view === "modules" && <ModulesView engine={engine} a={analysis} />}
                     {view === "markers" && analysis && <MarkersView engine={engine} a={analysis} />}
-                    {view === "model" && <ModelView engine={engine} />}
+                    {view === "model" && <ModelView engine={engine} layout={layout} />}
                   </motion.section>
                 </AnimatePresence>
               )}

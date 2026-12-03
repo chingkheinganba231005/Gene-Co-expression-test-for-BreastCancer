@@ -140,12 +140,23 @@ context, and the model card.
 
 <p align="center"><img src="docs/images/app_result.png" width="49%" alt="Result view"> <img src="docs/images/app_modules.png" width="49%" alt="3D module network, dark mode"></p>
 
+**Live app (GitHub Pages):** https://chingkheinganba231005.github.io/Gene-Co-expression-test-for-BreastCancer/
+— opens the **desktop** version on computers and the **mobile** version on phones
+(`…/desktop/`, `…/mobile/`; add `?v=desktop` or `?v=mobile` to the address to choose). Both can be
+installed as an app (Chrome / Edge "Install", Safari "Add to Dock" / "Add to Home Screen") and work
+offline after the first visit. The site serves only the frozen model files; a dropped expression
+file is read inside the browser and never uploaded.
+
 ```bash
 cd app && npm install
-npm run dev        # http://localhost:5173
+npm run dev        # http://localhost:5173/desktop/ and /mobile/
 npm test           # engine golden tests
-npm run build      # static build in app/dist
+npm run build      # static site in app/dist (root picks the version per device)
 ```
+
+Deployment: `.github/workflows/pages.yml` runs the engine tests, builds and publishes `app/dist`
+on every push to `main` that touches `app/` (or manually from the Actions tab). One-time setup:
+repository Settings → Pages → Source: **GitHub Actions**.
 
 ## Repository layout
 

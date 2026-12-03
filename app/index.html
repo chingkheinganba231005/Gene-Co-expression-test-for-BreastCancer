@@ -5,10 +5,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <title>Model A</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A84FF'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='white' stroke-width='5'/%3E%3C/svg%3E" />
+    <link rel="icon" href="./icons/icon-192.png" />
+    <style>
+      html, body { height: 100%; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif; }
+      body { display: grid; place-items: center; background: #e9ebf0; color: #6e6e73; font-size: 14px; }
+      @media (prefers-color-scheme: dark) { body { background: #07080b; color: #a1a1a6; } }
+      a { color: #0a84ff; text-decoration: none; margin: 0 8px; }
+    </style>
+    <script>
+      // Pick the version for this device: phones get the mobile app, everything else the desktop app.
+      // ?v=mobile or ?v=desktop overrides and is remembered.
+      (function () {
+        var KEY = "modelA.version", pick = null;
+        try {
+          var q = new URLSearchParams(location.search).get("v");
+          if (q === "mobile" || q === "desktop") localStorage.setItem(KEY, q);
+          pick = localStorage.getItem(KEY);
+        } catch (e) {}
+        if (pick !== "mobile" && pick !== "desktop") {
+          var small = Math.min(screen.width, screen.height) < 600;
+          var touch = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+          var ua = /iPhone|iPod|Android.+Mobile|Mobile Safari/i.test(navigator.userAgent);
+          pick = (small && touch) || ua ? "mobile" : "desktop";
+        }
+        location.replace(pick + "/" + location.hash);
+      })();
+    </script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <noscript>Model A needs JavaScript. <a href="desktop/">Desktop</a><a href="mobile/">Mobile</a></noscript>
   </body>
 </html>

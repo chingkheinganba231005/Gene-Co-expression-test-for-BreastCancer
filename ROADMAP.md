@@ -306,6 +306,11 @@ rate 9.7% (O9: 11%); withheld and shown patients have similar outcome rates (65.
 Screens: drop zone → setup sheet → probability dial with site band and within-subtype rank (or a
 withheld state with its reason) → 3D hub-gene network glowing with the patient's own ranks →
 markers with drug sheets → model card. Light/dark, reduced motion, phone layout (tab bar).
+GitHub Pages (2026-12-03): two versions from one code base and one engine — `desktop/` (the
+window UI, unchanged) and `mobile/` (iOS layout always on, safe areas, larger touch targets,
+"Add to Home Screen"); the site root picks per device (`?v=` overrides). Installable (web
+manifests) and offline after the first visit (service worker with a build-generated file list).
+Tested under the Pages sub-path: device redirect, full flows in both versions, offline demo run.
 Next: desktop packaging (Tauri; needs a Mac for the macOS build), an export/print report.
 
 Original plan:
