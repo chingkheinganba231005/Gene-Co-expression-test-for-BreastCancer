@@ -1,4 +1,4 @@
-# Gene Co-expression Test for Cancer
+# Gene Co-expression Test for Breast Cancer
 
 A research pipeline that reads the gene expression of a **pre-treatment breast tumour biopsy**
 and estimates how likely the tumour is to **resist neoadjuvant chemotherapy**: residual disease
