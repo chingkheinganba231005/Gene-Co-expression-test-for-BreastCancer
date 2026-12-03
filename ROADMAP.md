@@ -325,7 +325,8 @@ say what it is, what this sample's level means and how reliable it is; markers b
 list with detail sheets; a Help tab (how to use, file format, reading each part, limitations,
 privacy, light/dark setting) replaced the model card; popovers close on an outside tap; and a
 plain PDF report of the whole analysis is generated on the device (jsPDF).
-Next: desktop packaging (Tauri; needs a Mac for the macOS build).
+Desktop packaging (Tauri) is not planned (decided 2026-12-03): the web app installs from the
+browser and works offline, which covers the need.
 
 Original plan:
 
@@ -351,6 +352,7 @@ application, not a website or a typical generated web app.
   notice stay visible on the result screen.
 - Delivery: built with web technology so it runs anywhere, and packageable as a desktop app
   (e.g. Tauri) so it opens as a real Mac/Windows application. Decide at the start of ONLINE.
+  *Decided:* web app only; packaging not planned.
 
 ---
 

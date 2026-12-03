@@ -126,7 +126,7 @@ locked cohorts.
 | Freeze (Model A v1, model card) | done |
 | One-time locked test (732 patients) | done: AUROC 0.64 [0.59, 0.69], criterion met |
 | Drug-evidence layer (markers + FDA / Hong Kong label context) | done |
-| App (on-device scoring, gate, 3D modules, markers) | done; desktop packaging next |
+| App: Genesis (on-device scoring, gate, 3D modules, markers, report) | done; live on GitHub Pages |
 
 Development performance (leave-one-cohort-out, 2,117 patients): AUROC ≈ 0.68 within
 cohort × subtype, comparable to published expression predictors of chemotherapy response.
