@@ -1,9 +1,11 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 export const spring = { type: "spring", stiffness: 420, damping: 34 } as const;
 export const soft = { type: "spring", stiffness: 160, damping: 22 } as const;
+/** Things that open on a tap: short and predictable, so they never feel slow. */
+export const quick = { duration: 0.16, ease: [0.2, 0.8, 0.2, 1] } as const;
 
 export function Segmented<T extends string>({ value, options, onChange, label }: {
   value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string;
@@ -48,17 +50,25 @@ export function Button({ children, kind = "primary", large, onClick, disabled }:
 }
 
 export function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
+  // Dragging starts only on the handle, so taps and scrolling inside the sheet are never taken as a drag.
+  const drag = useDragControls();
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [open, onClose]);
   return (
     <AnimatePresence>
       {open && (
         <>
-          <motion.div className="scrim" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+          <motion.div className="scrim" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} />
           <motion.div className="sheet" role="dialog" aria-modal="true"
-            initial={{ y: "100%", x: "-50%" }} animate={{ y: 0, x: "-50%" }} exit={{ y: "100%", x: "-50%" }}
-            transition={{ type: "spring", stiffness: 300, damping: 32 }}
-            drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }}
-            onDragEnd={(_, i) => { if (i.offset.y > 120) onClose(); }}>
-            <div className="grabber" />
+            initial={{ y: "100%", x: "-50%" }} animate={{ y: 0, x: "-50%" }} exit={{ y: "100%", x: "-50%", transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}
+            transition={{ type: "spring", stiffness: 520, damping: 44 }}
+            drag="y" dragListener={false} dragControls={drag} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }}
+            onDragEnd={(_, i) => { if (i.offset.y > 100 || i.velocity.y > 500) onClose(); }}>
+            <div className="grab-zone" onPointerDown={(e) => drag.start(e)}><div className="grabber" /></div>
             {children}
           </motion.div>
         </>
@@ -72,7 +82,7 @@ export function Info({ children, wide, label = "More information" }: { children:
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ left: number; top: number; below: boolean } | null>(null);
+  const [pos, setPos] = useState<{ left: number; top: number; below: boolean; max: number } | null>(null);
   const width = wide ? 380 : 300;
 
   useLayoutEffect(() => {
@@ -81,9 +91,11 @@ export function Info({ children, wide, label = "More information" }: { children:
     const vw = window.innerWidth, vh = window.innerHeight;
     const w = Math.min(width, vw - 24);
     const left = Math.max(12, Math.min(b.left + b.width / 2 - w / 2, vw - w - 12));
-    const h = pop.current?.offsetHeight ?? 200;
-    const below = b.bottom + 8 + h < vh - 12 || b.top - 8 - h < 12;
-    setPos({ left, top: below ? b.bottom + 8 : b.top - 8 - h, below });
+    const h = pop.current?.scrollHeight ?? 200;
+    const roomBelow = vh - b.bottom - 20, roomAbove = b.top - 20;
+    const below = h <= roomBelow || (h > roomAbove && roomBelow >= roomAbove);
+    const max = Math.min(h, below ? roomBelow : roomAbove);
+    setPos({ left, top: below ? b.bottom + 8 : b.top - 8 - max, below, max });
   }, [open, width]);
 
   useEffect(() => {
@@ -113,9 +125,9 @@ export function Info({ children, wide, label = "More information" }: { children:
         <AnimatePresence onExitComplete={() => setPos(null)}>
           {open && (
             <motion.div ref={pop} className="popover" role="dialog" aria-label={label}
-              initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: pos ? 1 : 0, scale: pos ? 1 : 0.95 }} exit={{ opacity: 0, scale: 0.97 }}
-              transition={spring}
-              style={{ position: "fixed", width: `min(${width}px, calc(100vw - 24px))`, left: pos?.left ?? -9999, top: pos?.top ?? 0,
+              initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: pos ? 1 : 0, scale: pos ? 1 : 0.97 }} exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.1 } }}
+              transition={quick}
+              style={{ position: "fixed", width: `min(${width}px, calc(100vw - 24px))`, left: pos?.left ?? -9999, top: pos?.top ?? 0, maxHeight: pos?.max,
                 transformOrigin: pos?.below === false ? "bottom center" : "top center" }}>
               {children}
             </motion.div>
@@ -134,19 +146,19 @@ export function Disclosure({ head, children, open, onToggle, onHover }: {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const t = setTimeout(() => ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 320);
+    const t = setTimeout(() => ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 200);
     return () => clearTimeout(t);
   }, [open]);
   return (
     <div ref={ref} className={`disc ${open ? "open" : ""}`} onMouseEnter={() => onHover?.(true)} onMouseLeave={() => onHover?.(false)}>
       <button className="disc-head" aria-expanded={open} onClick={onToggle}>
         {head}
-        <motion.span className="chev" animate={{ rotate: open ? 90 : 0 }} transition={spring} aria-hidden>{Icon.chevron}</motion.span>
+        <motion.span className="chev" animate={{ rotate: open ? 90 : 0 }} transition={quick} aria-hidden>{Icon.chevron}</motion.span>
       </button>
       <AnimatePresence initial={false}>
         {open && (
           <motion.div className="disc-body" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }} transition={{ type: "spring", stiffness: 380, damping: 36 }}>
+            exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}>
             <div className="disc-inner">{children}</div>
           </motion.div>
         )}

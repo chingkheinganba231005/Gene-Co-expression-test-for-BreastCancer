@@ -110,9 +110,9 @@ export default function App({ layout }: { layout: Layout }) {
                 <div className="splash">{error ?? "Loading model…"}</div>
               ) : (
                 <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.section key={view} className="view" initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
-                    transition={{ type: "spring", stiffness: 260, damping: 30 }}>
+                  <motion.section key={view} className="view" initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}>
                     {view === "analyse" && <Home demos={demos} onFile={open} onDemo={openDemo} error={error} layout={layout} />}
                     {view === "result" && analysis && <ResultView a={analysis} engine={engine} reference={reference} onNew={() => setView("analyse")} />}
                     {view === "modules" && <ModulesView engine={engine} a={analysis} reference={reference} />}
@@ -131,18 +131,16 @@ export default function App({ layout }: { layout: Layout }) {
   );
 }
 
+/** Soft colour fields behind the window. Static on purpose: moving them made the browser redraw the whole window every frame. */
 function Backdrop() {
   const blobs = [
-    { c: "var(--bg-a)", x: ["-10vw", "5vw"], y: ["-15vh", "0vh"] },
-    { c: "var(--bg-b)", x: ["55vw", "40vw"], y: ["40vh", "55vh"] },
-    { c: "var(--bg-c)", x: ["10vw", "25vw"], y: ["55vh", "35vh"] },
+    { c: "var(--bg-a)", x: "-4vw", y: "-9vh" },
+    { c: "var(--bg-b)", x: "48vw", y: "47vh" },
+    { c: "var(--bg-c)", x: "17vw", y: "45vh" },
   ];
   return (
     <div className="backdrop" aria-hidden>
-      {blobs.map((b, i) => (
-        <motion.div key={i} className="blob" style={{ background: b.c }} initial={{ x: b.x[0], y: b.y[0] }}
-          animate={{ x: b.x, y: b.y }} transition={{ duration: 18 + i * 4, repeat: Infinity, repeatType: "mirror", ease: "easeInOut" }} />
-      ))}
+      {blobs.map((b, i) => <div key={i} className="blob" style={{ background: b.c, ["--x" as string]: b.x, ["--y" as string]: b.y }} />)}
     </div>
   );
 }

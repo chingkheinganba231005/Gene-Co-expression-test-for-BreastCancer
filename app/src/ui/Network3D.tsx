@@ -14,7 +14,7 @@ export default function Network3D({ net, ranks, focus, reduced, names }: {
   useEffect(() => {
     const el = host.current!;
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     el.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
@@ -152,8 +152,16 @@ export default function Network3D({ net, ranks, focus, reduced, names }: {
     ro.observe(el);
     resize();
 
-    let raf = 0, t0 = performance.now();
+    let raf = 0, visible = true, t0 = performance.now();
+    // stop drawing while the map is scrolled out of view (phone layout), so the rest of the page stays light
+    const io = new IntersectionObserver(([e]) => {
+      const was = visible;
+      visible = e.isIntersecting;
+      if (visible && !was) raf = requestAnimationFrame(tick);
+    });
+    io.observe(el);
     const tick = () => {
+      if (!visible) return;
       const t = (performance.now() - t0) / 1000;
       const k = reduced ? 1 : 0.09;
       for (let i = 0; i < N; i++) {
@@ -199,6 +207,7 @@ export default function Network3D({ net, ranks, focus, reduced, names }: {
     tick();
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
       ro.disconnect();
       controls.dispose();
       renderer.dispose();

@@ -35,8 +35,7 @@ export default function Home({ demos, onFile, onDemo, error, layout }: {
         onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); read(e.dataTransfer.files[0]); }}>
         <div>
-          <motion.div className="drop-icon" animate={{ y: over ? -6 : [0, -4, 0] }}
-            transition={over ? spring : { duration: 3.2, repeat: Infinity, ease: "easeInOut" }}>{Icon.upload}</motion.div>
+          <motion.div className="drop-icon" animate={{ y: over ? -6 : 0 }} transition={spring}>{Icon.upload}</motion.div>
           <h1>{mobile ? "Open an expression file" : "Drop an expression file here"}</h1>
           <p className="sub" style={{ margin: "8px 0 22px", display: "flex", gap: 6, alignItems: "center", justifyContent: "center", flexWrap: "wrap" }}>
             <span>Gene expression of one tumour biopsy, as a CSV or TSV table.</span> <FileFormatInfo />
