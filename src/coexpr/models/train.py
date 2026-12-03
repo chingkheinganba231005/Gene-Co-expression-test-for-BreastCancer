@@ -110,8 +110,13 @@ def design(fd: FoldData, gsm: pd.Index, rung: str, pairs: list[tuple[str, str]])
 
 
 # ------------------------------------------------------------------ nested CV
-def fit_with_tuning(fd: FoldData, gsm: pd.Index, y: np.ndarray, rung: str, model: str) -> tuple[Fitted, pd.DataFrame]:
-    """Inner leave-one-study-out over the training studies of `gsm`; returns refit model + tuning table."""
+def fit_with_tuning(fd: FoldData, gsm: pd.Index, y: np.ndarray, rung: str, model: str,
+                    criterion: str = "logloss") -> tuple[Fitted, pd.DataFrame]:
+    """Inner leave-one-study-out over the training studies of `gsm`; returns refit model + tuning table.
+
+    criterion "logloss" (O8, pre-declared) or "auroc_ws" (O10 exploratory E1: AUROC within
+    study x subtype of the pooled inner predictions, maximised; ties -> smaller C, smaller l1_ratio).
+    """
     grid = EN_GRID if model == "enet" else XGB_GRID
     studies = fd.smp.gse.loc[gsm].to_numpy()
     preds = np.zeros((len(grid), len(gsm)))
@@ -121,9 +126,18 @@ def fit_with_tuning(fd: FoldData, gsm: pd.Index, y: np.ndarray, rung: str, model
         Xtr, Xte = design(fd, gsm[tr], rung, pairs), design(fd, gsm[te], rung, pairs)
         for i, hp in enumerate(grid):
             preds[i, te] = Fitted(model, hp, pairs).fit(Xtr, y[tr]).predict(Xte)
-    losses = [log_loss(y, np.clip(p, 1e-6, 1 - 1e-6)) for p in preds]
-    tune = pd.DataFrame(grid).assign(inner_logloss=losses)
-    order = tune.sort_values(["inner_logloss"] + (["C"] if model == "enet" else ["max_depth", "n_estimators"]))
+    if criterion == "logloss":
+        losses = [log_loss(y, np.clip(p, 1e-6, 1 - 1e-6)) for p in preds]
+        tune = pd.DataFrame(grid).assign(inner_logloss=losses)
+        order = tune.sort_values(["inner_logloss"] + (["C"] if model == "enet" else ["max_depth", "n_estimators"]))
+    elif criterion == "auroc_ws":
+        strata = studies + "|" + fd.smp.subtype.loc[gsm].to_numpy()
+        tune = pd.DataFrame(grid).assign(inner_auroc_ws=[stratified_auroc(y, p, strata) for p in preds])
+        tune["_key"] = -tune.inner_auroc_ws.round(9)
+        order = tune.sort_values(["_key"] + (["C", "l1_ratio"] if model == "enet" else ["max_depth", "n_estimators"]))
+        tune = tune.drop(columns="_key")
+    else:
+        raise ValueError(criterion)
     best = {k: (int if model == "xgb" else float)(order.iloc[0][k]) for k in grid[0]}
     pairs = select_pairs(fd, gsm, y) if rung == "R3" else []
     fit = Fitted(model, best, pairs).fit(design(fd, gsm, rung, pairs), y)
