@@ -1,4 +1,14 @@
-# Gene Co-expression Test for Breast Cancer
+<h1 align="center">Gene Co-expression Test for Breast Cancer</h1>
+
+<h3 align="center">Predicting, before treatment starts, whether a breast tumour will resist chemotherapy,<br>from the gene expression of a single biopsy.</h3>
+
+<p align="center">
+  <a href="https://chingkheinganba231005.github.io/Gene-Co-expression-test-for-BreastCancer/"><img src="docs/images/hero.jpg" alt="The Model A app on desktop and mobile: a dial showing the chance of residual disease after chemotherapy, and the 3D gene co-expression network" width="100%"></a>
+</p>
+
+<p align="center">
+  <a href="https://chingkheinganba231005.github.io/Gene-Co-expression-test-for-BreastCancer/"><b>Open the app</b></a> · desktop and mobile · runs in your browser, nothing is uploaded
+</p>
 
 A research pipeline that reads the gene expression of a **pre-treatment breast tumour biopsy**
 and estimates how likely the tumour is to **resist neoadjuvant chemotherapy**: residual disease
