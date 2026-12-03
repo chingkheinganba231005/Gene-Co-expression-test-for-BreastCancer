@@ -1,28 +1,171 @@
 # Gene Co-expression Test for Cancer
 
-An AI pipeline that builds **gene co-expression networks** from public cancer
-transcriptomes (TCGA via the GDC API), finds **gene modules linked to cancer**,
-and uses those modules as biomarker features in machine-learning models. A web
-app will let users upload an expression profile and see module scores and model
-predictions with explanations.
+A research pipeline that reads the gene expression of a **pre-treatment breast tumour biopsy**
+and estimates how likely the tumour is to **resist neoadjuvant chemotherapy**: residual disease
+at surgery instead of a pathologic complete response (pCR). It is built around
+**gene co-expression modules**, groups of genes that rise and fall together across tumours,
+such as a proliferation programme or an immune programme, and it scores every patient
+**from their own sample alone**.
 
-> ⚠️ **Research use only.** This project is not a medical device and must not be
-> used to diagnose, screen for or treat any person.
+> ⚠️ **Research use only.** Not a medical device. Not for diagnosis, screening or treatment
+> decisions.
 
-See [ROADMAP.md](ROADMAP.md) for the plan.
+## What the product returns
 
-## Layout
+For one uploaded tumour expression profile plus its clinical subtype and planned treatment:
+
+| Output | Meaning |
+|---|---|
+| **Resistance score** | The patient's percentile among training patients of the same subtype, plus a probability. |
+| **Uncertainty** | How far the probability can move between hospitals (sites differ in their base rates). |
+| **Withheld, with a reason** | No score when the sample is unlike anything the model was trained on, or when its modules lose their usual structure (degraded or failed sample). |
+| **Module view** | Which programmes (proliferation, immune, estrogen response, stroma …) push the score up or down. |
+
+## Architecture
+
 ```
-src/coexpr/      Python package (download, preprocess, network, modules, models)
-notebooks/       Exploratory analysis and reports
-app/             Web app (FastAPI backend + UI)
-data/raw/        Downloaded data (git-ignored)
-data/processed/  Processed matrices (git-ignored)
-tests/           Unit tests
+                        OFFLINE (built once, then frozen)                           ONLINE (per patient)
+┌──────────────┐  ┌────────────────┐  ┌──────────────────┐  ┌────────────────┐     ┌──────────────────────┐
+│ 1. Curation  │→ │ 2. Single-     │→ │ 3. Consensus     │→ │ 4. Features    │     │ upload profile       │
+│ public GEO   │  │ sample         │  │ co-expression    │  │ module scores, │     │   ↓                  │
+│ cohorts, QC, │  │ representation │  │ network (WGCNA)  │  │ coherence,     │     │ QC + representation  │
+│ dedup, rules │  │ ranks on fixed │  │ → 10 modules,    │  │ baselines      │     │   ↓                  │
+└──────────────┘  │ gene universe  │  │ hubs, annotation │  └───────┬────────┘     │ frozen features      │
+                  └────────────────┘  └──────────────────┘          ↓              │   ↓                  │
+┌───────────────────┐  ┌──────────────────────┐  ┌─────────────────────────┐       │ model + gate         │
+│ 7. Freeze         │← │ 6. Uncertainty +     │← │ 5. Models + validation  │  ───→ │   ↓                  │
+│ versioned bundle, │  │ abstention gate,     │  │ leave-one-cohort-out,   │       │ score · uncertainty  │
+│ model card        │  │ degradation tests    │  │ permutation tests       │       │ · module view        │
+└───────────────────┘  └──────────────────────┘  └─────────────────────────┘       └──────────────────────┘
+```
+
+### 1. Curation
+Public cohorts from GEO with pre-treatment tumour expression and pCR / residual disease after
+anthracycline- and/or taxane-based chemotherapy (± platinum, ± anti-HER2). Every inclusion
+and exclusion follows a written rule with a logged reason (`docs/curation_rules.md`,
+`config/model_a_studies.yaml`). Genes are mapped to a fixed Ensembl universe; duplicated
+patients across series are removed by expression similarity.
+
+**Development data:** 2,117 patients in 14 cohorts on 6 platforms (RNA-seq, Affymetrix
+U133A / U133 Plus 2, Agilent, Illumina). **Locked test data:** two independent cohorts
+(GSE164458 BrighTNess, GSE41998) are never opened until the model is frozen.
+
+### 2. Single-sample representation
+Each sample is turned into within-sample ranks on a fixed gene universe (RNA-seq: length
+normalisation and per-sample length-trend removal first). Nothing is pooled across patients,
+so the online path depends only on the patient's own sample and frozen references, with no
+batch correction and no "other patients from your site".
+
+### 3. Co-expression network
+A consensus WGCNA network across studies (R, `WGCNA`), with subtype differences removed first
+so modules reflect variation *within* subtypes. It yields 10 modules with hub genes and
+bootstrap stability, annotated against Hallmark, Reactome and GO:
+
+| Module | Main programme | Module | Main programme |
+|---|---|---|---|
+| M1 | immune / interferon | M6 | epithelial–mesenchymal transition |
+| M2 | proliferation (G2M, E2F) | M7 | developmental regulation |
+| M3 | KRAS signalling | M8 | TGF-β signalling |
+| M4 | estrogen response | M9 | adipogenesis / stroma |
+| M5 | telomere maintenance | M10 | IL-6 / JAK–STAT3 |
+
+### 4. Features
+Per sample: a hub-gene **singscore** per module, a **coherence** score (how well the sample's
+module genes still move together, a quality signal), and two established baselines: the
+PAM50 **proliferation** index and the T-cell–inflamed **immune** signature.
+
+### 5. Models and validation
+Penalised logistic regression (and gradient-boosted trees in earlier stages), built in rungs so
+each layer must earn its place:
+
+| Rung | Inputs |
+|---|---|
+| R1 | subtype + proliferation + immune (baseline) |
+| R2 | R1 + module hub scores |
+| R3 | R2 + coherence and hub-pair features |
+
+Validation is **leave-one-cohort-out**: every cohort is predicted by a model that never saw
+it. The primary metric is AUROC *within cohort × subtype*, which is not fooled by differences
+in outcome rates between hospitals or subtypes. Every hypothesis is written down
+(`docs/*_protocol.md`) before its result is computed, and tested with permutation tests
+and bootstrap confidence intervals.
+
+### 6. Uncertainty and abstention
+- Between-site variation in outcome rates is estimated across cohorts and reported as the
+  uncertainty of the probability.
+- An abstention gate withholds the score when a sample is out of distribution (Mahalanobis
+  distance in module-score space) or incoherent. In simulations it catches heavy gene dropout
+  and low depth.
+- The representation itself absorbs fragmentation (FFPE-type) bias.
+
+### 7. Freeze
+A versioned bundle of the gene universe, module definitions, feature references, model,
+platform references and gate thresholds, with a model card. It is then tested once on the
+locked cohorts.
+
+## Where it stands
+
+| Stage | Status |
+|---|---|
+| Curation, representation, network, annotation, features | done |
+| Models and benchmark on RNA-seq cohorts | done |
+| External microarray validation | done |
+| Uncertainty and abstention | done |
+| Phase 2: 2,117 patients, 14 cohorts | in progress |
+| Freeze and one-time locked test | next |
+| Drug-evidence layer, app | planned |
+
+Current development performance: AUROC ≈ 0.68 within cohort × subtype, comparable to
+published expression predictors of chemotherapy response. So far the module scores do not
+add discrimination beyond proliferation + immune. The modules remain the basis of the
+quality gate and the explanation view, and a TNBC-specific effect is being tested.
+Full results are in [`docs/reports/`](docs/reports); the plan is in [ROADMAP.md](ROADMAP.md).
+
+## App (planned)
+
+A desktop-style application (macOS/iOS-inspired, minimal, smooth motion) built on the frozen
+bundle: upload → QC → score with uncertainty or a clear "withheld" reason → module view. See
+the design brief in [ROADMAP.md](ROADMAP.md#online-web-app).
+
+## Repository layout
+
+```
+src/coexpr/
+  curation/     cohort discovery, gene mapping, gene universe, QC, cohort tables
+  preprocess/   single-sample representation
+  network/      consensus WGCNA (R) and network reports
+  annotation/   gene-set enrichment of modules
+  features/     frozen feature definitions and single-sample extractor
+  models/       training, nested tuning, uncertainty layer (Venn–Abers, gate)
+  evaluate/     benchmarks, microarray validation, uncertainty evaluation
+  phase2/       pooled multi-cohort curation and development
+config/         study registry and curation configuration
+docs/           pre-declared protocols; docs/reports/ holds the generated results
+data/curation/  small curated tables and result tables (tracked)
+data/raw/, data/processed/   downloaded and derived data (git-ignored)
+tests/          unit tests
 ```
 
 ## Setup
+
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+# R + WGCNA for the network stage: see docs/setup_R.md
+pytest -q
 ```
+
+Main stages (each writes a report to `docs/reports/`):
+
+```bash
+python -m coexpr.features.build           # features from the frozen network
+python -m coexpr.models.train             # rung models, nested leave-one-dataset-out
+python -m coexpr.evaluate.benchmark       # benchmark on the RNA-seq cohorts
+python -m coexpr.evaluate.o10b            # external microarray validation
+python -m coexpr.evaluate.o9              # uncertainty, abstention, degradation
+python -m coexpr.phase2.cohorts           # pooled development cohorts
+python -m coexpr.phase2.develop           # leave-one-cohort-out development
+```
+
+Raw data are public (GEO) and downloaded by the curation scripts; nothing patient-identifying
+is stored in the repository.
