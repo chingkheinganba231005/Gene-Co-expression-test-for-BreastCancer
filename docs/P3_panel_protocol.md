@@ -27,3 +27,11 @@ within cohort × subtype is within 0.01 of the transcriptome model (bootstrap CI
 above −0.02), overall and within HER2+.
 
 Outputs: `docs/reports/P3_panel.md`, `data/curation/p3_panel*.tsv`.
+
+## Amendment 1 — second attempt, declared after the first one failed (2026-12-03)
+The ΔCt-style panel **failed** (median score r 0.899; overall AUROC −0.019 [−0.029, −0.009]).
+The failure is recorded as the P3.3 result. A second, separately declared attempt uses the
+normalisation a NanoString test would naturally use: **within-sample ranks over all endogenous
+genes of the codeset** (the 790-gene TRYPHAENA panel, as far as they are in the universe), then
+the same singscore as the transcriptome model, restricted to the same 31 model genes. Same checks
+and pass rule. It counts as a new hypothesis, not a rescue of the first.
