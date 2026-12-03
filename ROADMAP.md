@@ -221,6 +221,33 @@ FDR) used to *label* modules. Features remain module scores, not pathway gene se
 - To decide at O12: use the E1 tuning criterion for the deployment fit (better discrimination
   and calibration) — requires its own pre-declared amendment.
 
+### P2. Phase 2 — more data, stronger model (declared 2026-12-03, before any new data was downloaded)
+Why: O10a/O10b/O9 point to one root cause — too little training data (272 RNA-seq patients in
+4 studies). That limits power for the module question, makes between-study shift impossible to
+estimate (τ from 2–3 studies), and starves the calibrator. Goal: a model trained on well over
+1,000 patients, tested once on cohorts nobody has looked at.
+- **Locked test sets (never downloaded or analysed until the final test):** GSE164458
+  (BrighTNess, RNA-seq, TNBC) and **GSE41998** (Horak 2013, Affymetrix, all subtypes, n ≈ 279).
+  Everything else below is development data.
+- **P2.1 Data:** add public pre-treatment microarray cohorts with pCR/RD that meet the Model A
+  treatment rule: GSE25066 and I-SPY2 (already curated), GSE32646, GSE20194, GSE20271, GSE22093,
+  GSE23988, GSE34138, GSE16446, GSE50948, GSE66305, GSE130788 (each checked against the rule).
+  MDACC series overlap each other and GSE25066: duplicates are removed by sample title / near-
+  identical expression (r > 0.99) before any outcome is used.
+- **P2.2 Platform harmonisation:** a frozen per-platform offset for each feature (estimated on
+  development cohorts of that platform, subtype-balanced), so a new patient is still scored on
+  their own sample. Checked label-free: features align across platforms within subtype.
+- **P2.3 Development:** leave-one-cohort-out over the pooled development cohorts; candidates R1,
+  R2, R2 + module × subtype interactions, and a TNBC-specific model; tuning on AUROC within
+  cohort × subtype; study-level shift estimated from many cohorts (calibration revisited with
+  the O9 lessons). The model is chosen by a rule written before the LOCO results are seen.
+- **P2.4 Modules:** keep the O5 modules unless the stability bootstrap shows them unstable; a
+  rebuild on the larger data is a separate, declared option.
+- **P2.5 Final test (once):** the frozen model on BrighTNess (arm C first, TNBC hypothesis
+  primary there) and GSE41998, with a protocol committed before unlocking.
+- Honesty rule: Phase 2 can make the model better and the test more powerful; it cannot make
+  a hypothesis true. If the locked tests are negative, that is the result.
+
 ### O11. Drug evidence layer (hypothesis-generating)
 - Evidence-tiered knowledge base (ESCAT / CIViC levels; Open Targets, DGIdb, ChEMBL,
   openFDA labels), restricted to markers RNA can report (e.g. HER2 mRNA, ER, AR).
