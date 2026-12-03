@@ -20,6 +20,7 @@ Upload one tumour expression profile (plus its clinical subtype and planned trea
 | **Uncertainty** | How far the probability can move between hospitals (sites differ in their base rates). |
 | **Withheld, with a reason** | No score when the sample is unlike anything the model was trained on, or when its modules lose their usual structure (degraded or failed sample). |
 | **Module view** | Which programmes (proliferation, immune, estrogen response, stroma …) push the score up or down. |
+| **Marker and drug context** | RNA levels of six treatment markers (HER2, ER, PR, AR, PD-L1, TROP-2), a check against the stated subtype, and the drugs whose US label refers to them, with Hong Kong registration. Context only: never a recommendation. |
 
 ## Architecture
 
@@ -114,7 +115,8 @@ locked cohorts.
 | Phase 2: 2,117 patients, 14 cohorts | done (model chosen) |
 | Freeze (Model A v1, model card) | done |
 | One-time locked test (732 patients) | done: AUROC 0.64 [0.59, 0.69], criterion met |
-| Drug-evidence layer, app | planned |
+| Drug-evidence layer (markers + FDA / Hong Kong label context) | done |
+| App | next |
 
 Development performance (leave-one-cohort-out, 2,117 patients): AUROC ≈ 0.68 within
 cohort × subtype, comparable to published expression predictors of chemotherapy response.

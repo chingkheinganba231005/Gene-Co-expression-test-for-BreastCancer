@@ -258,15 +258,22 @@ estimate (τ from 2–3 studies), and starves the calibrator. Goal: a model trai
 - Honesty rule: Phase 2 can make the model better and the test more powerful; it cannot make
   a hypothesis true. If the locked tests are negative, that is the result.
 
-### O11. Drug evidence layer (hypothesis-generating)
-- Evidence-tiered knowledge base (ESCAT / CIViC levels; Open Targets, DGIdb, ChEMBL,
-  openFDA labels), restricted to markers RNA can report (e.g. HER2 mRNA, ER, AR).
-- Module–drug sensitivity associations from breast cancer cell lines (DepMap / GDSC /
-  PRISM), cross-validated, FDR-controlled.
-- Availability filter: Hong Kong Department of Health Drug Office registry (versioned
-  snapshot; registration ≠ indication ≠ reimbursement).
-- Not done: per-patient CMap/L1000 signature reversal (no valid input signature, cell-line
-  mismatch, no ground truth to validate).
+### O11. Drug evidence layer (hypothesis-generating) — *done, reduced scope*
+Protocol `docs/O11_drug_layer_protocol.md`; report `docs/reports/O11_drug_layer.md`; frozen
+reference `frozen/model_A_v1/markers.json`; single-patient `coexpr.drugs.o11.MarkerLayer`.
+- Six markers (ERBB2, ESR1, PGR, AR, CD274, TACSTD2) as single-sample RNA levels with a
+  percentile on the same platform (2,849 patients, 16 cohorts).
+- **RNA agrees with the clinical marker (pre-declared targets met):** ERBB2 vs HER2 AUROC 0.880
+  [0.848, 0.908]; ESR1 vs HR+/TNBC 0.910 [0.895, 0.926]; PGR 0.819 (descriptive).
+- Subtype check ("RNA unusual for the stated subtype — consider confirming"): absolute levels
+  shift between studies, so a post-hoc display guard shows it only where it flags ≤ 10% of each
+  clinical group (shown: Agilent, GPL570, GPL6884, RNA-seq ESR1; hidden: GPL96, RNA-seq ERBB2).
+- Drug evidence: 23 declared drugs; US FDA label indications (openFDA) parsed for breast-cancer
+  sentences → 21 shown, each with "label requires X-positive disease" / "also a DNA test" /
+  "not selected by this marker"; atezolizumab and (by label) no AR drug not shown. Hong Kong
+  Drug Office registration: all 23 registered (snapshot 2026-12-03; DB updated 27-Nov-2026).
+- Deferred to LATER: cell-line module–drug associations (modules do not enter the score).
+  Not done: per-patient CMap / L1000 reversal.
 
 ### O12. Freeze
 Versioned artifact bundle, model card (cohorts, per-study and per-subtype performance,
@@ -316,6 +323,8 @@ application, not a website or a typical generated web app.
 ---
 
 ## LATER
+
+- **Cell-line module–drug associations** (DepMap / GDSC / PRISM), deferred from O11.
 
 - **Model B (relapse):** SCAN-B (GSE96058 / GSE202203 — overlapping patients, deduplicate;
   relapse-free interval present in GSE202203), TCGA-BRCA, smaller cohorts.

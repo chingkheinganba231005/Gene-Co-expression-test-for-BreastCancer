@@ -22,6 +22,7 @@ drugs:
   - {marker: ESR1, drug: everolimus, fda: EVEROLIMUS, hk: everolimus}
   - {marker: CD274, drug: pembrolizumab, fda: PEMBROLIZUMAB, hk: pembrolizumab}
   - {marker: CD274, drug: atezolizumab, fda: ATEZOLIZUMAB, hk: atezolizumab}
-  - {marker: TACSTD2, drug: sacituzumab govitecan, fda: SACITUZUMAB GOVITECAN-HZIY, hk: sacituzumab}
-  - {marker: TACSTD2, drug: datopotamab deruxtecan, fda: DATOPOTAMAB DERUXTECAN-DLNK, hk: datopotamab}
+  - {marker: TACSTD2, drug: sacituzumab govitecan, fda: SACITUZUMAB GOVITECAN, hk: sacituzumab}
+  - {marker: TACSTD2, drug: datopotamab deruxtecan, fda: DATOPOTAMAB DERUXTECAN, hk: datopotamab}
+# (lookup names corrected to openFDA's generic_name spelling, no suffix, after the first run found no match)
 # AR: no approved breast-cancer drug selected by AR; shown as level only.
