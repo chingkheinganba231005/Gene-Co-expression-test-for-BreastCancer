@@ -6,7 +6,7 @@ data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
-models/
+/models/
 *.log
 data/curation/*.log
 data/reference/
