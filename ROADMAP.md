@@ -60,10 +60,14 @@ Checksums, count integrity, exact column↔GSM matching, sample filters with rea
   Ambiguous (one input → several genes): logged and dropped. Never "first match".
 - **Fixed gene universe** = genes measured in every cohort; coverage report per cohort.
 
-### O4. Expression representation
+### O4. Expression representation — *decided*
 - Offline: per-study DESeq2 VST for QC and as within-study network input.
-- Online-safe: length-normalized expression → within-sample ranks on the fixed universe.
-  Empirical check of which scale BrighTNess's log2 values correspond to before choosing.
+- Online-safe: length-normalized expression (counts ÷ Ensembl 116 union-exon length) →
+  within-sample ranks on the fixed universe. *Decided by pre-declared rule*
+  (`docs/reports/O4_representation.md`): count ranks had a lower batch gap but lost
+  biological (subtype) signal. BrighTNess treated as length-normalized (length bias + Sailfish/TPM provenance).
+- [ ] Candidate: single-sample removal of the residual rank–length trend (protocol effect),
+      adopted only if it passes the same rule.
 
 ### O5. Consensus co-expression network (inside each LODO fold)
 - Per-study Spearman correlation → soft threshold (scale-free fit) → signed TOM;

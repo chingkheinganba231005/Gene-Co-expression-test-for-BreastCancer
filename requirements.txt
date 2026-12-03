@@ -16,3 +16,4 @@ streamlit
 pytest
 jupyter
 pyyaml
+tabulate

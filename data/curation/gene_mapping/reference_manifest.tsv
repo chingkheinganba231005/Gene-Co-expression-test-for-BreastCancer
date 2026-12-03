@@ -2,3 +2,4 @@ file	source_url	bytes	sha256	retrieved	snapshot_note
 hgnc_complete_set.txt	https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt	17062111	93072525b78fe9af096a1ce20faf94aaa2f82344ee45bf690bd7111cf8937d6f	2026-12-02	latest HGNC date_modified in file: 2026-11-30
 ensembl116_genes.tsv	https://ftp.ensembl.org/pub/release-116/gtf/homo_sapiens/Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz	3200777	9eb92e6a8f7cdc85922a82cb1a7778cbcf1130b5d9c43548ee2d5de5cea16f83	2026-12-02	Ensembl release 116 (GRCh38)
 ncbi_gene2ensembl_human.tsv	https://ftp.ncbi.nlm.nih.gov/gene/DATA/gene2ensembl.gz	904682	6ae769d9193ad117cb2e1f2df4f229973a2a429fb29ae5d9358df04c1edd8017	2026-12-02	
+ensembl116_gene_lengths.tsv	https://ftp.ensembl.org/pub/release-116/gtf/homo_sapiens/Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz	1775121	583104b8bec0ce8df605cdce5fbade5900e606564f24df7a891bb9a1387eb313	2026-12-03	

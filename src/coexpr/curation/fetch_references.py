@@ -61,6 +61,27 @@ def fetch_ensembl_genes(out: Path) -> None:
         out, sep="\t", index=False)
 
 
+def fetch_gene_lengths(out: Path) -> None:
+    """Union-of-exons length per gene (bp), the standard gene length for length normalization."""
+    exons: dict[str, list[tuple[int, int]]] = {}
+    for line in _stream_lines(ENSEMBL_GTF, grep="\texon\t"):
+        f = line.split("\t")
+        gid = re.search(r'gene_id "([^"]+)"', f[8]).group(1)
+        exons.setdefault(gid, []).append((int(f[3]), int(f[4])))
+    rows = []
+    for gid, iv in exons.items():
+        iv.sort()
+        total, cs, ce = 0, iv[0][0], iv[0][1]
+        for a, b in iv[1:]:
+            if a > ce + 1:
+                total += ce - cs + 1
+                cs, ce = a, b
+            else:
+                ce = max(ce, b)
+        rows.append((gid, total + ce - cs + 1))
+    pd.DataFrame(rows, columns=["gene_id", "union_exon_length"]).to_csv(out, sep="\t", index=False)
+
+
 def fetch_gene2ensembl(out: Path) -> None:
     rows = set()
     for line in _stream_lines(GENE2ENSEMBL_URL, grep="^9606\t"):
@@ -74,7 +95,8 @@ def write_manifest() -> pd.DataFrame:
     rows = []
     for name, url in (("hgnc_complete_set.txt", HGNC_URL),
                       (f"ensembl{ENSEMBL_RELEASE}_genes.tsv", ENSEMBL_GTF),
-                      ("ncbi_gene2ensembl_human.tsv", GENE2ENSEMBL_URL)):
+                      ("ncbi_gene2ensembl_human.tsv", GENE2ENSEMBL_URL),
+                      (f"ensembl{ENSEMBL_RELEASE}_gene_lengths.tsv", ENSEMBL_GTF)):
         p = REF / name
         rows.append({"file": name, "source_url": url, "bytes": p.stat().st_size,
                      "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
@@ -96,7 +118,8 @@ def main() -> None:
     REF.mkdir(parents=True, exist_ok=True)
     for name, fn in (("hgnc_complete_set.txt", fetch_hgnc),
                      (f"ensembl{ENSEMBL_RELEASE}_genes.tsv", fetch_ensembl_genes),
-                     ("ncbi_gene2ensembl_human.tsv", fetch_gene2ensembl)):
+                     ("ncbi_gene2ensembl_human.tsv", fetch_gene2ensembl),
+                     (f"ensembl{ENSEMBL_RELEASE}_gene_lengths.tsv", fetch_gene_lengths)):
         if force or not (REF / name).exists():
             print(f"fetching {name}", flush=True)
             fn(REF / name)
