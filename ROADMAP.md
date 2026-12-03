@@ -92,13 +92,30 @@ FDR) used to *label* modules. Features remain module scores, not pathway gene se
       replication/telomere), M7 and M8 (few, marginal terms) — treat their labels as tentative.
       For M3, M4 and M9 the rule's Hallmark label is much weaker than the GO signal; both are shown.
 
-### O7. Features
+### O7. Features — *done* (`docs/O7_feature_protocol.md`, report `docs/reports/O7_features.md`)
 - (a) singscore of each module's hub-gene set (single-sample).
 - (b) Module coherence: how well a patient's module genes follow the frozen module
-  structure (per-sample reconstruction error). Captures "rewiring" and doubles as a QC /
-  degradation signal.
-- (c) Network-guided relative-expression pairs (k-TSP restricted to hub pairs across modules).
-- Baseline features: clinical subtype, proliferation score, immune score.
+  structure (fraction of the sample's module deviation on the module axis). Captures "rewiring"
+  and doubles as a QC / degradation signal.
+- (c) Network-guided relative-expression pairs (k-TSP restricted to hub pairs across modules):
+  candidates and hub ranks stored; label-based pair selection happens in O8, inside training folds.
+- Baseline features: clinical subtype, proliferation (PAM50 11-gene index), immune
+  (Ayers 18-gene T cell–inflamed GEP).
+- [x] Frozen definition per fold (`src/coexpr/features/extract.py`); features for in-fold,
+      held-out, quarantined and GSE163882 samples. BrighTNess not scored until O12.
+- [x] Label-blind checks: single-sample recomputation identical to batch (max diff 6e-16);
+      hub scores track eigengenes (median within-study ρ 0.96–0.98, min 0.84).
+- Findings to carry into O8–O10:
+  - Redundancy: `prolif` ~ M2 hub score (ρ 0.82), `immune` ~ M10 (0.88) / M1 (0.73) —
+    R2 must add information beyond these.
+  - Batch-prone: M5 hub score (η² by study 0.47; also weakly annotated) and `prolif` (0.41,
+    partly subtype confounding).
+  - Coherence: an unseen *training-type* study looks in-distribution (≤ 6% of held-out
+    samples below the in-fold 5th percentile), but GSE163882 (NCBI-reprocessed counts) has
+    ~⅓ of normal coherence; removing its own per-gene offsets restores it → module structure is
+    intact, the drop is a processing-pipeline offset. Consequences: coherence works as an OOD
+    detector for pipeline mismatch; the online path should state the expected quantification
+    pipeline (or start from FASTQ); the GSE163882 scaling ablation must be read with this offset in mind.
 
 ### O8. Models
 - Primary: L2 / elastic-net logistic regression; subtype as covariate; nested tuning.
