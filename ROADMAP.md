@@ -251,6 +251,10 @@ estimate (τ from 2–3 studies), and starves the calibrator. Goal: a model trai
   [−0.012, +0.012], p = 0.07. Subtype-specific slopes add nothing (C3 +0.002); the TNBC lead
   does not replicate (TNBC C4 vs C3 −0.026 [−0.048, −0.005]). **C1 chosen** by the pre-declared
   rule. Between-cohort calibration SD τ = 0.77 (was 1.7–1.9 with 4 cohorts).
+- **P2.6 done** (`docs/P2_clinical_protocol.md`, `docs/reports/P2_clinical.md`): clinical T, N,
+  grade and age add little to the expression model (K3 − C1 +0.006 [−0.011, +0.022]) → C1 kept.
+  But **gene expression adds clearly to clinical factors**: K3 − K2 +0.069 [+0.031, +0.108];
+  expression alone beats clinical alone by +0.063 [+0.016, +0.111] (1,221 patients, 8 cohorts).
 - Honesty rule: Phase 2 can make the model better and the test more powerful; it cannot make
   a hypothesis true. If the locked tests are negative, that is the result.
 
