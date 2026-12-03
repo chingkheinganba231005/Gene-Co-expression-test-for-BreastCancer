@@ -14,11 +14,15 @@ The project owner asked to push ahead without choosing, so the proposal from P3.
 | set | why | content (from annotations) |
 |---|---|---|
 | **GSE230881** — Prospective.Validation samples only (146) | all subtypes; cT, cN, grade recorded (clinical comparison possible); an Asian (Japanese) population | GPL570; wP-FEC ± trastuzumab; pCR = ypT0/N0. The Training and Validation samples (117) are left out: they are very likely the Osaka patients already in GSE32646. |
-| **GSE66399** — CHER-LOB (154 with pCR) | HER2+, chemotherapy + trastuzumab, lapatinib or both: the target decision | GPL570 |
+| **GSE130786** — baseline biopsies (110) | HER2+, two weeks of trastuzumab, lapatinib or both, then docetaxel-carboplatin with the same anti-HER2 drugs: the target decision | Agilent 4x44K two-colour; downloaded in P2 as part of the GSE130788 superseries but never parsed (excluded at the annotation step) |
 | **GSE109710** — TRYPHAENA (173), *panel test only* | HER2+, chemotherapy + trastuzumab + pertuzumab, on a NanoString panel (790 genes): tests a panel version of the score (P3.3) | all 11 proliferation genes, 10 of 18 immune genes on the panel |
 
 Before unlocking, a label-blind duplicate check (expression rank correlation > 0.99 against
 every development sample) removes repeated patients. Nothing else is looked at.
+
+> *Amendment (2026-12-03, before any download):* GSE66399 (CHER-LOB) was first listed as a
+> locked set, but CHER-LOB is already in development as GSE66305. It is replaced by GSE130786,
+> and GSE130788 (its superseries) moves out of the development list.
 
 ## v2 development data
 Everything already analysed plus new cohorts. Each is curated with the P2 rules (pre-treatment
@@ -30,7 +34,6 @@ biopsy, pCR/RD, clinical subtype; duplicates removed; reasons logged).
 | I-SPY2 (GSE194040) all arms | Agilent | adds the 616 patients on arms outside the Model A rule (pembrolizumab, neratinib, veliparib-carboplatin, T-DM1-pertuzumab, trastuzumab-pertuzumab, MK-2206, ganitumab, ganetespib, AMG 386) |
 | GSE163882 | RNA-seq (NCBI counts) | 222 pre-treatment, multi-centre |
 | GSE22226 I-SPY1 | Agilent 44K | AC ± T (± trastuzumab) |
-| GSE130788 | Agilent 2-colour | HER2+, docetaxel-carboplatin + trastuzumab / lapatinib / both; baseline samples only |
 | GSE243375 | RNA-seq | HER2+, T-DM1 + pertuzumab; pre-treatment cores, one per patient |
 | GSE123845 | RNA-seq | NAC, pCR recorded |
 | GSE37946, GSE41656 | GPL96, GPL6884 | HER2+, trastuzumab-based chemotherapy |
