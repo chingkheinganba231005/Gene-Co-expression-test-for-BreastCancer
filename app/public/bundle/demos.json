@@ -1,0 +1,26 @@
+[
+ {
+  "file": "demos/demo_GSE240671.tsv",
+  "title": "Withheld example \u00b7 RNA-seq counts",
+  "subtype": "HER2+",
+  "platform": "RNA-seq",
+  "input_type": "rnaseq_counts",
+  "source": "GEO GSE240671 (public)"
+ },
+ {
+  "file": "demos/demo_GSE341672.tsv",
+  "title": "TNBC \u00b7 RNA-seq counts",
+  "subtype": "TNBC",
+  "platform": "RNA-seq",
+  "input_type": "rnaseq_counts",
+  "source": "GEO GSE341672 (public)"
+ },
+ {
+  "file": "demos/demo_GSE25066.tsv",
+  "title": "HR+/HER2\u2212 \u00b7 Affymetrix U133A",
+  "subtype": "HR+/HER2-",
+  "platform": "GPL96",
+  "input_type": "microarray_log2",
+  "source": "GEO GSE25066 (public)"
+ }
+]
