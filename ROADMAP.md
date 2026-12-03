@@ -1,99 +1,155 @@
 # Roadmap
 
-Goal: predict **treatment resistance** (relapse / non-response after standard therapy)
-for one cancer type from tumour gene expression, via co-expression pathway scores,
-with per-patient explanations and drug–target matches.
+**Model A (first):** predict *resistance to neoadjuvant chemotherapy* in breast cancer —
+residual disease (no pCR) vs pathologic complete response — from a pre-treatment tumour
+biopsy's gene expression, using co-expression module features, with calibrated uncertainty,
+per-patient explanations and evidence-tiered drug context.
 
-Two phases:
-- **Offline** — run once. Every fitted setting (gene filters, normalization
-  references, batch parameters, modules, scorers, model weights) is **frozen** into
-  versioned artifacts.
-- **Online** — web app. A new patient sample is processed with the frozen artifacts only.
+**Model B (later):** relapse after standard treatment (separate label, separate model).
 
-Leakage rule: **anything fitted from data is fitted inside the training folds only.**
-Each leave-one-dataset-out (LODO) held-out study is processed with the *online*
-procedure, so every LODO fold is a rehearsal of deployment at a new hospital.
+> Research use only. Not a medical device; not for diagnosis or treatment decisions.
+
+---
+
+## 0. Principles
+
+1. **Single-sample inference.** The online path depends only on the patient's own sample
+   and frozen artifacts — never on other patients or a site batch. Features are computed
+   from within-sample ranks on a fixed gene universe.
+2. **No leakage.** Everything fitted from data (gene filters, networks, modules, hubs,
+   feature definitions, models, calibrators) is fitted inside the training folds of
+   leave-one-dataset-out (LODO) cross-validation. LODO measures the *procedure*; the
+   deployed model is the same procedure refit on all training data.
+3. **Locked external test.** GSE164458 (BrighTNess) is never used for fitting or model
+   selection and is evaluated exactly once, after everything is frozen.
+4. **Pre-registered primary hypothesis** (below); every other comparison is exploratory.
+5. **Every exclusion is rule-based and logged** with a reason code
+   (`docs/curation_rules.md`, `config/model_a_studies.yaml`).
+
+**Primary hypothesis.** Consensus co-expression module scores (R2) improve within-subtype
+discrimination of residual disease over a clinical/biological baseline of subtype +
+proliferation + immune signature (R1), measured by stratified within-subtype AUROC on pooled
+LODO out-of-fold predictions (paired bootstrap).
 
 ---
 
 ## OFFLINE
 
-### O1. Data collection (GEO, ENA/SRA, TCGA/GDC, recount3/ARCHS4)
-- Search for studies of the chosen cancer with a treatment-outcome label.
-- Prefer uniformly reprocessed RNA-seq (recount3/ARCHS4 from SRA/ENA) or raw CEL files for arrays.
+### O1. Discovery — *done*
+GEO screen of 1,544 human breast RNA-seq series (`data/curation/geo_screen.tsv`).
+- [ ] Cross-study duplicate-patient check (e.g. GSE191127 vs GSE192341, same group).
 
-### O2. Curation and integrity
-- File integrity: checksums, parseable matrices, sample counts match metadata.
-- Exclusion rules (logged per sample/study): no treatment outcome, wrong tissue,
-  too few patients, no raw data (counts/CEL/FASTQ).
-- Label harmonization: one written definition of "resistant" (e.g. relapse/refractory
-  within N months of standard therapy); per-study mapping table from original fields.
-- Curated database: samples × (study, platform, tissue type, preservation, label, clinical covariates).
+### O2. Curation & integrity — *done for 4 count cohorts + BrighTNess*
+Checksums, count integrity, exact column↔GSM matching, sample filters with reason codes.
+- [ ] Harmonized clinical table: `ER`, `PR`, `HER2`, `subtype` ∈ {TNBC (incl. ER-low,
+      ASCO/CAP 2020), HER2+, HR+/HER2−, unknown}, `regimen`, `preservation`
+      (FFPE / fresh-frozen / unknown), `pcr_definition`. Missing values stay `unknown`,
+      never imputed in the primary analysis.
+- [ ] Pre-declared sample QC rule (assigned reads, detected genes, outlier check) replacing
+      any manual exclusion. Samples failing it are quarantined for stress testing.
+- Regimen is recorded and used for stratified reporting; it is **not** a model input
+  (confounded with study at 5 cohorts).
 
-### O3. Gene identifier mapping
-- Map everything to Ensembl gene IDs (unversioned) using HGNC including previous/alias symbols.
-- Audit report per study: mapped, many-to-one collapsed, ambiguous, unmapped — nothing dropped silently.
+### O3. Gene identifiers — *in progress*
+- Ensembl release 116 and an HGNC snapshot pinned (date + sha256 in a manifest).
+- Version suffixes stripped. Symbol resolution: current HGNC symbol → Ensembl name →
+  previous symbol → alias, plus repairs for R name mangling (`MT.CO3` → `MT-CO3`),
+  Excel dates and NCBI `LOC<id>` placeholders.
+- Many-to-one: counts summed on the linear scale (logged as *collapsed*).
+  Ambiguous (one input → several genes): logged and dropped. Never "first match".
+- **Fixed gene universe** = genes measured in every cohort; coverage report per cohort.
 
-### O4. Normalization (choice depends on platform)
-- RNA-seq counts: DESeq2 median-of-ratios + VST. **Freeze**: gene geometric-mean
-  reference and dispersion trend, so a single new sample can be transformed identically.
-- Microarray: RMA from CEL (frozen RMA reference for single-sample use).
-- Mixed platforms: evaluate rank-based within-sample representations.
+### O4. Expression representation
+- Offline: per-study DESeq2 VST for QC and as within-study network input.
+- Online-safe: length-normalized expression → within-sample ranks on the fixed universe.
+  Empirical check of which scale BrighTNess's log2 values correspond to before choosing.
 
-### O5. Batch correction (reComBat), fitted inside each LODO fold
-- Batch = study/lab; outcome label is NOT a covariate.
-- New-site strategy (to compare under LODO):
-  (a) reference-batch correction using a small site calibration set;
-  (b) batch-robust single-sample rank scoring.
+### O5. Consensus co-expression network (inside each LODO fold)
+- Per-study Spearman correlation → soft threshold (scale-free fit) → signed TOM;
+  consensus TOM = element-wise lower quantile across studies → hierarchical clustering →
+  dynamic tree cut → modules. No cross-study batch correction needed for discovery.
+- Module stability by bootstrap; hub genes by consensus module membership (kME).
 
-### O6. Co-expression network (WGCNA), inside each fold
-- Gene filtering (expression/variance), Spearman correlation, soft-threshold power
-  (scale-free fit), signed adjacency → TOM → hierarchical clustering → dynamic tree cut.
-- Modules, eigengenes, module merging, hub genes (kME, intramodular connectivity).
-- Module stability across folds/bootstraps.
+### O6. Module annotation
+Hypergeometric enrichment (GO, Reactome, MSigDB Hallmarks; background = network genes;
+FDR) used to *label* modules. Features remain module scores, not pathway gene sets.
 
-### O7. NPM1 neighbourhood
-- NPM1 module membership and its co-expression partners.
-- Reference NPM1 edge set for the per-patient perturbation check (LIONESS / SSN style).
-- (If AML) NPM1 mutation status called from RNA-seq as a covariate/feature.
+### O7. Features
+- (a) singscore of each module's hub-gene set (single-sample).
+- (b) Module coherence: how well a patient's module genes follow the frozen module
+  structure (per-sample reconstruction error). Captures "rewiring" and doubles as a QC /
+  degradation signal.
+- (c) Network-guided relative-expression pairs (k-TSP restricted to hub pairs across modules).
+- Baseline features: clinical subtype, proliferation score, immune score.
 
-### O8. Modules → biological pathways
-- Hypergeometric enrichment (GO via QuickGO, KEGG/Reactome, MSigDB Hallmarks), FDR control.
-- Background = genes that entered the network, not the whole genome.
+### O8. Models
+- Primary: L2 / elastic-net logistic regression; subtype as covariate; nested tuning.
+- Comparison: constrained XGBoost (depth ≤ 2, strong regularization).
+- Explanations: exact linear attributions (coef × centred feature) / TreeSHAP, reported at
+  module-cluster level where features are correlated.
 
-### O9. Per-sample pathway scores
-- Candidates compared under LODO: mean of z-scores (frozen training mean/SD),
-  eigengene projection (frozen loadings), rank-based (singscore/ssGSEA).
+### O9. Uncertainty & abstention
+- Venn–Abers predictors → calibrated probability intervals.
+- Abstention gated by an out-of-distribution score (Mahalanobis distance in module-score
+  space) and module coherence.
+- Degradation simulation on training cohorts: binomial thinning (depth), length-biased
+  dropout, random dropout. Real FFPE check on GSE280902 and GSE163882.
+- DV200 is applied online as a reporting rule (no public cohort reports it).
 
-### O10. Resistance model (LODO)
-- Baselines: elastic-net logistic regression; then XGBoost / other ensembles.
-- Nested tuning inside training folds; probability calibration (Platt/isotonic) inside folds.
-- Metrics per held-out study: AUROC, AUPRC, Brier score, calibration curves; final
-  model refit on all data with frozen hyperparameters.
-- Explanations: SHAP (linear/Tree SHAP) per pathway.
+### O10. Benchmark (LODO + locked BrighTNess)
 
-### O11. Drug–target knowledge base
-- Sources: Open Targets, DGIdb, ChEMBL, CIViC, openFDA labels, DrugBank (licence permitting),
-  Hong Kong Drug Office (local registration).
-- Table: drug ↔ gene/pathway, mechanism, evidence level, approval status, source, version date.
+| Rung | Features | Purpose |
+|---|---|---|
+| R0 | size-matched random gene sets | null (random signatures predict breast outcome via proliferation) |
+| R1 | subtype + proliferation + immune | baseline |
+| R2 | + consensus-module singscores | **primary comparison vs R1** |
+| R3 | + module coherence / hub-pair features | exploratory |
+| R4 | + Venn–Abers + abstention | risk–coverage, coverage under degradation, FFPE |
+
+- Metrics: stratified within-subtype AUROC (primary), AUPRC, Brier, calibration
+  slope/intercept — all with bootstrap CIs; per-fold and pooled.
+- GSE280902 (balanced 29/29 design): discrimination only, no calibration claims.
+- BrighTNess reported overall and **by arm**: arm C (paclitaxel → AC, regimen-matched) vs
+  arms A/B (platinum ± veliparib, treatment shift). No recalibration on the test set.
+- Sensitivity analyses: without GSE341672 (olaparib + durvalumab window); TNBC-only
+  training; + GSE163882 (scaling); quarantined low-depth samples.
+- **Additional external validation (microarray):** I-SPY2 (GSE194040), GSE25066 and other
+  neoadjuvant pCR cohorts — scored with the same rank-based features; never used for training.
+
+### O11. Drug evidence layer (hypothesis-generating)
+- Evidence-tiered knowledge base (ESCAT / CIViC levels; Open Targets, DGIdb, ChEMBL,
+  openFDA labels), restricted to markers RNA can report (e.g. HER2 mRNA, ER, AR).
+- Module–drug sensitivity associations from breast cancer cell lines (DepMap / GDSC /
+  PRISM), cross-validated, FDR-controlled.
+- Availability filter: Hong Kong Department of Health Drug Office registry (versioned
+  snapshot; registration ≠ indication ≠ reimbursement).
+- Not done: per-patient CMap/L1000 signature reversal (no valid input signature, cell-line
+  mismatch, no ground truth to validate).
 
 ### O12. Freeze
-- Versioned artifact bundle + model card (data, cohorts, performance per study, limitations).
+Versioned artifact bundle, model card (cohorts, per-study and per-subtype performance,
+limitations), stable feature-extractor interface.
 
 ---
 
 ## ONLINE (web app)
 
-1. Upload patient expression + metadata (platform, preservation, DV200/RIN).
-2. QC: RNA quality, gene coverage, out-of-distribution check → affects how the result is reported.
-3. Frozen normalization + site adjustment.
-4. Pathway scores relative to the training reference.
-5. NPM1 co-expression perturbation check (does this tumour follow the usual relationships?).
-6. Resistance probability (0–1) with SHAP pathway contributions.
-7. Driver genes / outlier pathways → drug matches with evidence levels.
-8. Report (research use only), including QC caveats.
+1. Upload expression + metadata (platform, preservation, DV200 / RIN).
+2. QC: gene-universe coverage, depth, DV200 reporting rule.
+3. Within-sample ranks → module scores, coherence, hub-pair features.
+4. Resistance probability with a Venn–Abers interval — or abstain with the reason.
+5. Per-module attributions.
+6. Evidence-tiered drug context with availability filter (labeled hypothesis-generating).
+7. Report with QC caveats and research-use disclaimer.
 
 ---
 
 ## LATER
-- Add blood-based data (e.g. cfDNA / blood transcriptomics) as an additional modality.
+
+- **Model B (relapse):** SCAN-B (GSE96058 / GSE202203 — overlapping patients, deduplicate;
+  relapse-free interval present in GSE202203), TCGA-BRCA, smaller cohorts.
+- **GSE163882 re-processing** if no uniformly processed counts exist (GEO NCBI counts → ARCHS4 → salmon).
+- **Blood phase:** a separate model on blood (e.g. PBMC, cfRNA) combined with the tissue
+  model by late fusion, evaluated only on cohorts with paired tissue and blood.
+  GSE201085 (PBMC, NAC response) is the first candidate.
+- Other cancer types reuse the same pipeline with their own registries.
