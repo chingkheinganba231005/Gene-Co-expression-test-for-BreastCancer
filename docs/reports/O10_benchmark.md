@@ -10,25 +10,25 @@ Protocol: `docs/O10_benchmark_protocol.md` (pre-declared, committed before any r
 |---|---|
 | AUROC within study × subtype, R1 (subtype + prolif + immune) | 0.612 |
 | AUROC within study × subtype, R2 (+ module hub scores) | 0.587 |
-| Δ = R2 − R1 (paired bootstrap 95% CI, 30 reps) | -0.024 [-0.063, 0.014] |
-| conditional permutation p (one-sided, B = 3) | 0.7500 |
-| permutation null Δ: mean / 95th percentile | -0.016 / +0.008 |
+| Δ = R2 − R1 (paired bootstrap 95% CI, 2000 reps) | -0.024 [-0.077, 0.027] |
+| conditional permutation p (one-sided, B = 500) | 0.4770 |
+| permutation null Δ: mean / 95th percentile | -0.028 / +0.005 |
 
 ## R0 — random gene sets (secondary)
 
-3 draws of size-matched random gene sets in place of the module hub sets (R2 pipeline, elastic net): AUROC_ws mean 0.549, 5th–95th percentile 0.528–0.577. Real R2 = 0.587 (percentile 100 of the random draws); R1 = 0.612.
+200 draws of size-matched random gene sets in place of the module hub sets (R2 pipeline, elastic net): AUROC_ws mean 0.596, 5th–95th percentile 0.555–0.649. Real R2 = 0.587 (percentile 43 of the random draws); R1 = 0.612.
 
 ## All rungs and models (secondary; estimate [95% bootstrap CI])
 
 |                                                     | enet R1              | enet R2              | enet R3              | xgb R1               | xgb R2               | xgb R3               |
 |:----------------------------------------------------|:---------------------|:---------------------|:---------------------|:---------------------|:---------------------|:---------------------|
-| AUROC within study×subtype (primary form)           | 0.612 [0.528, 0.673] | 0.587 [0.519, 0.643] | 0.579 [0.535, 0.632] | 0.630 [0.568, 0.691] | 0.619 [0.528, 0.682] | 0.627 [0.568, 0.687] |
-| AUROC within subtype, pooled (null ≈ 0.39–0.40, O8) | 0.454 [0.419, 0.483] | 0.454 [0.427, 0.481] | 0.460 [0.423, 0.488] | 0.513 [0.472, 0.547] | 0.523 [0.461, 0.585] | 0.526 [0.483, 0.559] |
-| AUROC pooled                                        | 0.649 [0.626, 0.668] | 0.603 [0.582, 0.633] | 0.584 [0.551, 0.620] | 0.681 [0.648, 0.703] | 0.637 [0.594, 0.664] | 0.575 [0.531, 0.604] |
-| AUPRC pooled                                        | 0.697 [0.680, 0.719] | 0.656 [0.643, 0.679] | 0.633 [0.612, 0.662] | 0.712 [0.692, 0.742] | 0.655 [0.620, 0.701] | 0.623 [0.596, 0.653] |
-| Brier (excl. GSE280902)                             | 0.237 [0.231, 0.244] | 0.242 [0.235, 0.248] | 0.258 [0.247, 0.266] | 0.222 [0.210, 0.234] | 0.238 [0.224, 0.249] | 0.255 [0.245, 0.265] |
-| calibration intercept (excl. GSE280902; ideal 0)    | 0.294 [0.259, 0.309] | 0.308 [0.269, 0.337] | 0.343 [0.283, 0.399] | 0.120 [0.081, 0.146] | 0.076 [0.017, 0.114] | 0.289 [0.235, 0.326] |
-| calibration slope (excl. GSE280902; ideal 1)        | 0.774 [0.602, 0.974] | 0.622 [0.481, 0.805] | 0.301 [0.185, 0.511] | 0.849 [0.635, 1.090] | 0.564 [0.401, 0.776] | 0.312 [0.085, 0.561] |
+| AUROC within study×subtype (primary form)           | 0.612 [0.540, 0.676] | 0.587 [0.514, 0.655] | 0.579 [0.513, 0.645] | 0.630 [0.546, 0.711] | 0.619 [0.533, 0.701] | 0.627 [0.552, 0.703] |
+| AUROC within subtype, pooled (null ≈ 0.39–0.40, O8) | 0.454 [0.422, 0.484] | 0.454 [0.421, 0.488] | 0.460 [0.420, 0.504] | 0.513 [0.455, 0.572] | 0.523 [0.456, 0.590] | 0.526 [0.473, 0.582] |
+| AUROC pooled                                        | 0.649 [0.628, 0.668] | 0.603 [0.574, 0.631] | 0.584 [0.550, 0.620] | 0.681 [0.648, 0.714] | 0.637 [0.592, 0.680] | 0.575 [0.532, 0.622] |
+| AUPRC pooled                                        | 0.697 [0.677, 0.721] | 0.656 [0.632, 0.683] | 0.633 [0.605, 0.669] | 0.712 [0.685, 0.753] | 0.655 [0.613, 0.710] | 0.623 [0.583, 0.670] |
+| Brier (excl. GSE280902)                             | 0.237 [0.231, 0.244] | 0.242 [0.233, 0.251] | 0.258 [0.245, 0.271] | 0.222 [0.210, 0.234] | 0.238 [0.225, 0.252] | 0.255 [0.243, 0.267] |
+| calibration intercept (excl. GSE280902; ideal 0)    | 0.294 [0.263, 0.325] | 0.308 [0.265, 0.349] | 0.343 [0.288, 0.399] | 0.120 [0.063, 0.179] | 0.076 [0.011, 0.143] | 0.289 [0.235, 0.345] |
+| calibration slope (excl. GSE280902; ideal 1)        | 0.774 [0.592, 0.971] | 0.622 [0.412, 0.854] | 0.301 [0.089, 0.554] | 0.849 [0.644, 1.100] | 0.564 [0.349, 0.784] | 0.312 [0.031, 0.621] |
 
 Base rate of residual disease in the training studies: 154/272 = 0.57.
 
@@ -71,12 +71,12 @@ Calibration per study shows the transportability of the intercept: the observed 
 
 | analysis                    |   n |   R1_auroc_ws |   R2_auroc_ws | delta [95% CI]         |
 |:----------------------------|----:|--------------:|--------------:|:-----------------------|
-| main (reference)            | 272 |         0.612 |         0.587 | -0.024 [-0.063, 0.014] |
-| 1a without GSE341672 strata | 223 |         0.6   |         0.583 | -0.016 [-0.059, 0.026] |
-| 1b refit without GSE341672  | 223 |         0.599 |         0.662 | 0.063 [-0.016, 0.111]  |
-| 2a TNBC strata only         | 133 |         0.641 |         0.652 | 0.012 [-0.051, 0.080]  |
-| 2b refit on TNBC only       | 133 |         0.579 |         0.63  | 0.051 [-0.027, 0.126]  |
-| 3 + GSE163882 in training   | 272 |         0.66  |         0.646 | -0.014 [-0.042, 0.022] |
+| main (reference)            | 272 |         0.612 |         0.587 | -0.024 [-0.077, 0.027] |
+| 1a without GSE341672 strata | 223 |         0.6   |         0.583 | -0.016 [-0.070, 0.039] |
+| 1b refit without GSE341672  | 223 |         0.599 |         0.662 | 0.063 [-0.012, 0.141]  |
+| 2a TNBC strata only         | 133 |         0.641 |         0.652 | 0.012 [-0.061, 0.079]  |
+| 2b refit on TNBC only       | 133 |         0.579 |         0.63  | 0.051 [-0.033, 0.131]  |
+| 3 + GSE163882 in training   | 272 |         0.66  |         0.646 | -0.014 [-0.055, 0.024] |
 
 1b and 2b refit the models; feature definitions (networks) are unchanged.
 
@@ -84,12 +84,12 @@ Calibration per study shows the transportability of the intercept: the observed 
 
 | rung   | model   |   n | auroc_within_subtype [95% CI]   |   mean_predicted |   observed_rd_rate |
 |:-------|:--------|----:|:--------------------------------|-----------------:|-------------------:|
-| R1     | enet    | 191 | 0.704 [0.643, 0.762]            |            0.574 |              0.618 |
-| R1     | xgb     | 191 | 0.607 [0.541, 0.707]            |            0.601 |              0.618 |
-| R2     | enet    | 191 | 0.697 [0.618, 0.768]            |            0.543 |              0.618 |
-| R2     | xgb     | 191 | 0.660 [0.594, 0.761]            |            0.565 |              0.618 |
-| R3     | enet    | 191 | 0.687 [0.605, 0.757]            |            0.562 |              0.618 |
-| R3     | xgb     | 191 | 0.654 [0.587, 0.729]            |            0.584 |              0.618 |
+| R1     | enet    | 191 | 0.704 [0.628, 0.774]            |            0.574 |              0.618 |
+| R1     | xgb     | 191 | 0.607 [0.508, 0.697]            |            0.601 |              0.618 |
+| R2     | enet    | 191 | 0.697 [0.615, 0.776]            |            0.543 |              0.618 |
+| R2     | xgb     | 191 | 0.660 [0.567, 0.747]            |            0.565 |              0.618 |
+| R3     | enet    | 191 | 0.687 [0.597, 0.772]            |            0.562 |              0.618 |
+| R3     | xgb     | 191 | 0.654 [0.567, 0.736]            |            0.584 |              0.618 |
 
 Processed by a different pipeline (NCBI counts); see the O7 coherence offset.
 
