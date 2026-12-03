@@ -42,7 +42,22 @@ Model A specifics:
   is reported overall and within subtype to detect a model that only learns subtype.
 - Pre-treatment biopsies only; on-treatment and post-treatment samples are excluded (`WRONG_TIMEPOINT`).
 
-## Gene identifiers
-- Target: Ensembl gene ID (unversioned), Ensembl release pinned in config.
-- Symbols are resolved via HGNC current + previous + alias symbols; conflicts logged.
-- Per-study mapping audit: mapped / collapsed (many→one, counts summed) / ambiguous / unmapped.
+## Gene identifiers (O3)
+- Target: Ensembl gene ID (unversioned), **Ensembl release 116**; HGNC snapshot and NCBI
+  gene2ensembl pinned by sha256 in `data/curation/gene_mapping/reference_manifest.tsv`.
+  Rebuild with `python -m coexpr.curation.fetch_references`.
+- Ensembl inputs: version suffix stripped; IDs absent from release 116 resolved through the
+  Ensembl stable-ID history (unique replacement only; responses cached for reproducibility).
+- Symbol inputs: current HGNC symbol → Ensembl gene name → previous symbol → alias
+  (exact, then case-insensitive), then repairs: Excel dates (`1-Mar`), R name mangling
+  (`MT.CO3` → `MT-CO3`), NCBI `LOC<id>` via Entrez, R duplicates (`GENE.1`).
+- **Many-to-one rule:** a direct mapping (current Ensembl ID / current symbol) always wins.
+  A rescued feature that lands on a gene already measured directly is a distinct locus in
+  the source annotation → `redundant`, not summed. Collisions among rescued features only
+  (e.g. retired IDs merged into one gene) are summed on the linear scale → `collapsed`.
+- **One-to-many (ambiguous):** logged and dropped. Never "first match".
+- Every input feature is in `data/curation/gene_mapping/<GSE>_audit.tsv` with status
+  mapped / collapsed / redundant / ambiguous / unmapped; per-study totals in `summary.tsv`.
+- **Gene universe:** Ensembl genes (primary assembly) present in every training and
+  external-test cohort (`data/curation/gene_universe_A.tsv`). Uses gene presence only — no
+  expression values or labels. Adding cohorts requires recomputing it and everything downstream.

@@ -1,0 +1,6 @@
+gse	role	genes	protein_coding_present	universe_loss_due_to_this_cohort	protein_coding_loss_due_to_this_cohort
+GSE240671	train	56734	19725	0	0
+GSE192341	train	38923	18385	720	699
+GSE280902	train	27067	19261	22	17
+GSE341672	train	19107	18794	2518	180
+GSE164458	external_test	23398	18931	171	100

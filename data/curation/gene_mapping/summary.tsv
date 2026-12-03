@@ -1,6 +1,6 @@
-gse	input_type	input_features	mapped	collapsed	unmapped	ambiguous	output_genes	pct_counts_unassigned	counts_conserved
-GSE240671	ensembl	58243	56122	1324	775	22	56734	0.153	True
-GSE192341	ensembl	42877	38571	752	3479	75	38923	2.79	True
-GSE280902	symbol	28278	26166	141	1954	17	26235	0.51	True
-GSE341672	symbol	20214	19046	123	1035	10	19107	0.171	True
-GSE164458	symbol	24613	22101	77	2352	83	22136	6.536	True
+gse	input_type	input_features	mapped	unmapped	redundant	collapsed	ambiguous	output_genes	pct_counts_unassigned	counts_conserved
+GSE240671	ensembl	58243	56721	775	694	31	22	56734	0.249	True
+GSE192341	ensembl	42877	38907	3479	380	36	75	38923	2.806	True
+GSE280902	symbol	28278	27055	1076	106	24	17	27067	0.458	True
+GSE341672	symbol	20214	19093	1035	47	29	10	19107	0.271	True
+GSE164458	symbol	24613	23387	1160	28	22	16	23398	1.055	True

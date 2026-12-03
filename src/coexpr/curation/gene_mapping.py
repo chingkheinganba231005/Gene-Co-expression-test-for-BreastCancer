@@ -2,10 +2,14 @@
 
 Symbols:  current HGNC symbol -> Ensembl gene_name -> HGNC previous symbol -> HGNC alias,
           with case-insensitive and Excel-date-mangling ('1-Mar' -> MARCH1) repair.
-Ensembl:  strip version -> present in pinned release? -> else Ensembl ID history (REST archive).
+          plus repairs for R name mangling (MT.CO3 -> MT-CO3), NCBI LOC<id> placeholders and
+          R make.unique duplicates (GENE.1).
+Ensembl:  strip version -> present in pinned release? -> else Ensembl stable-ID history
+          (REST archive; responses cached in data/reference for reproducibility).
 
-A mapping is accepted only when it resolves to exactly one Ensembl gene. Multiple input
-features mapping to the same gene are summed (counts) and logged as 'collapsed'.
+A mapping is accepted only when it resolves to exactly one Ensembl gene. Many-to-one:
+a direct mapping wins over rescued features ('redundant', not summed); rescued-only
+collisions are summed on the linear scale ('collapsed'). Ambiguous inputs are dropped.
 Every input feature appears in the audit table with its status; nothing is dropped silently.
 
 Usage:
@@ -14,10 +18,12 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import time
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import requests
 import yaml
@@ -57,22 +63,13 @@ class GeneMapper:
             prim = v & self.ens_primary
             if prim:
                 self.ens_name[k] = prim
-        # older Ensembl releases: retired IDs -> name; old (clone-based) names -> IDs
-        self.old_name_by_id: dict[str, str] = {}
-        self.old_ids_by_name: dict[str, set] = {}
-        old = REF / "ensembl_old_names.tsv"
-        if old.exists():
-            o = pd.read_csv(old, sep="\t", dtype=str).fillna("")
-            o = o[o.gene_name != ""].sort_values("release", key=lambda x: x.astype(int))
-            self.old_name_by_id = dict(zip(o.gene_id, o.gene_name))  # latest release wins
-            for gid, nm in zip(o.gene_id, o.gene_name):
-                self.old_ids_by_name.setdefault(nm, set()).add(gid)
         self.entrez: dict[str, set] = {}
-        e2e = REF / "ncbi_gene2ensembl_human.tsv"
-        if e2e.exists():
-            e = pd.read_csv(e2e, sep="\t", dtype=str)
-            for a, b in zip(e.entrez_id, e.ensembl_gene_id):
-                self.entrez.setdefault(a, set()).add(b)
+        e = pd.read_csv(REF / "ncbi_gene2ensembl_human.tsv", sep="\t", dtype=str)
+        for a, b in zip(e.entrez_id, e.ensembl_gene_id):
+            self.entrez.setdefault(a, set()).add(b)
+        self.archive_cache_path = REF / f"ensembl{ENSEMBL_RELEASE}_archive_cache.json"
+        self.archive_cache: dict[str, dict | None] = (
+            json.loads(self.archive_cache_path.read_text()) if self.archive_cache_path.exists() else {})
         self._upper = {}
         for name, idx in (("current", self.current), ("ens_name", self.ens_name),
                           ("prev", self.prev), ("alias", self.alias)):
@@ -120,13 +117,6 @@ class GeneMapper:
                 return next(iter(hits)), "entrez_loc", ""
             if hits:
                 return None, "entrez_loc", "ambiguous: " + ",".join(sorted(hits))
-        for cand in dict.fromkeys([sym, sym.replace(".", "-")]):  # old clone names, e.g. RP11-...
-            ids = self.old_ids_by_name.get(cand, set())
-            hits = ids & self.ens_ids
-            if len(hits) == 1:
-                return next(iter(hits)), "old_name", ""
-            if len(hits) > 1:
-                return None, "old_name", "ambiguous: " + ",".join(sorted(hits))
         base = re.sub(r"\.\d+$", "", sym)  # R make.unique duplicate, e.g. GENE.1
         if base != sym:
             g2, m2, n2 = self._lookup(base)
@@ -146,44 +136,39 @@ class GeneMapper:
                 out[raw] = (gid, "ensembl_current", note)
             else:
                 retired.append((raw, gid))
-        for i in range(0, len(retired), 500):  # Ensembl stable-ID history
-            chunk = retired[i:i + 500]
+        todo = [g for _, g in retired if g not in self.archive_cache]
+        for i in range(0, len(todo), 500):  # Ensembl stable-ID history (cached)
+            chunk = todo[i:i + 500]
             for attempt in range(5):
                 try:
-                    r = requests.post("https://rest.ensembl.org/archive/id",
-                                      json={"id": [g for _, g in chunk]},
+                    r = requests.post("https://rest.ensembl.org/archive/id", json={"id": chunk},
                                       headers={"Content-Type": "application/json",
                                                "Accept": "application/json"}, timeout=120)
                     r.raise_for_status()
                     break
                 except requests.RequestException:
+                    if attempt == 4:
+                        raise
                     time.sleep(2 ** attempt + 1)
-            hist = {h["id"]: h for h in r.json()}
-            for raw, gid in chunk:
-                h = hist.get(gid)
-                if h is None:
-                    nm = self.old_name_by_id.get(gid, "")
-                    g2, m2, _ = self._lookup(nm) if nm else (None, "", "")
-                    out[raw] = (g2, f"retired_old_name>{m2}", f"unknown to archive; was {nm}") if g2 \
-                        else (None, "ensembl_history", "unknown ID")
-                    continue
-                repl = {p["stable_id"] for p in (h.get("possible_replacement") or [])
-                        if p.get("stable_id", "").startswith("ENSG")}
-                repl &= self.ens_ids
-                if len(repl) == 1:
-                    out[raw] = (next(iter(repl)), "ensembl_history", f"retired in {h.get('release')}")
-                elif repl:
-                    out[raw] = (None, "ensembl_history", "ambiguous: " + ",".join(sorted(repl)))
-                else:
-                    nm = self.old_name_by_id.get(gid, "")
-                    g2, m2, n2 = self._lookup(nm) if nm else (None, "", "")
-                    if g2:
-                        out[raw] = (g2, f"retired_old_name>{m2}", f"retired in {h.get('release')} as {nm}")
-                    else:
-                        out[raw] = (None, "ensembl_history",
-                                    f"retired in {h.get('release')}, no replacement"
-                                    + (f" ({nm}: {n2})" if nm else ""))
+            got = {h["id"]: h for h in r.json()}
+            for g in chunk:
+                self.archive_cache[g] = got.get(g)
             time.sleep(0.5)
+        if todo:
+            self.archive_cache_path.write_text(json.dumps(self.archive_cache))
+        for raw, gid in retired:
+            h = self.archive_cache.get(gid)
+            if h is None:
+                out[raw] = (None, "ensembl_history", "unknown ID")
+                continue
+            repl = {p["stable_id"] for p in (h.get("possible_replacement") or [])
+                    if p.get("stable_id", "").startswith("ENSG")} & self.ens_ids
+            if len(repl) == 1:
+                out[raw] = (next(iter(repl)), "ensembl_history", f"retired in {h.get('release')}")
+            elif repl:
+                out[raw] = (None, "ensembl_history", "ambiguous: " + ",".join(sorted(repl)))
+            else:
+                out[raw] = (None, "ensembl_history", f"retired in {h.get('release')}, no replacement")
         return out
 
 
@@ -200,21 +185,25 @@ def harmonize(counts: pd.DataFrame, mapper: GeneMapper) -> tuple[pd.DataFrame, p
         res = {i: mapper.map_symbol(i) for i in ids}
     audit = pd.DataFrame(
         [(i, *res[i]) for i in ids], columns=["input_id", "ensembl_gene_id", "method", "note"])
-    # A rescued mapping (via old names) must not be summed into a gene the study already
-    # measures directly: in the old annotation they were distinct loci.
-    rescued = audit.method.str.contains("old_name")
-    direct_targets = set(audit.loc[~rescued & audit.ensembl_gene_id.notna(), "ensembl_gene_id"])
-    clash = rescued & audit.ensembl_gene_id.isin(direct_targets)
-    audit.loc[clash, "note"] = "conflict: target " + audit.loc[clash, "ensembl_gene_id"] + \
-        " already measured directly"
-    audit.loc[clash, "ensembl_gene_id"] = None
+    # Precedence rule for many-to-one collisions:
+    #   a DIRECT mapping (current Ensembl ID / current HGNC symbol) always wins; a rescued
+    #   feature (retired ID, previous symbol, alias, LOC, repaired name) that lands on a gene
+    #   already measured directly is a distinct locus in the source annotation and is logged
+    #   as 'redundant' instead of being summed in. Collisions among rescued features only
+    #   (e.g. several retired IDs merged into one current gene) are summed ('collapsed').
+    direct = audit.method.isin(["ensembl_current", "current", "current_ci"])
+    direct_targets = set(audit.loc[direct & audit.ensembl_gene_id.notna(), "ensembl_gene_id"])
+    redundant = ~direct & audit.ensembl_gene_id.isin(direct_targets)
+    audit["redundant_with"] = None
+    audit.loc[redundant, "redundant_with"] = audit.loc[redundant, "ensembl_gene_id"]
+    audit.loc[redundant, "ensembl_gene_id"] = None
     audit["input_type"] = "ensembl" if is_ens else "symbol"
     audit["total_counts"] = counts.sum(axis=1).to_numpy()
     dup = audit.ensembl_gene_id.notna() & audit.ensembl_gene_id.duplicated(keep=False)
     audit["status"] = "mapped"
     audit.loc[dup, "status"] = "collapsed"
     audit.loc[audit.ensembl_gene_id.isna() & audit.note.str.startswith("ambiguous"), "status"] = "ambiguous"
-    audit.loc[audit.ensembl_gene_id.isna() & audit.note.str.startswith("conflict"), "status"] = "conflict"
+    audit.loc[audit.redundant_with.notna(), "status"] = "redundant"
     audit.loc[audit.ensembl_gene_id.isna() & (audit.status == "mapped"), "status"] = "unmapped"
     ok = audit.ensembl_gene_id.notna().to_numpy()
     mapped = counts.loc[ok].groupby(audit.ensembl_gene_id[ok].to_numpy()).sum()
@@ -243,19 +232,20 @@ def main() -> None:
             counts = 2 ** counts  # sums of collapsed features must happen on the linear scale
         mapped, audit = harmonize(counts, mapper)
         if reg["studies"][gse]["counts_type"] == "log2_processed":
-            import numpy as np
             mapped = np.log2(mapped)
         mapped.to_parquet(dst / f"{gse}.parquet")
         audit.to_csv(aud_dir / f"{gse}_audit.tsv", sep="\t", index=False)
         tot = audit.total_counts.sum()
+        lin = 2 ** mapped if reg["studies"][gse]["counts_type"] == "log2_processed" else mapped
+        mapped_rows_total = audit.loc[audit.ensembl_gene_id.notna(), "total_counts"].sum()
         row = {"gse": gse, "input_type": audit.input_type.iloc[0], "input_features": len(audit),
                **audit.status.value_counts().to_dict(),
                "output_genes": len(mapped),
                "pct_counts_unassigned": round(100 * audit.loc[audit.ensembl_gene_id.isna(),
                                                               "total_counts"].sum() / tot, 3),
-               "counts_conserved": bool(abs(counts.sum().sum() - audit.loc[
-                   audit.ensembl_gene_id.notna(), "total_counts"].sum()
-                   - audit.loc[audit.ensembl_gene_id.isna(), "total_counts"].sum()) < 1e-6 * tot)}
+               # harmonized matrix must carry exactly the signal of the rows that were mapped
+               "counts_conserved": bool(abs(lin.to_numpy().sum() - mapped_rows_total)
+                                        < 1e-6 * tot)}
         summary.append(row)
         print(row, flush=True)
     s = pd.DataFrame(summary).fillna(0)
