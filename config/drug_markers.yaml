@@ -1,0 +1,27 @@
+# O11 drug list (docs/O11_drug_layer_protocol.md). Declared before the label / registry run.
+# marker: the gene shown in the app; fda: openFDA generic name; hk: Hong Kong Drug Office search keyword.
+drugs:
+  - {marker: ERBB2, drug: trastuzumab, fda: TRASTUZUMAB, hk: trastuzumab}
+  - {marker: ERBB2, drug: pertuzumab, fda: PERTUZUMAB, hk: pertuzumab}
+  - {marker: ERBB2, drug: trastuzumab emtansine, fda: ADO-TRASTUZUMAB EMTANSINE, hk: trastuzumab emtansine}
+  - {marker: ERBB2, drug: trastuzumab deruxtecan, fda: FAM-TRASTUZUMAB DERUXTECAN-NXKI, hk: trastuzumab deruxtecan}
+  - {marker: ERBB2, drug: lapatinib, fda: LAPATINIB, hk: lapatinib}
+  - {marker: ERBB2, drug: neratinib, fda: NERATINIB, hk: neratinib}
+  - {marker: ERBB2, drug: tucatinib, fda: TUCATINIB, hk: tucatinib}
+  - {marker: ESR1, drug: tamoxifen, fda: TAMOXIFEN CITRATE, hk: tamoxifen}
+  - {marker: ESR1, drug: letrozole, fda: LETROZOLE, hk: letrozole}
+  - {marker: ESR1, drug: anastrozole, fda: ANASTROZOLE, hk: anastrozole}
+  - {marker: ESR1, drug: exemestane, fda: EXEMESTANE, hk: exemestane}
+  - {marker: ESR1, drug: fulvestrant, fda: FULVESTRANT, hk: fulvestrant}
+  - {marker: ESR1, drug: palbociclib, fda: PALBOCICLIB, hk: palbociclib}
+  - {marker: ESR1, drug: ribociclib, fda: RIBOCICLIB, hk: ribociclib}
+  - {marker: ESR1, drug: abemaciclib, fda: ABEMACICLIB, hk: abemaciclib}
+  - {marker: ESR1, drug: elacestrant, fda: ELACESTRANT, hk: elacestrant}
+  - {marker: ESR1, drug: alpelisib, fda: ALPELISIB, hk: alpelisib}
+  - {marker: ESR1, drug: capivasertib, fda: CAPIVASERTIB, hk: capivasertib}
+  - {marker: ESR1, drug: everolimus, fda: EVEROLIMUS, hk: everolimus}
+  - {marker: CD274, drug: pembrolizumab, fda: PEMBROLIZUMAB, hk: pembrolizumab}
+  - {marker: CD274, drug: atezolizumab, fda: ATEZOLIZUMAB, hk: atezolizumab}
+  - {marker: TACSTD2, drug: sacituzumab govitecan, fda: SACITUZUMAB GOVITECAN-HZIY, hk: sacituzumab}
+  - {marker: TACSTD2, drug: datopotamab deruxtecan, fda: DATOPOTAMAB DERUXTECAN-DLNK, hk: datopotamab}
+# AR: no approved breast-cancer drug selected by AR; shown as level only.
