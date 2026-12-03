@@ -54,7 +54,7 @@ Outputs: `docs/reports/MB_*.md`, `data/curation/mb_*.tsv`.
 > *Amendment 1 (2026-12-03, before any blood data was downloaded).* Definitions for B5.2, fixed
 > now: **immune signature** = the Model A `immune` gene set, scored by singscore on within-sample
 > ranks (as in the tumour). **Monocyte abundance** = singscore of CD14, FCN1, LYZ, S100A8, S100A9,
-> VCAN, CSF1R, CD68 (classical monocyte markers). Patients: pre-treatment blood samples with a pCR /
+> VCAN, CSF1R, CD68 (classical monocyte markers; FCN1 is outside the frozen gene universe, so 7 genes are scored). Patients: pre-treatment blood samples with a pCR /
 > residual-disease label; one sample per patient (the earliest). Two tests, Mann–Whitney two-sided,
 > reported with the rank-biserial effect size and AUROC; no correction claimed beyond reporting both
 > p-values. If GSE201085 has no pre-treatment time point or no pCR label, that is reported and no
