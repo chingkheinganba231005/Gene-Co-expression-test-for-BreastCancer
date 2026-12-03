@@ -1,0 +1,4 @@
+cohort	n	residual_disease	strata	genes_mapped	features	coverage
+GSE25066	465	372	8	12263	prolif, immune, hub_M1, hub_M2, hub_M3, hub_M4, hub_M6, hub_M7, hub_M8, hub_M9, hub_M10	prolif 10/11; immune 15/18; hub_M1 19/25; hub_M2 22/25; hub_M3 23/25; hub_M4 8/13; hub_M5 8/19; hub_M6 21/25; hub_M7 19/25; hub_M8 13/19; hub_M9 18/25; hub_M10 17/21
+I-SPY2	371	250	6	18646	prolif, immune, hub_M1, hub_M2, hub_M3, hub_M4, hub_M5, hub_M6, hub_M7, hub_M8, hub_M9, hub_M10	prolif 11/11; immune 18/18; hub_M1 24/25; hub_M2 25/25; hub_M3 25/25; hub_M4 13/13; hub_M5 18/19; hub_M6 25/25; hub_M7 25/25; hub_M8 19/19; hub_M9 25/25; hub_M10 20/21
+I-SPY2 all arms	987	668	22	18646	prolif, immune, hub_M1, hub_M2, hub_M3, hub_M4, hub_M5, hub_M6, hub_M7, hub_M8, hub_M9, hub_M10	prolif 11/11; immune 18/18; hub_M1 24/25; hub_M2 25/25; hub_M3 25/25; hub_M4 13/13; hub_M5 18/19; hub_M6 25/25; hub_M7 25/25; hub_M8 19/19; hub_M9 25/25; hub_M10 20/21
