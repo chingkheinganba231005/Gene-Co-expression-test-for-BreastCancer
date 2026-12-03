@@ -12,7 +12,7 @@ such as a proliferation programme or an immune programme) and it scores every pa
 
 ## What the product returns
 
-For one uploaded tumour expression profile plus its clinical subtype and planned treatment:
+For one uploaded tumour expression profile plus its clinical subtype and planned treatment, the product returns :
 
 | Output | Meaning |
 |---|---|
