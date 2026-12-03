@@ -45,7 +45,9 @@ run_consensus <- function(mexpr, seed = 12345) {
     deepSplit = 2, minModuleSize = 30, pamRespectsDendro = FALSE,
     mergeCutHeight = 0.25, mergeConsensusQuantile = 0,
     minCoreKME = 0.5, minCoreKMESize = 30 / 3, minKMEtoStay = 0.2, reassignThresholdPS = 1e-4,
-    numericLabels = TRUE, saveTOMs = FALSE, randomSeed = seed, verbose = 0)
+    numericLabels = TRUE, saveTOMs = FALSE, saveIndividualTOMs = FALSE,
+    individualTOMFileNames = file.path(tempdir(), "individualTOM-Set%s-Block%b.RData"),
+    randomSeed = seed, verbose = 0)
 }
 net <- run_consensus(multiExpr)
 labels <- net$colors
@@ -79,26 +81,31 @@ hubs <- do.call(rbind, lapply(mods, function(m) {
 write.table(hubs, file.path(out, "hubs.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 
 # ---- optional bootstrap stability (final network only)
+# Each resample b uses seed 2026 + b and is appended to bootstrap_jaccard.tsv as soon as it
+# finishes, so an interrupted run resumes where it stopped and gives identical results.
 if (n_boot > 0) {
-  set.seed(2026)
-  jac <- matrix(NA, n_boot, length(mods), dimnames = list(NULL, paste0("M", mods)))
-  for (b in seq_len(n_boot)) {
+  ck <- file.path(out, "bootstrap_jaccard.tsv")
+  done <- if (file.exists(ck)) read.delim(ck) else NULL
+  for (b in setdiff(seq_len(n_boot), done$resample)) {
+    set.seed(2026 + b)
     boot <- lapply(multiExpr, function(s) {
       idx <- sample(nrow(s$data), replace = TRUE)
-      d <- s$data[idx, ]
-      list(data = apply(d, 2, rank))  # re-rank per gene across the resampled samples
+      list(data = apply(s$data[idx, ], 2, rank))  # re-rank per gene across the resampled samples
     })
     nb <- run_consensus(boot, seed = 12345 + b)$colors
-    for (j in seq_along(mods)) {
-      ref <- labels == mods[j]
-      best <- 0
-      for (m2 in setdiff(unique(nb), 0)) {
+    row <- sapply(mods, function(m) {
+      ref <- labels == m
+      max(c(0, sapply(setdiff(unique(nb), 0), function(m2) {
         q <- nb == m2
-        best <- max(best, sum(ref & q) / sum(ref | q))
-      }
-      jac[b, j] <- best
-    }
+        sum(ref & q) / sum(ref | q)
+      })))
+    })
+    line <- data.frame(resample = b, t(setNames(row, paste0("M", mods))))
+    write.table(line, ck, sep = "\t", quote = FALSE, row.names = FALSE,
+                append = file.exists(ck), col.names = !file.exists(ck))
+    cat(format(Sys.time()), "bootstrap", b, "of", n_boot, "\n")
   }
+  jac <- as.matrix(read.delim(ck)[, paste0("M", mods), drop = FALSE])
   stab <- data.frame(module = mods, median_jaccard = apply(jac, 2, median),
                      q25 = apply(jac, 2, quantile, 0.25), unstable = apply(jac, 2, median) < 0.5)
   write.table(stab, file.path(out, "stability.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)

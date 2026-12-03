@@ -11,3 +11,4 @@ models/
 data/curation/*.log
 data/reference/
 data/*.log
+*.RData
