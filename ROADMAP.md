@@ -71,7 +71,11 @@ Checksums, count integrity, exact column↔GSM matching, sample filters with rea
       subtype signal. Final online representation: length-normalize → per-sample length-trend
       removal → within-sample ranks (`data/curation/representation_A.txt`).
 
-### O5. Consensus co-expression network (inside each LODO fold)
+### O5. Consensus co-expression network (inside each LODO fold) — *networks built*
+- Implemented with R WGCNA 1.74 (`docs/O5_network_protocol.md`, pre-declared + Amendment 1:
+  subtype-centered correlations, adopted by a pre-declared label-blind rule). Final network:
+  10 modules (immune, proliferation, EMT/stroma, CAF, fibroblast, endothelium, interferon, cilia, …).
+- [ ] Bootstrap stability of the final network (50 resamples).
 - Per-study Spearman correlation → soft threshold (scale-free fit) → signed TOM;
   consensus TOM = element-wise lower quantile across studies → hierarchical clustering →
   dynamic tree cut → modules. No cross-study batch correction needed for discovery.

@@ -74,3 +74,6 @@ Adoption rule, fixed before running the candidate: adopt if BOTH
 (a) median over final modules of the median cross-fold containment is higher, and
 (b) the standard deviation of the number of modules across the 4 LODO folds is lower,
 than under the original protocol. Otherwise keep the original protocol.
+
+**Amendment 1 outcome:** adopted (both criteria met) — `docs/reports/O5_amendment1.md`, including
+caveats on the criteria. All downstream steps use `data/processed/o5_centered`.
