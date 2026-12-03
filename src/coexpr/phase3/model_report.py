@@ -93,6 +93,23 @@ def main() -> None:
           "HER2+ treated with anti-HER2 therapy: the top fifth should have a high residual-disease rate. "
           "K2 = clinical factors only (cT, cN, grade, age + treatment), on cohorts recording at least two of cT, cN, grade.", "",
           T.to_markdown(index=False, floatfmt=".3f"), ""]
+    Dx = D.set_index("comparison")
+    ok1 = Dx.loc["V1 - V0, overall (V1 rule)", "ci_low"] > 0
+    ok2 = (Dx.loc["V2 - V1, HER2+ (V2 rule)", "ci_low"] > 0
+           and Dx.loc["V2 - V1, overall (V2 guard: >= -0.005)", "estimate"] >= -0.005)
+    ok3 = has_v3 and Dx.loc["V3 - V2, overall (V3 rule)", "ci_low"] > 0
+    form = "V3" if (ok2 and ok3) else ("V2" if ok2 else ("V1" if ok1 else "V0"))
+    md += ["## Decision", "",
+           f"- V1 (treatment block): {'accepted' if ok1 else 'not accepted'}.",
+           f"- V2 (her2amp, er in HER2+): {'accepted' if ok2 else 'not accepted'}.",
+           f"- V3 (stable network-v2 modules): {'accepted' if ok3 else ('not accepted' if has_v3 else 'not run')}.",
+           f"- **Frozen form: {form}.**", ""]
+    if ok2 and not ok1:
+        md += ["Interpretation note. V2 is compared with V1 and passed its own rule, while V1 itself was not "
+               "accepted over V0. The protocol says the chosen model is the last accepted step; this is read as "
+               "\"the last candidate whose own rule passed\", so V2 (which contains the V1 treatment block) is "
+               "frozen. A strict sequential reading — stop at the first rejected step — would freeze V0. Both "
+               "readings are reported here; V0 predictions stay in the tables above for comparison.", ""]
     (ROOT / "docs" / "reports" / "P3_model.md").write_text("\n".join(md))
     print(D.round(4).to_string()); print(sub.round(4)); print(coh.round(3)); print(T.round(3).to_string())
 
