@@ -175,6 +175,27 @@ FDR) used to *label* modules. Features remain module scores, not pathway gene se
 - **Additional external validation (microarray):** I-SPY2 (GSE194040), GSE25066 and other
   neoadjuvant pCR cohorts — scored with the same rank-based features; never used for training.
 
+**O10a results** (`docs/O10_benchmark_protocol.md`, `docs/reports/O10_benchmark.md`):
+- [x] **Primary hypothesis NOT SUPPORTED.** AUROC within study × subtype: R1 0.612, R2 0.587;
+      Δ = −0.024 [−0.077, 0.027], conditional permutation p = 0.48 (B = 500).
+- R0: real R2 sits at the 43rd percentile of 200 size-matched random gene sets (mean 0.596) —
+  the module hub scores carry no more information than random signatures.
+- The GSE240671 fold collapsed (log-loss tuning → zero coefficients; 83 patients scored 0.5).
+- Exploratory E1 (`docs/O10_exploratory_E1.md`, `docs/reports/O10_E1.md`): tuning on AUROC
+  within study × subtype removes the collapse and lifts **both** rungs (R1 0.667, R2 0.642) and
+  improves calibration (slope ≈ 1, Brier 0.213), but Δ is unchanged (−0.026 [−0.078, 0.026],
+  p = 0.29). The negative primary result is not an artefact of the collapse.
+- Exploratory sensitivity: Δ > 0 only when GSE341672 is removed from training (+0.063
+  [−0.012, 0.141]) or training is TNBC-only (+0.051 [−0.033, 0.131]) — CIs include 0, several
+  analyses run, hypothesis-generating only.
+- GSE163882 (different pipeline) as an extra external set: R1 enet within-subtype AUROC 0.704,
+  R2 0.697 — the single-sample features transport across processing pipelines.
+- Calibration intercept differs strongly between studies (≈ −0.9 to +1.2): outcome rates are
+  not transportable without a study term → O9 must address it.
+- Coherence is lower in QC-failed samples (median 0.078 vs 0.182) → usable for O9 abstention.
+- To decide at O12: use the E1 tuning criterion for the deployment fit (better discrimination
+  and calibration) — requires its own pre-declared amendment.
+
 ### O11. Drug evidence layer (hypothesis-generating)
 - Evidence-tiered knowledge base (ESCAT / CIViC levels; Open Targets, DGIdb, ChEMBL,
   openFDA labels), restricted to markers RNA can report (e.g. HER2 mRNA, ER, AR).
