@@ -1,0 +1,9 @@
+module	size	label	label_source	strongest_term_any_source	n_sig_hallmark	n_sig_reactome	n_sig_go_bp	top_hubs
+M1	543	allograft rejection	Hallmark	immune response (GO_BP, q=5.8e-83)	9	84	497	CD48, ARHGAP25, IL10RA, CD53, SLA, HCLS1, PLEK, SASH3
+M2	456	epithelial mesenchymal transition	Hallmark	epithelial mesenchymal transition (Hallmark, q=1.4e-37)	8	37	205	FBN1, ANGPTL2, ADGRA2, ECM2, PDGFRB, CAVIN1, GLT8D2, DCN
+M3	407	e2f targets	Hallmark	Cell Cycle (Reactome, q=5.6e-74)	8	168	249	NCAPG, CEP55, DLGAP5, ASPM, CDK1, CCNA2, NEK2, TTK
+M4	255	myc targets v2	Hallmark	Metabolism of RNA (Reactome, q=9.4e-06)	1	7	14	FARSA, GPS1, EXOSC4, SLC52A2, MLST8, SLC25A10, RECQL4, NR2F6
+M5	232	fatty acid metabolism	Hallmark	cilium organization (GO_BP, q=8.3e-05)	1	3	26	TMEM106B, DMXL1, ANKRA2, DYNC2LI1, CETN3, ZFYVE16, SCAMP1, POLI
+M6	143	g2m checkpoint	Hallmark	nucleic acid metabolic process (GO_BP, q=6.4e-05)	1	4	30	POLQ, TROAP, CENPA, RAD54L, AUNIP, E2F1, BLM, PKMYT1
+M7	73	epithelial mesenchymal transition	Hallmark	epithelial mesenchymal transition (Hallmark, q=1.7e-09)	6	7	36	PLAU, SULF1, MMP11, MMP13, CEMIP, GREM1, TNFAIP6, COL11A1
+M8	44	interferon alpha response	Hallmark	interferon alpha response (Hallmark, q=3.8e-49)	4	19	98	OAS2, IFI44L, MX1, OAS1, RSAD2, IFIT3, IFIT1, ISG15
