@@ -119,23 +119,37 @@ def write_report(folds, fits_info, tunes: pd.DataFrame, perm: pd.DataFrame) -> N
            "Agreement counts only non-zero coefficients.", "",
            pd.DataFrame(rows).to_markdown(index=False), ""]
 
-    # mean |contribution| per group, out-of-fold
+    # mean |contribution| per group, out-of-fold; fold modules renamed to matched final modules
+    maps = {f: _fold_to_final(f) for f in folds if f != "all"}
     rows = []
     for rung in ("R1", "R2", "R3"):
         for model in ("enet", "xgb"):
             C = pd.read_parquet(OUT / f"contributions_{rung}_{model}.parquet")
-            C = C[C.fold != "all"].drop(columns=["fold", "baseline_logit"])
-            m = C.abs().mean().sort_values(ascending=False)
+            C = C[C.fold != "all"]
+            parts = []
+            for fold, d in C.groupby("fold"):
+                d = d.drop(columns=["fold", "baseline_logit"]).dropna(axis=1, how="all")
+                ren = {c: (f"{maps[fold][c]} {labels.label[maps[fold][c]][:22]}" if c in maps[fold]
+                           else ("unmatched module" if c.startswith("M") else c)) for c in d.columns}
+                parts.append(d.abs().T.groupby(ren).sum().T)   # |contribution| summed within group
+            m = pd.concat(parts).fillna(0).mean().sort_values(ascending=False)
             rows.append({"rung": rung, "model": model,
                          "top groups by mean |logit contribution| (held-out patients)":
                              ", ".join(f"{g} {v:.2f}" for g, v in m.head(6).items())})
     md += ["## Explanation summary", "", pd.DataFrame(rows).to_markdown(index=False), "",
-           "Module numbers in contributions are fold-specific for held-out patients.", ""]
+           f"Fold-specific modules are named by their matched final module (Jaccard ≥ {MATCH_JACCARD}); "
+           "others are pooled as `unmatched module`. Absolute contributions are summed within a group, "
+           "then averaged over held-out patients.", ""]
 
-    # leak check
-    s = perm.groupby("model").pooled_oof_auroc.agg(["count", "mean", "std", "min", "max"]).round(3)
+    # leak check (protocol Amendment 1)
+    cols = ["auroc_within_study_x_subtype", "auroc_within_subtype", "auroc_pooled"]
+    s_ = perm.groupby("model")[cols].agg(["mean", "std", "min", "max"]).round(3)
+    s_.columns = [f"{a.replace('auroc_', '')} {b}" for a, b in s_.columns]
     md += ["## Leak check: labels permuted within study × subtype (R3, full nested pipeline)", "",
-           s.to_markdown(), "",
-           "Expected ≈ 0.5. A mean well above 0.5 would indicate leakage of labels into the pipeline.", ""]
+           "Protocol Amendment 1. **Within study × subtype** is the leak test (expected 0.5). "
+           "**Within subtype** (pooled across studies, the form of the O10 primary metric) and "
+           "**pooled** keep the subtype and study outcome-rate structure, so their null exceeds 0.5 "
+           "without any leak; the within-subtype value is the permutation null carried into O10.", "",
+           s_.T.to_markdown(), ""]
     (ROOT / "docs" / "reports" / "O8_models.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))

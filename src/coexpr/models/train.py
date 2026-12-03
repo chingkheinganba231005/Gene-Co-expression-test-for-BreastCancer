@@ -24,6 +24,7 @@ from sklearn.metrics import log_loss, roc_auc_score
 from xgboost import XGBClassifier
 
 from coexpr.features.extract import FeatureDefinition
+from coexpr.models.metrics import stratified_auroc
 
 ROOT = Path(__file__).resolve().parents[3]
 FEAT = ROOT / "data" / "processed" / "features"
@@ -218,13 +219,57 @@ def group_contributions(C: pd.DataFrame, defn: FeatureDefinition) -> pd.DataFram
     return G
 
 
+def permutation_check(folds, labels: pd.Series, smp_all: pd.DataFrame, n: int) -> pd.DataFrame:
+    """Leak check (O8 protocol, Amendment 1): labels permuted within study x subtype."""
+    rng = np.random.default_rng(2026)
+    rows, preds = [], []
+    grp = smp_all.loc[folds["all"].smp[folds["all"].smp.set == "in_fold"].gsm]
+    for b in range(n):
+        yp = labels.copy()
+        for _, g in grp.groupby(["gse", "subtype"]):
+            yp.loc[g.index] = rng.permutation(labels.loc[g.index].to_numpy())
+        for model in MODELS:
+            pf = {f: FoldData(fd.fold, fd.defn, fd.F, fd.H, fd.smp.assign(label=fd.smp.gsm.map(yp)))
+                  for f, fd in folds.items()}
+            oof, _ = run_lodo(pf, yp, "R3", model, keep=False)
+            y = yp.loc[oof.gsm].to_numpy()
+            st, sub = grp.gse.loc[oof.gsm].to_numpy(), grp.subtype.loc[oof.gsm].to_numpy()
+            rows.append({"permutation": b + 1, "rung": "R3", "model": model,
+                         "auroc_within_study_x_subtype": stratified_auroc(y, oof.p, st + "|" + sub),
+                         "auroc_within_subtype": stratified_auroc(y, oof.p, sub),
+                         "auroc_pooled": roc_auc_score(y, oof.p)})
+            preds.append(oof.assign(permutation=b + 1, model=model, y_permuted=y))
+        print(f"permutation {b + 1}: " + ", ".join(
+            f"{r['model']} {r['auroc_within_study_x_subtype']:.3f}/{r['auroc_within_subtype']:.3f}/"
+            f"{r['auroc_pooled']:.3f}" for r in rows[-2:]), flush=True)
+    perm = pd.DataFrame(rows)
+    perm.to_csv(OUT / "permutation_auroc.tsv", sep="\t", index=False)
+    pd.concat(preds).to_csv(OUT / "permutation_predictions.tsv.gz", sep="\t", index=False)
+    return perm
+
+
+def load_fits(folds) -> list:
+    out = []
+    for fold in [f"lodo_{s}" for s in STUDIES] + ["all"]:
+        for rung, model in itertools.product(RUNGS, MODELS):
+            out.append((fold, rung, model, joblib.load(OUT / "fits" / f"{fold}_{rung}_{model}.joblib")))
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--permutations", type=int, default=10)
+    ap.add_argument("--permutations-only", action="store_true",
+                    help="reuse stored fits; rerun only the leak check and the report")
     args = ap.parse_args()
     smp_all = pd.read_csv(ROOT / "data" / "curation" / "samples_A.tsv", sep="\t").set_index("gsm")
     labels = smp_all.label
     folds = {f: load_fold(f, labels) for f in [f"lodo_{s}" for s in STUDIES] + ["all"]}
+    if args.permutations_only:
+        from coexpr.models.report import write_report
+        perm = permutation_check(folds, labels, smp_all, args.permutations)
+        write_report(folds, load_fits(folds), pd.read_csv(OUT / "tuning.tsv", sep="\t"), perm)
+        return
     (OUT / "fits").mkdir(parents=True, exist_ok=True)
 
     all_preds, tunes, fits_info, contrib = [], [], [], {}
@@ -260,25 +305,7 @@ def main() -> None:
     T = pd.concat(tunes)
     T.to_csv(OUT / "tuning.tsv", sep="\t", index=False)
 
-    # leak check: labels permuted within study x subtype
-    rng = np.random.default_rng(2026)
-    perm_rows = []
-    grp = smp_all.loc[labels.index.intersection(folds["all"].smp[folds["all"].smp.set == "in_fold"].gsm)]
-    for b in range(args.permutations):
-        yp = labels.copy()
-        for _, g in grp.groupby(["gse", "subtype"]):
-            yp.loc[g.index] = rng.permutation(labels.loc[g.index].to_numpy())
-        for model in MODELS:
-            pf = {f: FoldData(fd.fold, fd.defn, fd.F, fd.H,
-                              fd.smp.assign(label=fd.smp.gsm.map(yp))) for f, fd in folds.items()}
-            oof, _ = run_lodo(pf, yp, "R3", model, keep=False)
-            perm_rows.append({"permutation": b + 1, "rung": "R3", "model": model,
-                              "pooled_oof_auroc": roc_auc_score(yp.loc[oof.gsm], oof.p)})
-        print(f"permutation {b + 1}: " + ", ".join(f"{r['model']} {r['pooled_oof_auroc']:.3f}"
-                                                   for r in perm_rows[-2:]), flush=True)
-    perm = pd.DataFrame(perm_rows)
-    perm.to_csv(OUT / "permutation_auroc.tsv", sep="\t", index=False)
-
+    perm = permutation_check(folds, labels, smp_all, args.permutations)
     from coexpr.models.report import write_report
     write_report(folds, fits_info, T, perm)
 

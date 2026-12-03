@@ -61,3 +61,20 @@ the permutation leak check. Discrimination and calibration are computed **only i
 own pre-declared protocol, so that no model choice here is made after seeing performance.
 Predictions are also stored for GSE163882 and quarantined samples (deployment model) for O10's
 sensitivity analyses. BrighTNess is not scored.
+
+## Amendment 1 (2026-12-03) — leak-check metric
+Made after the first leak-check run and **before any metric on real labels was computed**.
+The declared check compared the *pooled* out-of-fold AUROC on permuted labels with 0.5. That
+expectation was wrong: permuting within study × subtype deliberately preserves the
+subtype–outcome association (HR+/HER2− is mostly residual disease) and the study-level outcome
+rates, and subtype is a model input, so the pooled null AUROC exceeds 0.5 without any leak
+(observed ≈ 0.55 for both models, with SD 0.006 for the elastic net — its predictions are
+dominated by subtype, which no permutation changes). The check now reports three AUROCs on the
+permuted labels:
+- **within study × subtype** (patient-weighted mean over strata with both classes) — the
+  leak test proper; expected 0.5;
+- **within subtype**, pooled across studies — the form of the O10 primary metric; its excess
+  over 0.5 measures how much study differences in outcome rate can inflate that metric through
+  batch-sensitive features, and is carried into the O10 protocol as its permutation null;
+- pooled — for reference only.
+Permutation predictions are stored (`permutation_predictions.tsv.gz`).
