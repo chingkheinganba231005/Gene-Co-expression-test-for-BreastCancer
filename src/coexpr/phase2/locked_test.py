@@ -85,7 +85,7 @@ def curate_gse41998(mapper: GeneMapper, models: dict) -> tuple[pd.DataFrame, dic
     lab_raw = meta[f_lab].astype(str).str.strip().str.lower()
     label = pd.Series(np.nan, index=meta.index)
     label[lab_raw.str.match(r"^(pcr|yes|1|y|complete)")] = 0
-    label[lab_raw.str.match(r"^(rd|no|0|n|residual|non)")] = 1
+    label[lab_raw.str.match(r"^(rd|no|n|residual|non)")] = 1   # "0" = not evaluable (amendment A1)
     er, pr, her2 = _posneg(meta[f_er]), (_posneg(meta[f_pr]) if f_pr else None), _posneg(meta[f_her2])
     hr = (er == True) | ((pr == True) if pr is not None else False)  # noqa: E712
     sub = np.select([her2 == True, (her2 == False) & er.notna() & ~hr, (her2 == False) & hr],  # noqa: E712
@@ -93,13 +93,14 @@ def curate_gse41998(mapper: GeneMapper, models: dict) -> tuple[pd.DataFrame, dic
     arm = meta[f_arm].astype(str).str.lower().map(
         lambda v: "AC-ixabepilone" if "ixab" in v else ("AC-paclitaxel" if "paclit" in v or "taxol" in v else v))
     clin = pd.DataFrame({"cohort": "GSE41998", "label": label, "subtype": sub, "arm": arm,
-                         "her2_no_antiher2": (sub == "HER2+").astype(float), "platform": "GPL571"},
+                         "her2_no_antiher2": 0.0, "platform": "GPL571"},   # not recorded (amendment A3)
                         index=meta.index)
     reason = pd.Series("", index=meta.index)
     if f_time:
         pre = meta[f_time].astype(str).str.lower().str.contains(r"pre|baseline|before|screen")
         reason[~pre] = "WRONG_TIMEPOINT"
     reason[(reason == "") & clin.label.isna()] = "NO_OUTCOME"
+    reason[(reason == "") & ~clin.arm.isin(["AC-paclitaxel", "AC-ixabepilone"])] = "NOT_RANDOMISED"  # A2
     reason[(reason == "") & (clin.subtype == "unknown")] = "NO_SUBTYPE"
     probes = read_matrix(path)
     dev = {g: read_matrix(RAW / "microarray" / f) for g, f in

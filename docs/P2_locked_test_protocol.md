@@ -47,3 +47,14 @@ sets are written to the report before step 2 runs.
 Every number above is reported whatever its direction. Outputs: `docs/reports/P2_locked_test.md`,
 `data/curation/p2_locked_*.tsv`. After this run the locked cohorts become development data for
 any future model version, which would then need new untouched test data.
+
+## Curation amendment (2026-12-03, after step 1, before step 2)
+Step 1 showed GSE41998 field values the name-matching did not anticipate. Fixed on field semantics
+only; no score or score–outcome relationship had been computed or looked at.
+- **A1.** `pcr` takes Yes / No / "0" / missing. "0" (20 patients; also "0" in `pcrrcb1`) is not an
+  outcome and is treated as missing (excluded), not as residual disease.
+- **A2.** `treatment arm` = "none" (14; never randomised to the second phase) is outside the declared
+  arms and excluded.
+- **A3.** Anti-HER2 therapy is not recorded in GEO, so `her2_no_antiher2` = 0 as the protocol states
+  (the first script version set 1 for HER2+). AUROC within strata is unaffected; only calibration is.
+- BrighTNess: no change (479 patients; arms A 236, B 121, C 122). Label field `pcr` (not `pcrrcb1`).
