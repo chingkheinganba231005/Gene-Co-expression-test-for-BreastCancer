@@ -49,31 +49,31 @@ def rnaseq_levels(x: pd.DataFrame, universe: list[str], log2: bool = False) -> p
     return R.reindex(list(MARKERS.values())).T.set_axis(list(MARKERS), axis=1)
 
 
-def all_levels() -> pd.DataFrame:
-    mapper = GeneMapper()
-    universe = pd.read_csv(CUR / "gene_universe_A.tsv", sep="\t").ensembl_gene_id.tolist()
+def development_clinical() -> pd.DataFrame:
+    """All development patients since P2.5: included Phase 2 patients + the two former locked cohorts."""
     smp = pd.read_csv(CUR / "p2_samples.tsv", sep="\t", dtype={"sample": str}).set_index("sample")
-    smp = smp[smp.include]
-    clin = smp[["cohort", "subtype", "platform"]].copy()
-    parts = []
-    # RNA-seq development cohorts
-    for gse in clin[clin.platform == "RNA-seq"].cohort.unique():
-        x = pd.read_parquet(ROOT / f"data/processed/counts_ensembl/{gse}.parquet")
-        ids = clin.index[clin.cohort == gse]
-        parts.append(rnaseq_levels(x[ids], universe))
-    # microarray development cohorts
-    X, _, _ = load_gse25066(mapper)
-    parts.append(microarray_levels(X[clin.index[clin.cohort == "GSE25066"]], universe))
-    X, _, _ = load_ispy2(mapper)
-    parts.append(microarray_levels(X[clin.index[clin.cohort == "I-SPY2"]], universe))
-    for gse in clin[~clin.cohort.isin(["GSE25066", "I-SPY2"]) & (clin.platform != "RNA-seq")].cohort.unique():
-        _, genes, _ = geo_cohort(gse, mapper)
-        parts.append(microarray_levels(genes[clin.index[clin.cohort == gse]], universe))
-        print(gse, flush=True)
-    # former locked cohorts (development data since P2.5)
+    clin = smp[smp.include][["cohort", "subtype", "platform"]].copy()
     for name in ("GSE164458", "GSE41998"):
         c = pd.read_csv(LOCK / f"{name}_clinical.tsv", sep="\t", index_col=0)
         clin = pd.concat([clin, c[["cohort", "subtype", "platform"]]])
+    return clin
+
+
+def iter_expression(clin: pd.DataFrame, mapper: GeneMapper):
+    """Yield (cohort, input_type, genes x samples expression) for every development cohort."""
+    for gse in clin[clin.platform == "RNA-seq"].cohort.unique():
+        if gse == "GSE164458":
+            continue
+        x = pd.read_parquet(ROOT / f"data/processed/counts_ensembl/{gse}.parquet")
+        yield gse, "rnaseq_counts", x[clin.index[clin.cohort == gse]]
+    X, _, _ = load_gse25066(mapper)
+    yield "GSE25066", "microarray_log2", X[clin.index[clin.cohort == "GSE25066"]]
+    X, _, _ = load_ispy2(mapper)
+    yield "I-SPY2", "microarray_log2", X[clin.index[clin.cohort == "I-SPY2"]]
+    for gse in clin[~clin.cohort.isin(["GSE25066", "I-SPY2", "GSE41998"]) & (clin.platform != "RNA-seq")].cohort.unique():
+        _, genes, _ = geo_cohort(gse, mapper)
+        print(gse, flush=True)
+        yield gse, "microarray_log2", genes[clin.index[clin.cohort == gse]]
     b = clin.index[clin.cohort == "GSE164458"]
     meta = pd.read_csv(CUR / "metadata_raw" / "GSE164458.tsv", sep="\t", dtype=str).set_index("gsm")
     x = pd.read_csv(RAW / "GSE164458" / "GSE164458_BrighTNess_RNAseq_log2_Processed_ASTOR.txt.gz",
@@ -81,12 +81,19 @@ def all_levels() -> pd.DataFrame:
     x.columns = [str(c) for c in x.columns]
     x = x.rename(columns={t.split("_")[0]: g for g, t in meta.sample_title.items()})[b]
     ens = pd.Series({s: mapper.map_symbol(s)[0] for s in x.index}).reindex(x.index)
-    x = x[ens.notna().to_numpy()].groupby(ens.dropna().to_numpy()).mean()
-    parts.append(rnaseq_levels(x, universe, log2=True))
+    yield "GSE164458", "rnaseq_log2", x[ens.notna().to_numpy()].groupby(ens.dropna().to_numpy()).mean()
     g = read_matrix(RAW / "microarray" / "locked" / "GSE41998_series_matrix.txt.gz")
-    parts.append(microarray_levels(to_genes(g, "GPL571", mapper)[clin.index[clin.cohort == "GSE41998"]], universe))
-    L = pd.concat(parts)
-    out = clin.join(L, how="inner")
+    yield "GSE41998", "microarray_log2", to_genes(g, "GPL571", mapper)[clin.index[clin.cohort == "GSE41998"]]
+
+
+def all_levels() -> pd.DataFrame:
+    universe = pd.read_csv(CUR / "gene_universe_A.tsv", sep="\t").ensembl_gene_id.tolist()
+    clin = development_clinical()
+    parts = []
+    for _, kind, X in iter_expression(clin, GeneMapper()):
+        parts.append(microarray_levels(X, universe) if kind == "microarray_log2"
+                     else rnaseq_levels(X, universe, log2=kind == "rnaseq_log2"))
+    out = clin.join(pd.concat(parts), how="inner")
     out["ref_platform"] = out.platform.map(lambda p: PLATFORM_ALIAS.get(p, p))
     assert len(out) == len(clin), (len(out), len(clin))
     return out
