@@ -113,7 +113,7 @@ locked cohorts.
 | Uncertainty and abstention | done |
 | Phase 2: 2,117 patients, 14 cohorts | done (model chosen) |
 | Freeze (Model A v1, model card) | done |
-| One-time locked test | protocol committed, not yet run |
+| One-time locked test (732 patients) | done: AUROC 0.64 [0.59, 0.69], criterion met |
 | Drug-evidence layer, app | planned |
 
 Development performance (leave-one-cohort-out, 2,117 patients): AUROC ≈ 0.68 within

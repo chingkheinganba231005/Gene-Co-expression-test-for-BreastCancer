@@ -39,9 +39,20 @@ Logistic model on two single-sample signature scores — PAM50 proliferation (11
 
 Expression vs routine clinical factors (T, N, grade, age; 8 cohorts): expression alone 0.673 vs clinical alone 0.610 (Δ +0.063 [+0.016, +0.111]).
 
-## Not yet known
+## Locked independent test (run once, after freeze)
 
-Performance on the two locked, independent cohorts (GSE164458 BrighTNess, GSE41998); see `docs/P2_locked_test_protocol.md`.
+Protocol `docs/P2_locked_test_protocol.md`; report `docs/reports/P2_locked_test.md`.
+
+| set | patients | AUROC within strata [95% CI] |
+|---|---|---|
+| Pooled, both cohorts (primary) | 732 | **0.639 [0.592, 0.685]**, permutation p = 0.0005 |
+| BrighTNess (GSE164458, TNBC, RNA-seq) | 479 | 0.663 [0.612, 0.713] |
+| GSE41998 (all subtypes, U133A 2.0) | 253 | 0.594 [0.495, 0.687] |
+| TNBC, both cohorts | 604 | 0.637 [0.592, 0.683] |
+
+Module scores added nothing here either (C2 − C1 −0.008 [−0.023, +0.006]). Absolute probabilities
+overestimate residual disease when platinum is added (BrighTNess arms A/B); observed rates lie
+inside the site interval. Percentiles are not comparable across input types.
 
 ## Limitations
 

@@ -275,9 +275,16 @@ limitations), stable feature-extractor interface.
   card `docs/model_card_A_v1.md`, single-sample scorer `src/coexpr/phase2/scorer.py` (RNA-seq
   counts, RNA-seq log2, microarray log2). The scorer reproduces the training features exactly
   for counts and microarray input (log2 path within 0.002).
-- **Locked-test protocol committed** (`docs/P2_locked_test_protocol.md`) and script written
-  (`src/coexpr/phase2/locked_test.py`, `--curate` then `--evaluate`). Not yet run: waiting for
-  the go-ahead, because it can be run only once.
+- **P2.5 locked test done, once** (`docs/P2_locked_test_protocol.md` + curation amendment
+  committed before evaluation; `docs/reports/P2_locked_test.md`). **Primary criterion MET:**
+  pooled AUROC within strata 0.639 [0.592, 0.685], permutation p = 0.0005, 732 patients
+  (BrighTNess 479 TNBC + GSE41998 253). BrighTNess 0.663 [0.612, 0.713] (arm C 0.652, B 0.674,
+  A 0.664 — holds under carboplatin ± veliparib); GSE41998 0.594 [0.495, 0.687]; TNBC across
+  both 0.637. Module hypothesis, third test: C2 − C1 −0.008 [−0.023, +0.006] → not supported.
+  Calibration: BrighTNess arms B/A have lower residual-disease rates than predicted (intercept
+  ≈ −1; platinum effect), arm C close; all observed rates fall inside the site interval. The
+  percentile output shifts between platforms (BrighTNess log2 input sits high), so percentiles
+  are not comparable across platforms. The locked cohorts are now development data for any v2.
 
 ---
 
