@@ -50,3 +50,15 @@ Model A **cannot be validated** now. The blood phase is therefore limited to:
 3. a written design for a paired tumour + blood cohort, which needs a clinical partner (P3.6).
 
 Outputs: `docs/reports/MB_*.md`, `data/curation/mb_*.tsv`.
+
+> *Amendment 1 (2026-12-03, before any blood data was downloaded).* Definitions for B5.2, fixed
+> now: **immune signature** = the Model A `immune` gene set, scored by singscore on within-sample
+> ranks (as in the tumour). **Monocyte abundance** = singscore of CD14, FCN1, LYZ, S100A8, S100A9,
+> VCAN, CSF1R, CD68 (classical monocyte markers). Patients: pre-treatment blood samples with a pCR /
+> residual-disease label; one sample per patient (the earliest). Two tests, Mann–Whitney two-sided,
+> reported with the rank-biserial effect size and AUROC; no correction claimed beyond reporting both
+> p-values. If GSE201085 has no pre-treatment time point or no pCR label, that is reported and no
+> substitute test is run. Grade is not recorded in TCGA-BRCA; there it is centred to 0 and adds
+> nothing (declared before any model was fitted). The 5-year time-dependent AUC is computed only if
+> the cohort's follow-up allows it (more than half of event-free patients followed ≥ 5 years);
+> otherwise it is reported as not estimable.
