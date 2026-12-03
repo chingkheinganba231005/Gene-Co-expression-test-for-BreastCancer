@@ -38,6 +38,31 @@ def module_sd() -> dict:
     return sd
 
 
+def feature_reference() -> dict:
+    """Per subtype, 101 quantiles of each feature after the same platform x subtype centring the app applies.
+
+    The app uses them to say where a patient sits among development patients of the same subtype
+    (prolif and immune centred as in C1, the score; module hub scores centred as in C2, the module view)."""
+    c1 = FrozenModel.load(FROZEN / "C1.json")
+    c2 = FrozenModel.load(FROZEN / "C2.json")
+    G = pd.read_csv(CUR / "a_v1_gate.tsv", sep="\t", index_col=0)
+    rows = []
+    for (p, s), g in G.groupby([G.ref_platform, G.subtype]):
+        out = pd.DataFrame(index=g.index)
+        for m, feats in ((c1, c1.features), (c2, [f for f in c2.features if f not in c1.features])):
+            c = m.spec["centres"].get(p, {}).get(s, m.spec["subtype_centres"][s])
+            for f in feats:
+                out[f] = g[f] - c[f]
+        out["subtype"] = s
+        rows.append(out)
+    X = pd.concat(rows)
+    qs = np.linspace(0, 1, 101)
+    ref = {s: {f: [round(float(v), 6) for v in np.quantile(g[f], qs)] for f in X.columns if f != "subtype"}
+           for s, g in X.groupby("subtype")}
+    return {"quantiles": ref, "patients": {s: int(n) for s, n in X.subtype.value_counts().items()},
+            "note": "quantiles (0, 0.01, ..., 1) of centred features in the 2,849 development patients, by subtype"}
+
+
 def universe_table() -> dict:
     u = pd.read_csv(CUR / "gene_universe_A.tsv", sep="\t")
     L = load_lengths().reindex(u.ensembl_gene_id)
@@ -151,6 +176,9 @@ def compact(golden: list, universe: list) -> list:
 
 
 def main() -> None:
+    if "--reference" in __import__("sys").argv:
+        (OUT / "reference.json").write_text(json.dumps(feature_reference()))
+        return
     (OUT / "demos").mkdir(parents=True, exist_ok=True)
     FIX.mkdir(parents=True, exist_ok=True)
     sd = module_sd()
@@ -167,6 +195,7 @@ def main() -> None:
     shutil.copy(FROZEN / "markers.json", OUT / "markers.json")
     (OUT / "coherence.json").write_text(json.dumps(defn["coherence"]))
     (OUT / "universe.json").write_text(json.dumps(universe_table()))
+    (OUT / "reference.json").write_text(json.dumps(feature_reference()))
     (OUT / "network.json").write_text(json.dumps(network(defn)))
     golden, demos = cases(ref)
     (OUT / "demos.json").write_text(json.dumps(demos, indent=1))

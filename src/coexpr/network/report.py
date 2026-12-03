@@ -59,7 +59,8 @@ def main() -> None:
     k.index.name = "final_module"
     k["median"] = k.median(axis=1)
     k["min"] = k.drop(columns="median").min(axis=1)
-    stab = O5 / "all/result/stability.tsv"
+    stab = next((f for f in (O5 / "all_bootstrap/result/stability.tsv", O5 / "all/result/stability.tsv") if f.exists()),
+                O5 / "all/result/stability.tsv")
     stab_md = pd.read_csv(stab, sep="\t").round(3).to_markdown(index=False) if stab.exists() else "_not run yet_"
     out = ROOT / "docs/reports" / ("O5_network.md" if O5.name == "o5" else f"O5_network_{O5.name}.md")
     out.write_text(f"""# O5 — consensus co-expression networks
@@ -85,6 +86,11 @@ Summary: median containment {k['median'].median():.2f}; median Jaccard {c['media
 modules per fold {summary.modules.tolist()}.
 
 ## Bootstrap stability of the final network
+Patients resampled with replacement within each study (50 resamples, seeds 2026 + b), the consensus
+network rebuilt each time, and each final module matched to its best resampled module (Jaccard).
+`unstable` = median Jaccard below 0.5 (pre-declared). The bootstrap run reproduces the final
+network exactly (same module assignment for all 5,000 genes).
+
 {stab_md}
 """)
     print(out.read_text())

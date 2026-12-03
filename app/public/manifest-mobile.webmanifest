@@ -1,7 +1,7 @@
 {
-  "name": "Model A — breast cancer co-expression test",
-  "short_name": "Model A",
-  "description": "On-device research tool: chance of residual disease after neoadjuvant chemotherapy from tumour gene expression.",
+  "name": "Genesis: breast cancer chemotherapy response",
+  "short_name": "Genesis",
+  "description": "Research tool that estimates, from tumour gene expression, the chance of residual disease after chemotherapy given before surgery. Runs on your device.",
   "id": "./mobile/",
   "start_url": "./mobile/",
   "scope": "./",

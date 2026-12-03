@@ -3,7 +3,7 @@
 <h3 align="center">Predicting, before treatment starts, whether a breast tumour will resist chemotherapy,<br>from the gene expression of a single biopsy.</h3>
 
 <p align="center">
-  <a href="https://chingkheinganba231005.github.io/Gene-Co-expression-test-for-BreastCancer/"><img src="docs/images/hero.jpg" alt="The Model A app on desktop and mobile: a dial showing the chance of residual disease after chemotherapy, and the 3D gene co-expression network" width="100%"></a>
+  <a href="https://chingkheinganba231005.github.io/Gene-Co-expression-test-for-BreastCancer/"><img src="docs/images/hero.jpg" alt="The Genesis app on desktop and mobile: a dial showing the chance of residual disease after chemotherapy, and the 3D gene co-expression network" width="100%"></a>
 </p>
 
 <p align="center">
@@ -135,18 +135,28 @@ The module hub scores do not add discrimination beyond proliferation + immune
 immune; the modules power the quality gate and the explanation view.
 Full results are in [`docs/reports/`](docs/reports); the plan is in [ROADMAP.md](ROADMAP.md).
 
-## App
+## App: Genesis
 
-A desktop-style application (macOS-inspired, minimal, spring motion) built on the frozen v1
-bundle. **All scoring runs on the user's device**: the frozen model is exported as static files
-and re-implemented in TypeScript, and a golden test checks that it reproduces the Python
-reference to 1e-9 on 22 patients across every platform, including withheld ones.
+**Genesis** is the app built on the frozen Model A v1. **All scoring runs on the user's device**:
+the frozen model is exported as static files and re-implemented in TypeScript, and a golden test
+checks that it reproduces the Python reference to 1e-9 on 22 patients across every platform,
+including withheld ones.
 
-Drop a gene-level file → set subtype, data type and treatment → the result: a probability dial
-whose band is the site range, the rank within subtype, the two signatures that drove it, or a
-calm "withheld" state with the reason. Further views: a 3D co-expression network of the 222
-module hub genes glowing with the patient's own expression, treatment markers with drug
-context, and the model card.
+Open a gene-level file, set the subtype, data type and treatment, and Genesis shows:
+
+- **Result:** the chance of residual disease with its hospital range, the rank among patients of
+  the same subtype, and what moved the number (the subtype's starting point, then cell division,
+  immune activity and treatment, each in percentage points with a plain explanation). Below that
+  are the sample's details and the three quality checks. If a check fails, no number is shown
+  and the reason is given instead.
+- **Modules:** a 3D map of the 222 hub genes of the co-expression programmes, sized and lit by the
+  sample's own expression (tap a dot for the gene), and a list saying where the sample sits for
+  each programme compared with the same subtype, what that programme is and how reliable it is.
+- **Markers:** RNA levels of HER2, ER, PR, AR, PD-L1 and TROP-2 with related drugs (US label,
+  Hong Kong registration).
+- **Help:** how to use it, how to prepare the file, how to read every part, limitations, and
+  settings (light or dark, desktop or mobile layout).
+- **Report:** a plain PDF of the whole analysis, made on the device.
 
 <p align="center"><img src="docs/images/app_result.png" width="49%" alt="Result view"> <img src="docs/images/app_modules.png" width="49%" alt="3D module network, dark mode"></p>
 

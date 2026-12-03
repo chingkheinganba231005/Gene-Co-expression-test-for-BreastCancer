@@ -1,10 +1,11 @@
 import { motion, useSpring, useTransform } from "framer-motion";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { Analysis } from "../App";
 import type { Engine } from "../engine/engine";
-import { Button, Icon, Info, spring } from "./controls";
-
-const SUB_LABEL: Record<string, string> = { "HR+/HER2-": "HR+ / HER2−", "HER2+": "HER2+", TNBC: "triple-negative" };
+import { PLATFORM_LABEL } from "../engine/types";
+import { baseline, drivers, pointsLabel, qualityChecks, type ReferenceSpec } from "../insight";
+import { DATA_LABEL, MARKERS, SUBTYPE_PLURAL, SUBTYPE_SHORT } from "../text";
+import { Button, Disclosure, Icon, Info, Paras, spring } from "./controls";
 const C = 150, Rr = 122, START = -135, SWEEP = 270;
 
 const polar = (deg: number) => {
@@ -50,10 +51,47 @@ function Dial({ p, lo, hi }: { p: number; lo: number; hi: number }) {
   );
 }
 
-export default function ResultView({ a, engine, onNew }: { a: Analysis; engine: Engine; onNew: () => void }) {
+export default function ResultView({ a, engine, reference, onNew }: { a: Analysis; engine: Engine; reference?: ReferenceSpec; onNew: () => void }) {
   const r = a.result;
-  const sub = SUB_LABEL[a.setup.subtype];
+  const sub = a.setup.subtype;
+  const [open, setOpen] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const flags = Object.entries(r.markers ?? {}).filter(([, m]) => m.check);
+  const checks = qualityChecks(a, engine);
+  const download = async () => {
+    setBusy(true);
+    try {
+      const { downloadReport } = await import("../report");
+      await downloadReport(a, engine, reference);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const actions = (
+    <div className="row" style={{ marginTop: 4 }}>
+      <Button onClick={download} disabled={busy}>{Icon.download}{busy ? "Preparing…" : "Download report"}</Button>
+      <Button kind="secondary" onClick={onNew}>New analysis</Button>
+    </div>
+  );
+  const sample = <SampleList a={a} />;
+  const quality = (
+    <section className="group">
+      <h3>Quality checks</h3>
+      <div className="list">
+        {checks.map((c) => (
+          <Disclosure key={c.name} open={open === c.name} onToggle={() => setOpen(open === c.name ? null : c.name)}
+            head={<>
+              <span className={`mark ${c.ok ? "ok" : "bad"}`}>{c.ok ? Icon.check : Icon.cross}</span>
+              <span className="grow">{c.name}</span>
+              <span className="val">{c.value}</span>
+            </>}>
+            <p>{c.meaning}</p>
+            <p className="small">Needs to be {c.limit}. {c.ok ? "This sample passed." : "This sample didn't pass, so no number is shown."}</p>
+          </Disclosure>
+        ))}
+      </div>
+    </section>
+  );
 
   if (r.withheld || !r.score) {
     const why = engine.b.gate.reasons[r.withheld ?? ""] ?? r.detail ?? "";
@@ -67,56 +105,106 @@ export default function ResultView({ a, engine, onNew }: { a: Analysis; engine: 
           <div className="dial-center" style={{ color: "var(--text-2)" }}>
             <div>
               <motion.div animate={{ opacity: [0.5, 1, 0.5] }} transition={{ duration: 3, repeat: Infinity }} style={{ display: "grid", placeItems: "center" }}>{Icon.pause}</motion.div>
-              <div style={{ fontSize: 22, fontWeight: 700, color: "var(--text)", marginTop: 8 }}>Score withheld</div>
+              <div style={{ fontSize: 22, fontWeight: 700, color: "var(--text)", marginTop: 8 }}>No result</div>
               <div className="dial-label">{r.withheld ? r.withheld[0].toUpperCase() + r.withheld.slice(1) : ""}</div>
             </div>
           </div>
         </motion.div>
-        <p className="sub" style={{ maxWidth: 420, textAlign: "center", margin: 0 }}>
-          {why} The model only scores samples like the ones it was tested on. <Info>
-            {r.withheld === "unlike the training samples" && <>Distance from training samples: {r.ood_d2?.toFixed(1)} (limit {engine.b.gate.ood_threshold.toFixed(1)}).</>}
-            {r.withheld === "module structure lost" && <>Co-expression coherence: {r.coherence_median?.toFixed(3)} (limit for this platform {engine.b.gate.coherence_threshold[r.platform]?.toFixed(3)}).</>}
-            {r.withheld === "too few genes detected" && <>Genes detected: {r.expressed_genes?.toLocaleString()} (minimum {Math.round(engine.b.gate.min_expressed_genes).toLocaleString()}).</>}
-            {r.withheld === "too few genes measured" && r.detail}
-            <br />About 1 in 10 samples from a new hospital is withheld.
-          </Info>
+        <p className="sub" style={{ maxWidth: 460, textAlign: "center", margin: 0 }}>
+          {why} The app only gives a number for samples like the ones it was tested on, because for anything else the
+          number wouldn't be trustworthy. About 1 in 10 samples from a new hospital is held back like this.
         </p>
-        <Button kind="secondary" onClick={onNew}>New Analysis</Button>
+        <div className="stack">
+          {checks.length > 0 && quality}
+          {sample}
+        </div>
+        {actions}
       </div>
     );
   }
 
   const s = r.score;
   const pct = Math.round(s.percentile_in_subtype * 100);
-  const drivers = Object.entries(r.drivers ?? {}).map(([k, v]) => ({ k, v, name: k === "prolif" ? "Proliferation" : "Immune activity" }));
+  const parts = drivers(a, engine, reference);
+  const base = baseline(a, engine);
   return (
     <div className="result">
       <Dial p={s.p_resistance} lo={s.p_site_low} hi={s.p_site_high} />
       <motion.div className="row" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: 0.35 }}>
-        <span className="capsule">{pct >= 50 ? `Higher than ${pct}%` : `Lower than ${100 - pct}%`} of {sub} patients</span>
-        <Info>
-          <b>Probability</b> of residual disease after neoadjuvant chemotherapy, rather than a complete response.
-          The light band is the <b>site range</b> ({Math.round(s.p_site_low * 100)}–{Math.round(s.p_site_high * 100)}%): outcome rates differ between hospitals, so the absolute number can shift.
-          The <b>rank among {sub} patients</b> is the more reliable output.
-          <br /><br />Independent test: AUROC 0.64 (732 patients). Modest — for research, not for individual decisions.
-          {s.platform_centre !== "platform" && <><br /><br />This platform was not in training; subtype references were used.</>}
-        </Info>
+        <span className="capsule">{pct >= 50 ? `Higher than ${Math.min(pct, 99)}%` : `Lower than ${Math.min(100 - pct, 99)}%`} of {SUBTYPE_PLURAL[sub]}{" "}
+        <Info label="How to read this">
+          <p>The big number is the chance that some cancer is still there at surgery after chemotherapy. The opposite is a complete response, where none is left.</p>
+          <p>The shaded band ({Math.round(s.p_site_low * 100)} to {Math.round(s.p_site_high * 100)}%) is the hospital range. Response rates differ between hospitals, so the exact number could shift. The comparison with other {SUBTYPE_PLURAL[sub]} is steadier.</p>
+          <p>In a test on 732 new patients, given one patient who still had cancer after chemotherapy and one who didn't, the app gave the higher number to the first 64% of the time (AUROC 0.64). That's fine for research but not for deciding one person's treatment.</p>
+          <p>The comparison is with {SUBTYPE_PLURAL[sub]} in the training data: lower means a better expected response.</p>
+          {s.platform_centre !== "platform" && <p>This array wasn't in the training data, so subtype averages from other platforms were used.</p>}
+        </Info></span>
       </motion.div>
-      <motion.div className="chips" initial="h" animate="s" variants={{ s: { transition: { staggerChildren: 0.08, delayChildren: 0.5 } } }}>
-        {drivers.map((d) => (
-          <motion.div key={d.k} className="chip" variants={{ h: { opacity: 0, y: 10, scale: 0.96 }, s: { opacity: 1, y: 0, scale: 1 } }} transition={spring}>
-            <span style={{ fontSize: 16, color: d.v > 0 ? "#ff9f0a" : "#30d158" }}>{d.v > 0 ? "↑" : "↓"}</span>
-            <span><b>{d.name}</b> {d.v > 0 ? "raises" : "lowers"} it</span>
-          </motion.div>
-        ))}
-        {flags.length > 0 && (
-          <motion.div className="chip" variants={{ h: { opacity: 0, y: 10 }, s: { opacity: 1, y: 0 } }} transition={spring} style={{ color: "var(--warn)" }}>
-            {Icon.warn}<span>{flags.length === 1 ? "A marker is" : "Markers are"} unusual for the stated subtype</span>
-          </motion.div>
-        )}
-      </motion.div>
-      <p className="small" style={{ margin: 0 }}>{r.genesMatched?.toLocaleString()} genes · {a.setup.taxane ? "taxane regimen" : "no taxane"}{a.setup.subtype === "HER2+" ? (a.setup.antiHer2 ? " · anti-HER2" : " · no anti-HER2") : ""}</p>
-      <Button kind="secondary" onClick={onNew}>New Analysis</Button>
+
+      <div className="stack">
+        <section className="group">
+          <h3>What moved the number</h3>
+          <div className="list">
+            <Disclosure open={open === "base"} onToggle={() => setOpen(open === "base" ? null : "base")}
+              head={<>
+                <span className="arrow">·</span>
+                <span className="grow"><span className="t">Starting point</span><span className="s">Average for {SUBTYPE_PLURAL[sub]}</span></span>
+                <span className="val">{base.pct}%</span>
+              </>}>
+              <p>{base.detail}</p>
+            </Disclosure>
+            {parts.map((d) => (
+              <Disclosure key={d.key} open={open === d.key} onToggle={() => setOpen(open === d.key ? null : d.key)}
+                head={<>
+                  <span className={`arrow ${d.points > 0 ? "up" : d.points < 0 ? "down" : ""}`}>{d.points > 0 ? "↑" : d.points < 0 ? "↓" : "·"}</span>
+                  <span className="grow">
+                    <span className="t">{d.title}</span>
+                    {d.percentile !== null && <span className="s">{d.percentile >= 0.5 ? `Higher than ${Math.min(99, Math.round(d.percentile * 100))}%` : `Lower than ${Math.min(99, Math.round((1 - d.percentile) * 100))}%`} of {SUBTYPE_PLURAL[sub]}</span>}
+                  </span>
+                  <span className="val">{pointsLabel(d.points)}</span>
+                </>}>
+                <Paras text={d.detail} />
+              </Disclosure>
+            ))}
+            {flags.map(([m, f]) => (
+              <Disclosure key={m} open={open === m} onToggle={() => setOpen(open === m ? null : m)}
+                head={<>
+                  <span className="arrow warn">{Icon.warn}</span>
+                  <span className="grow"><span className="t">{MARKERS[m]?.name ?? m} RNA is unusual for this subtype</span></span>
+                  <span className="val">check</span>
+                </>}>
+                <p>{f.check?.includes("high") ? `The ${MARKERS[m]?.name} RNA level is higher than in most tumours that test negative for it.` : `The ${MARKERS[m]?.name} RNA level is lower than in most tumours that test positive for it.`} It doesn't change the number, but it may be worth checking the hospital test, because the subtype you chose does change it.</p>
+              </Disclosure>
+            ))}
+          </div>
+          <p className="foot">Each line shows how many percentage points it moved the chance, compared with an average tumour of the same subtype. Tap a line to read why.</p>
+        </section>
+        {sample}
+        {quality}
+      </div>
+      {actions}
     </div>
+  );
+}
+
+function SampleList({ a }: { a: Analysis }) {
+  const s = a.setup;
+  const rows: [string, string][] = [
+    ["File", a.file],
+    ...(a.sample ? [["Sample", a.samples > 1 ? `${a.sample} (1 of ${a.samples} in the file)` : a.sample] as [string, string]] : []),
+    ["Subtype", SUBTYPE_SHORT[s.subtype]],
+    ["Data", `${DATA_LABEL[s.inputType]}${s.inputType === "microarray_log2" ? `, ${PLATFORM_LABEL[s.platform] ?? s.platform}` : ""}`],
+    ["Taxane", s.taxane ? "Yes" : "No"],
+    ...(s.subtype === "HER2+" ? [["Anti-HER2 drug", s.antiHer2 ? "Yes" : "No"] as [string, string]] : []),
+    ["Genes found", `${a.matched.toLocaleString()} of 18,030 (${a.idKind === "ensembl" ? "Ensembl IDs" : "gene symbols"})`],
+    ["Analysed", a.at.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })],
+  ];
+  return (
+    <section className="group">
+      <h3>This sample</h3>
+      <div className="list">
+        {rows.map(([k, v]) => <div className="kv" key={k}><span>{k}</span><span>{v}</span></div>)}
+      </div>
+    </section>
   );
 }

@@ -7,7 +7,26 @@ export function appRoot(): string {
   return new URL(rel, document.baseURI).href;
 }
 
+export type Theme = "system" | "light" | "dark";
+const THEME_KEY = "genesis.theme";
+
+export function getTheme(): Theme {
+  try {
+    const t = localStorage.getItem(THEME_KEY);
+    if (t === "light" || t === "dark") return t;
+  } catch { /* storage blocked: follow the system */ }
+  return "system";
+}
+
+export function applyTheme(t: Theme, save = true): void {
+  const root = document.documentElement;
+  if (t === "system") delete root.dataset.theme;
+  else root.dataset.theme = t;
+  if (save) try { localStorage.setItem(THEME_KEY, t); } catch { /* not remembered, still applied */ }
+}
+
 export function setupLayout(layout: Layout): void {
+  applyTheme(getTheme(), false);
   const root = document.documentElement;
   root.classList.add(layout);
   if (layout === "mobile") {

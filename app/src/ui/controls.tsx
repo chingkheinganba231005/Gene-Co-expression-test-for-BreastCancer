@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 export const spring = { type: "spring", stiffness: 420, damping: 34 } as const;
 export const soft = { type: "spring", stiffness: 160, damping: 22 } as const;
@@ -66,25 +67,97 @@ export function Sheet({ open, onClose, children }: { open: boolean; onClose: () 
   );
 }
 
-/** Small "i" button that reveals a popover; details on demand, never all at once. */
-export function Info({ children, align = "center" }: { children: ReactNode; align?: "center" | "left" }) {
+/** Small "i" button that opens a popover. It closes on a tap anywhere else, on Escape or on scroll. */
+export function Info({ children, wide, label = "More information" }: { children: ReactNode; wide?: boolean; label?: string }) {
   const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ left: number; top: number; below: boolean } | null>(null);
+  const width = wide ? 380 : 300;
+
+  useLayoutEffect(() => {
+    if (!open || !btn.current) return;
+    const b = btn.current.getBoundingClientRect();
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const w = Math.min(width, vw - 24);
+    const left = Math.max(12, Math.min(b.left + b.width / 2 - w / 2, vw - w - 12));
+    const h = pop.current?.offsetHeight ?? 200;
+    const below = b.bottom + 8 + h < vh - 12 || b.top - 8 - h < 12;
+    setPos({ left, top: below ? b.bottom + 8 : b.top - 8 - h, below });
+  }, [open, width]);
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!pop.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const close = () => setOpen(false);
+    document.addEventListener("pointerdown", away, true);
+    document.addEventListener("keydown", key);
+    window.addEventListener("resize", close);
+    document.addEventListener("scroll", close, true);
+    return () => {
+      document.removeEventListener("pointerdown", away, true);
+      document.removeEventListener("keydown", key);
+      window.removeEventListener("resize", close);
+      document.removeEventListener("scroll", close, true);
+    };
+  }, [open]);
+
   return (
-    <span style={{ position: "relative", display: "inline-block" }}>
-      <motion.button className="info" aria-label="More information" aria-expanded={open}
-        onClick={() => setOpen((o) => !o)} whileTap={{ scale: 0.9 }}>i</motion.button>
-      <AnimatePresence>
+    <>
+      <motion.button ref={btn} className="info" aria-label={label} aria-expanded={open}
+        onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); if (open) setPos(null); }} whileTap={{ scale: 0.9 }}>i</motion.button>
+      {createPortal(
+        <AnimatePresence onExitComplete={() => setPos(null)}>
+          {open && (
+            <motion.div ref={pop} className="popover" role="dialog" aria-label={label}
+              initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: pos ? 1 : 0, scale: pos ? 1 : 0.95 }} exit={{ opacity: 0, scale: 0.97 }}
+              transition={spring}
+              style={{ position: "fixed", width: `min(${width}px, calc(100vw - 24px))`, left: pos?.left ?? -9999, top: pos?.top ?? 0,
+                transformOrigin: pos?.below === false ? "bottom center" : "top center" }}>
+              {children}
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
+    </>
+  );
+}
+
+/** A row that opens in place to show more, like a disclosure row in Settings. */
+export function Disclosure({ head, children, open, onToggle, onHover }: {
+  head: ReactNode; children: ReactNode; open: boolean; onToggle: () => void; onHover?: (on: boolean) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 320);
+    return () => clearTimeout(t);
+  }, [open]);
+  return (
+    <div ref={ref} className={`disc ${open ? "open" : ""}`} onMouseEnter={() => onHover?.(true)} onMouseLeave={() => onHover?.(false)}>
+      <button className="disc-head" aria-expanded={open} onClick={onToggle}>
+        {head}
+        <motion.span className="chev" animate={{ rotate: open ? 90 : 0 }} transition={spring} aria-hidden>{Icon.chevron}</motion.span>
+      </button>
+      <AnimatePresence initial={false}>
         {open && (
-          <motion.div className="popover" role="note" onClick={() => setOpen(false)}
-            initial={{ opacity: 0, scale: 0.92, y: 6 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
-            transition={spring}
-            style={{ top: 26, ...(align === "center" ? { left: -141 } : { left: -10 }), transformOrigin: "top center" }}>
-            {children}
+          <motion.div className="disc-body" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }} transition={{ type: "spring", stiffness: 380, damping: 36 }}>
+            <div className="disc-inner">{children}</div>
           </motion.div>
         )}
       </AnimatePresence>
-    </span>
+    </div>
   );
+}
+
+/** Plain text with blank-line paragraphs. */
+export function Paras({ text }: { text: string }) {
+  return <>{text.split("\n\n").map((t, i) => <p key={i}>{t}</p>)}</>;
 }
 
 const P = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -96,5 +169,10 @@ export const Icon = {
   model: <svg viewBox="0 0 24 24" {...P}><circle cx="12" cy="12" r="9" /><path d="M12 11v6" /><circle cx="12" cy="7.6" r=".9" fill="currentColor" /></svg>,
   upload: <svg viewBox="0 0 24 24" width="34" height="34" {...P} strokeWidth={2}><path d="M12 16V4" /><path d="M7 9l5-5 5 5" /><path d="M5 20h14" /></svg>,
   pause: <svg viewBox="0 0 24 24" width="30" height="30" {...P} strokeWidth={2.2}><path d="M9 6v12M15 6v12" /></svg>,
+  chevron: <svg viewBox="0 0 24 24" width="14" height="14" {...P} strokeWidth={2.4}><path d="M9 6l6 6-6 6" /></svg>,
+  help: <svg viewBox="0 0 24 24" {...P}><circle cx="12" cy="12" r="9" /><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8" /><circle cx="12" cy="17.2" r=".9" fill="currentColor" /></svg>,
+  download: <svg viewBox="0 0 24 24" width="17" height="17" {...P} strokeWidth={2}><path d="M12 4v11" /><path d="M7.5 10.5L12 15l4.5-4.5" /><path d="M5 20h14" /></svg>,
+  check: <svg viewBox="0 0 24 24" width="15" height="15" {...P} strokeWidth={2.4}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>,
+  cross: <svg viewBox="0 0 24 24" width="15" height="15" {...P} strokeWidth={2.4}><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>,
   warn: <svg viewBox="0 0 24 24" width="14" height="14" {...P} strokeWidth={2.2}><path d="M12 4l9 16H3z" /><path d="M12 10v4" /><circle cx="12" cy="17" r=".8" fill="currentColor" /></svg>,
 };

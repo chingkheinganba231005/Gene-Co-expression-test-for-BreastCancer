@@ -1,6 +1,8 @@
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { demoText, loadBundle, type Demo } from "./bundle";
+import type { ReferenceSpec } from "./insight";
+import { APP } from "./text";
 import { Engine } from "./engine/engine";
 import { parseTable, type ParsedTable } from "./engine/parse";
 import type { InputType, Result, Subtype } from "./engine/types";
@@ -8,25 +10,36 @@ import type { Layout } from "./platform";
 import { Icon } from "./ui/controls";
 import Home from "./ui/Home";
 import MarkersView from "./ui/MarkersView";
-import ModelView from "./ui/ModelView";
+import HelpView from "./ui/HelpView";
 import ModulesView from "./ui/ModulesView";
 import ResultView from "./ui/ResultView";
 import SetupSheet, { type Setup } from "./ui/SetupSheet";
 
-type View = "analyse" | "result" | "modules" | "markers" | "model";
+type View = "analyse" | "result" | "modules" | "markers" | "help";
 const NAV: { id: View; label: string; needsResult: boolean }[] = [
   { id: "analyse", label: "Analyse", needsResult: false },
   { id: "result", label: "Result", needsResult: true },
   { id: "modules", label: "Modules", needsResult: false },
   { id: "markers", label: "Markers", needsResult: true },
-  { id: "model", label: "Model", needsResult: false },
+  { id: "help", label: "Help", needsResult: false },
 ];
 
-export interface Analysis { result: Result; setup: Setup; name: string }
+export interface Analysis {
+  result: Result;
+  setup: Setup;
+  name: string; // what the title bar shows: the sample column when the file has several, else the file name
+  file: string;
+  sample: string | null;
+  samples: number;
+  idKind: "ensembl" | "symbol";
+  matched: number;
+  at: Date;
+}
 
 export default function App({ layout }: { layout: Layout }) {
   const [engine, setEngine] = useState<Engine | null>(null);
   const [demos, setDemos] = useState<Demo[]>([]);
+  const [reference, setReference] = useState<ReferenceSpec | undefined>();
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<View>("analyse");
   const isMobile = layout === "mobile";
@@ -34,7 +47,7 @@ export default function App({ layout }: { layout: Layout }) {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
 
   useEffect(() => {
-    loadBundle().then(({ bundle, demos }) => { setEngine(new Engine(bundle)); setDemos(demos); })
+    loadBundle().then(({ bundle, demos, reference }) => { setEngine(new Engine(bundle)); setDemos(demos); setReference(reference); })
       .catch((e) => setError(String(e)));
   }, []);
 
@@ -42,12 +55,13 @@ export default function App({ layout }: { layout: Layout }) {
     if (!engine) return;
     try {
       setTable({ t: parseTable(text, engine), name, preset });
+      setView("analyse");
       setError(null);
     } catch (e) {
       setError((e as Error).message);
     }
   };
-  const openDemo = async (d: Demo) => open(await demoText(d), d.title, {
+  const openDemo = async (d: Demo) => open(await demoText(d), d.file.split("/").pop() ?? d.title, {
     subtype: d.subtype as Subtype, inputType: d.input_type as InputType, platform: d.platform,
   });
   const analyse = (s: Setup) => {
@@ -57,12 +71,15 @@ export default function App({ layout }: { layout: Layout }) {
       her2NoAntiHer2: s.subtype === "HER2+" && !s.antiHer2,
     }, table.t.inputMin(s.sample));
     result.genesMatched = table.t.matched;
-    setAnalysis({ result, setup: s, name: table.t.samples.length > 1 ? table.t.samples[s.sample] : table.name });
+    const many = table.t.samples.length > 1;
+    setAnalysis({ result, setup: s, name: many ? table.t.samples[s.sample] : table.name.replace(/\.[^.]+$/, ""), file: table.name,
+      sample: many || !/^(sample ?\d*|values?|counts?|expression|expr|intensity|signal|log2.*)$/i.test(table.t.samples[s.sample].trim()) ? table.t.samples[s.sample] : null, samples: table.t.samples.length,
+      idKind: table.t.idKind, matched: table.t.matched, at: new Date() });
     setTable(null);
     setView("result");
   };
 
-  const title = useMemo(() => (analysis && view !== "analyse" && view !== "model" ? analysis.name : "Model A"), [analysis, view]);
+  const title = useMemo(() => (analysis && view !== "analyse" && view !== "help" ? analysis.name : APP), [analysis, view]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -97,10 +114,10 @@ export default function App({ layout }: { layout: Layout }) {
                     animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
                     transition={{ type: "spring", stiffness: 260, damping: 30 }}>
                     {view === "analyse" && <Home demos={demos} onFile={open} onDemo={openDemo} error={error} layout={layout} />}
-                    {view === "result" && analysis && <ResultView a={analysis} engine={engine} onNew={() => setView("analyse")} />}
-                    {view === "modules" && <ModulesView engine={engine} a={analysis} />}
+                    {view === "result" && analysis && <ResultView a={analysis} engine={engine} reference={reference} onNew={() => setView("analyse")} />}
+                    {view === "modules" && <ModulesView engine={engine} a={analysis} reference={reference} />}
                     {view === "markers" && analysis && <MarkersView engine={engine} a={analysis} />}
-                    {view === "model" && <ModelView engine={engine} layout={layout} />}
+                    {view === "help" && <HelpView layout={layout} />}
                   </motion.section>
                 </AnimatePresence>
               )}

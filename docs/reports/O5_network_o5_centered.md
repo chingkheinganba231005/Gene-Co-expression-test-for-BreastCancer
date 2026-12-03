@@ -49,4 +49,20 @@ Summary: median containment 0.74; median Jaccard 0.34;
 modules per fold ['10', '13', '10', '12', '4'].
 
 ## Bootstrap stability of the final network
-_not run yet_
+Patients resampled with replacement within each study (50 resamples, seeds 2026 + b), the consensus
+network rebuilt each time, and each final module matched to its best resampled module (Jaccard).
+`unstable` = median Jaccard below 0.5 (pre-declared). The bootstrap run reproduces the final
+network exactly (same module assignment for all 5,000 genes).
+
+|   module |   median_jaccard |   q25 | unstable   |
+|---------:|-----------------:|------:|:-----------|
+|        1 |            0.749 | 0.686 | False      |
+|        2 |            0.628 | 0.602 | False      |
+|        3 |            0.238 | 0.189 | True       |
+|        4 |            0.029 | 0.015 | True       |
+|        5 |            0.173 | 0.015 | True       |
+|        6 |            0.328 | 0.271 | True       |
+|        7 |            0.186 | 0.152 | True       |
+|        8 |            0.156 | 0.07  | True       |
+|        9 |            0.189 | 0.143 | True       |
+|       10 |            0.172 | 0.058 | True       |

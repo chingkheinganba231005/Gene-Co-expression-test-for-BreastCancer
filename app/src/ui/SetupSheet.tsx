@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import type { ParsedTable } from "../engine/parse";
 import { PLATFORM_LABEL, type InputType, type Subtype } from "../engine/types";
-import { Button, Segmented, Sheet, Toggle, spring } from "./controls";
+import { Button, Info, Segmented, Sheet, Toggle, spring } from "./controls";
 
 export interface Setup {
   sample: number;
@@ -37,8 +37,8 @@ export default function SetupSheet({ table, onClose, onAnalyse }: {
         <>
           <h2 style={{ marginBottom: 2 }}>About this sample</h2>
           <p className="small" style={{ margin: 0 }}>
-            {table.t.matched.toLocaleString()} of 18,030 model genes found ({table.t.idKind === "ensembl" ? "Ensembl IDs" : "gene symbols"})
-            {few && <span style={{ color: "var(--warn)" }}> · fewer than expected</span>}
+            Found {table.t.matched.toLocaleString()} of the 18,030 genes the model uses ({table.t.idKind === "ensembl" ? "Ensembl IDs" : "gene symbols"}).
+            {few && <span style={{ color: "var(--warn)" }}> That's fewer than expected, so the result may be held back.</span>}
           </p>
 
           {table.t.samples.length > 1 && (
@@ -51,13 +51,25 @@ export default function SetupSheet({ table, onClose, onAnalyse }: {
           )}
 
           <div className="field">
-            <div className="field-label">Clinical subtype</div>
+            <div className="field-label">Clinical subtype <Info label="About the subtype">
+              The subtype from the hospital's pathology report, based on the hormone receptor (ER and PR) and HER2 tests.
+              HR+ / HER2− means ER or PR positive and HER2 negative. Triple-negative means all three are negative.
+              The app compares the tumour with others of the same subtype, so this matters.
+            </Info></div>
             <Segmented label="Clinical subtype" value={s.subtype} onChange={(v) => set({ ...s, subtype: v })}
               options={[{ value: "HR+/HER2-", label: "HR+ / HER2−" }, { value: "HER2+", label: "HER2+" }, { value: "TNBC", label: "Triple-negative" }]} />
           </div>
 
           <div className="field">
-            <div className="field-label">Data</div>
+            <div className="field-label">Data <Info label="About the data type">
+              The app guessed this from the numbers in the file. Please check it.
+              <ul className="tight">
+                <li><b>RNA-seq counts</b>: raw read counts, whole numbers.</li>
+                <li><b>RNA-seq log2</b>: log2 of counts or counts per million.</li>
+                <li><b>Microarray</b>: normalised log2 values. Pick the array below.</li>
+              </ul>
+              TPM and FPKM values don't work.
+            </Info></div>
             <Segmented label="Data type" value={kind}
               onChange={(v) => set({ ...s, inputType: KIND_TO_INPUT[v], platform: v === "array" ? (ARRAYS.includes(s.platform) ? s.platform : "GPL570") : "RNA-seq" })}
               options={[{ value: "counts", label: "RNA-seq counts" }, { value: "log2", label: "RNA-seq log2" }, { value: "array", label: "Microarray" }]} />
@@ -73,7 +85,11 @@ export default function SetupSheet({ table, onClose, onAnalyse }: {
           </div>
 
           <div className="field">
-            <div className="field-label">Planned treatment</div>
+            <div className="field-label">Planned treatment <Info label="About the treatment">
+              The chemotherapy planned before surgery. Taxanes are paclitaxel and docetaxel.
+              Anti-HER2 drugs include trastuzumab and pertuzumab. Both change the expected chance, because patients
+              without them had residual disease more often in the training data.
+            </Info></div>
             <Toggle label="Taxane in the regimen" on={s.taxane} onChange={(v) => set({ ...s, taxane: v })} />
             <AnimatePresence initial={false}>
               {s.subtype === "HER2+" && (

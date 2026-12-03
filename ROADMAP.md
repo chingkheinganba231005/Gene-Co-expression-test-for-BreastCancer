@@ -83,7 +83,10 @@ Checksums, count integrity, exact column↔GSM matching, sample filters with rea
 - Implemented with R WGCNA 1.74 (`docs/O5_network_protocol.md`, pre-declared + Amendment 1:
   subtype-centered correlations, adopted by a pre-declared label-blind rule). Final network:
   10 modules (immune, proliferation, EMT/stroma, CAF, fibroblast, endothelium, interferon, cilia, …).
-- [ ] Bootstrap stability of the final network (50 resamples).
+- [x] Bootstrap stability of the final network (50 resamples): only M1 (immune, median Jaccard
+  0.75) and M2 (cell cycle, 0.63) are stable; M3–M10 fall below the pre-declared 0.5
+  (`docs/reports/O5_network_o5_centered.md`). Model A v1 scores with the two signatures, not the
+  modules, so the frozen model is unchanged; the app marks M3–M10 as less reliable.
 - Per-study Spearman correlation → soft threshold (scale-free fit) → signed TOM;
   consensus TOM = element-wise lower quantile across studies → hierarchical clustering →
   dynamic tree cut → modules. No cross-study batch correction needed for discovery.
@@ -242,7 +245,9 @@ estimate (τ from 2–3 studies), and starves the calibrator. Goal: a model trai
   cohort × subtype; study-level shift estimated from many cohorts (calibration revisited with
   the O9 lessons). The model is chosen by a rule written before the LOCO results are seen.
 - **P2.4 Modules:** keep the O5 modules unless the stability bootstrap shows them unstable; a
-  rebuild on the larger data is a separate, declared option.
+  rebuild on the larger data is a separate, declared option. *Outcome:* the bootstrap shows
+  M3–M10 unstable (only M1 and M2 hold). They stay as background in the app, labelled as less
+  reliable; a rebuild on the larger data remains the declared option for a v2.
 - **P2.5 Final test (once):** the frozen model on BrighTNess (arm C first, TNBC hypothesis
   primary there) and GSE41998, with a protocol committed before unlocking.
 - **P2.1 done:** 2,117 patients, 14 cohorts, 5 platforms (`docs/reports/P2_cohorts.md`).
@@ -311,7 +316,16 @@ window UI, unchanged) and `mobile/` (iOS layout always on, safe areas, larger to
 "Add to Home Screen"); the site root picks per device (`?v=` overrides). Installable (web
 manifests) and offline after the first visit (service worker with a build-generated file list).
 Tested under the Pages sub-path: device redirect, full flows in both versions, offline demo run.
-Next: desktop packaging (Tauri; needs a Mac for the macOS build), an export/print report.
+Renamed **Genesis** (2026-12-03; the frozen model keeps its research name, Model A v1). Second
+pass on clarity: the result explains what moved the number (subtype starting point, then each
+signature and treatment in percentage points, with the patient's percentile among the same
+subtype from the new `bundle/reference.json`), shows the sample's details and the three quality
+checks; the 3D map names its programmes and shows a gene's name on tap; every programme opens to
+say what it is, what this sample's level means and how reliable it is; markers became a plain
+list with detail sheets; a Help tab (how to use, file format, reading each part, limitations,
+privacy, light/dark setting) replaced the model card; popovers close on an outside tap; and a
+plain PDF report of the whole analysis is generated on the device (jsPDF).
+Next: desktop packaging (Tauri; needs a Mac for the macOS build).
 
 Original plan:
 
