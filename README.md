@@ -1,10 +1,10 @@
-# Gene Co-expression Test for Cancer
+# Gene Co-expression Test for Breast Cancer
 
 A research pipeline that reads the gene expression of a **pre-treatment breast tumour biopsy**
 and estimates how likely the tumour is to **resist neoadjuvant chemotherapy**: residual disease
 at surgery instead of a pathologic complete response (pCR). It is built around
-**gene co-expression modules**, groups of genes that rise and fall together across tumours,
-such as a proliferation programme or an immune programme, and it scores every patient
+**gene co-expression modules** (groups of genes that rise and fall together across tumours,
+such as a proliferation programme or an immune programme) and it scores every patient
 **from their own sample alone**.
 
 > ⚠️ **Research use only.** Not a medical device. Not for diagnosis, screening or treatment
@@ -12,7 +12,7 @@ such as a proliferation programme or an immune programme, and it scores every pa
 
 ## What the product returns
 
-For one uploaded tumour expression profile plus its clinical subtype and planned treatment:
+Upload one tumour expression profile (plus its clinical subtype and planned treatment) and the product returns :
 
 | Output | Meaning |
 |---|---|
