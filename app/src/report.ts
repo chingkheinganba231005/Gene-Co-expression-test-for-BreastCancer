@@ -54,7 +54,7 @@ export async function downloadReport(a: Analysis, engine: Engine, ref?: Referenc
 
   const r = a.result, s = a.setup, sub = s.subtype;
   // ---- title
-  font(18, "bold"); doc.text(`${APP} report`, M, y); y += 20;
+  font(18, "bold"); doc.text("Report", M, y); y += 20;
   para(`Gene expression test for breast cancer. Chance of residual disease after neoadjuvant chemotherapy. Made ${a.at.toLocaleString()}.`, 9.5, 90, 2);
   para("Research use only. Not for diagnosis, screening or treatment decisions.", 9.5, 0, 4);
 
@@ -146,8 +146,8 @@ export async function downloadReport(a: Analysis, engine: Engine, ref?: Referenc
   const n = doc.getNumberOfPages();
   for (let i = 1; i <= n; i++) {
     doc.setPage(i); font(8, "normal", 120);
-    doc.text(clean(`${APP} report · ${a.name} · page ${i} of ${n}`), M, H - 30);
+    doc.text(clean(`Report · ${a.name} · page ${i} of ${n}`), M, H - 30);
   }
   const safe = a.name.replace(/[^\w.-]+/g, "_").slice(0, 60) || "sample";
-  doc.save(`${APP.toLowerCase()}-report-${safe}.pdf`);
+  doc.save(`report-${safe}.pdf`);
 }
