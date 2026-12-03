@@ -37,20 +37,21 @@ LODO out-of-fold predictions (paired bootstrap).
 
 ### O1. Discovery — *done*
 GEO screen of 1,544 human breast RNA-seq series (`data/curation/geo_screen.tsv`).
-- [ ] Cross-study duplicate-patient check (e.g. GSE191127 vs GSE192341, same group).
+- [x] Cross-study duplicate-patient check: GSE191127 overlaps GSE192341 (2 patients; GSE191127 excluded);
+      no overlap among training cohorts or with BrighTNess.
 
-### O2. Curation & integrity — *done for 4 count cohorts + BrighTNess*
+### O2. Curation & integrity — *done (272 training patients, 479 BrighTNess)*
 Checksums, count integrity, exact column↔GSM matching, sample filters with reason codes.
-- [ ] Harmonized clinical table: `ER`, `PR`, `HER2`, `subtype` ∈ {TNBC (incl. ER-low,
+- [x] Harmonized clinical table: `ER`, `PR`, `HER2`, `subtype` ∈ {TNBC (incl. ER-low,
       ASCO/CAP 2020), HER2+, HR+/HER2−, unknown}, `regimen`, `preservation`
       (FFPE / fresh-frozen / unknown), `pcr_definition`. Missing values stay `unknown`,
       never imputed in the primary analysis.
-- [ ] Pre-declared sample QC rule (assigned reads, detected genes, outlier check) replacing
+- [x] Pre-declared sample QC rule (assigned reads, detected genes, outlier check) replacing
       any manual exclusion. Samples failing it are quarantined for stress testing.
 - Regimen is recorded and used for stratified reporting; it is **not** a model input
   (confounded with study at 5 cohorts).
 
-### O3. Gene identifiers — *in progress*
+### O3. Gene identifiers — *done (universe: 18,030 genes)*
 - Ensembl release 116 and an HGNC snapshot pinned (date + sha256 in a manifest).
 - Version suffixes stripped. Symbol resolution: current HGNC symbol → Ensembl name →
   previous symbol → alias, plus repairs for R name mangling (`MT.CO3` → `MT-CO3`),
