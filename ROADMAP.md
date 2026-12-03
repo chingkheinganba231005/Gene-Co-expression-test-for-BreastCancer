@@ -297,6 +297,19 @@ limitations), stable feature-extractor interface.
 
 ## ONLINE (web app)
 
+**Built (2026-12-03)** — `app/`. Decision at the start of ONLINE: a web-technology app (Vite +
+React + TypeScript, framer-motion springs, three.js) with **all scoring on the device**; the
+frozen bundle is static JSON and the engine is a TypeScript port of `coexpr.app.reference`,
+checked against it on 22 golden patients (1e-9). Frozen v1 gate added first
+(`docs/A_v1_gate_protocol.md`, `docs/reports/A_v1_gate.md`): leave-one-cohort-out withheld
+rate 9.7% (O9: 11%); withheld and shown patients have similar outcome rates (65.5% vs 68.9%).
+Screens: drop zone → setup sheet → probability dial with site band and within-subtype rank (or a
+withheld state with its reason) → 3D hub-gene network glowing with the patient's own ranks →
+markers with drug sheets → model card. Light/dark, reduced motion, phone layout (tab bar).
+Next: desktop packaging (Tauri; needs a Mac for the macOS build), an export/print report.
+
+Original plan:
+
 1. Upload expression + metadata (platform, preservation, DV200 / RIN).
 2. QC: gene-universe coverage, depth, DV200 reporting rule.
 3. Within-sample ranks → module scores, coherence, hub-pair features.

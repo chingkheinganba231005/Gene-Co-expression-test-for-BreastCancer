@@ -1,0 +1,129 @@
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { useEffect, useMemo, useState } from "react";
+import { demoText, loadBundle, type Demo } from "./bundle";
+import { Engine } from "./engine/engine";
+import { parseTable, type ParsedTable } from "./engine/parse";
+import type { InputType, Result, Subtype } from "./engine/types";
+import { Icon } from "./ui/controls";
+import Home from "./ui/Home";
+import MarkersView from "./ui/MarkersView";
+import ModelView from "./ui/ModelView";
+import ModulesView from "./ui/ModulesView";
+import ResultView from "./ui/ResultView";
+import SetupSheet, { type Setup } from "./ui/SetupSheet";
+
+type View = "analyse" | "result" | "modules" | "markers" | "model";
+const NAV: { id: View; label: string; needsResult: boolean }[] = [
+  { id: "analyse", label: "Analyse", needsResult: false },
+  { id: "result", label: "Result", needsResult: true },
+  { id: "modules", label: "Modules", needsResult: false },
+  { id: "markers", label: "Markers", needsResult: true },
+  { id: "model", label: "Model", needsResult: false },
+];
+
+export interface Analysis { result: Result; setup: Setup; name: string }
+
+export default function App() {
+  const [engine, setEngine] = useState<Engine | null>(null);
+  const [demos, setDemos] = useState<Demo[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<View>("analyse");
+  const [table, setTable] = useState<{ t: ParsedTable; name: string; preset?: Partial<Setup> } | null>(null);
+  const [analysis, setAnalysis] = useState<Analysis | null>(null);
+
+  useEffect(() => {
+    loadBundle().then(({ bundle, demos }) => { setEngine(new Engine(bundle)); setDemos(demos); })
+      .catch((e) => setError(String(e)));
+  }, []);
+
+  const open = (text: string, name: string, preset?: Partial<Setup>) => {
+    if (!engine) return;
+    try {
+      setTable({ t: parseTable(text, engine), name, preset });
+      setError(null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  const openDemo = async (d: Demo) => open(await demoText(d), d.title, {
+    subtype: d.subtype as Subtype, inputType: d.input_type as InputType, platform: d.platform,
+  });
+  const analyse = (s: Setup) => {
+    if (!engine || !table) return;
+    const result = engine.run(table.t.values(s.sample), {
+      inputType: s.inputType, subtype: s.subtype, platform: s.platform, noTaxane: !s.taxane,
+      her2NoAntiHer2: s.subtype === "HER2+" && !s.antiHer2,
+    }, table.t.inputMin(s.sample));
+    result.genesMatched = table.t.matched;
+    setAnalysis({ result, setup: s, name: table.t.samples.length > 1 ? table.t.samples[s.sample] : table.name });
+    setTable(null);
+    setView("result");
+  };
+
+  const title = useMemo(() => (analysis && view !== "analyse" && view !== "model" ? analysis.name : "Model A"), [analysis, view]);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <Backdrop />
+      <div className="stage">
+        <motion.div className="window" initial={{ opacity: 0, scale: 0.96, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 200, damping: 26 }}>
+          <nav className="sidebar" aria-label="Sections">
+            <div className="traffic" aria-hidden><span style={{ background: "#ff5f57" }} /><span style={{ background: "#febc2e" }} /><span style={{ background: "#28c840" }} /></div>
+            {NAV.map((n) => {
+              const disabled = n.needsResult && !analysis;
+              const active = view === n.id;
+              return (
+                <motion.button key={n.id} className="side-item" aria-disabled={disabled} aria-current={active ? "page" : undefined}
+                  whileTap={disabled ? undefined : { scale: 0.97 }} onClick={() => !disabled && setView(n.id)}>
+                  {active && <motion.span className="pill" layoutId="side-pill" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
+                  {Icon[n.id]}
+                  <span>{n.label}</span>
+                </motion.button>
+              );
+            })}
+            <div className="side-foot">Runs on this device.<br />Nothing is uploaded.</div>
+          </nav>
+          <main className="main">
+            <div className="titlebar"><AnimatePresence mode="wait"><motion.span key={title} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}>{title}</motion.span></AnimatePresence></div>
+            <div className="content">
+              {!engine ? (
+                <div className="splash">{error ?? "Loading model…"}</div>
+              ) : (
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.section key={view} className="view" initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+                    transition={{ type: "spring", stiffness: 260, damping: 30 }}>
+                    {view === "analyse" && <Home demos={demos} onFile={open} onDemo={openDemo} error={error} />}
+                    {view === "result" && analysis && <ResultView a={analysis} engine={engine} onNew={() => setView("analyse")} />}
+                    {view === "modules" && <ModulesView engine={engine} a={analysis} />}
+                    {view === "markers" && analysis && <MarkersView engine={engine} a={analysis} />}
+                    {view === "model" && <ModelView engine={engine} />}
+                  </motion.section>
+                </AnimatePresence>
+              )}
+            </div>
+            <div className="notice">Research use only · not for diagnosis or treatment decisions</div>
+            {engine && <SetupSheet table={table} onClose={() => setTable(null)} onAnalyse={analyse} />}
+          </main>
+        </motion.div>
+      </div>
+    </MotionConfig>
+  );
+}
+
+function Backdrop() {
+  const blobs = [
+    { c: "var(--bg-a)", x: ["-10vw", "5vw"], y: ["-15vh", "0vh"] },
+    { c: "var(--bg-b)", x: ["55vw", "40vw"], y: ["40vh", "55vh"] },
+    { c: "var(--bg-c)", x: ["10vw", "25vw"], y: ["55vh", "35vh"] },
+  ];
+  return (
+    <div className="backdrop" aria-hidden>
+      {blobs.map((b, i) => (
+        <motion.div key={i} className="blob" style={{ background: b.c }} initial={{ x: b.x[0], y: b.y[0] }}
+          animate={{ x: b.x, y: b.y }} transition={{ duration: 18 + i * 4, repeat: Infinity, repeatType: "mirror", ease: "easeInOut" }} />
+      ))}
+    </div>
+  );
+}

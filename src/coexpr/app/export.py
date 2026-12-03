@@ -22,7 +22,7 @@ CUR = ROOT / "data" / "curation"
 OUT = ROOT / "app" / "public" / "bundle"
 FIX = ROOT / "app" / "test-fixtures"
 MODULE_COLORS = {"M1": "#5AC8FA", "M2": "#FF453A", "M3": "#FF9F0A", "M4": "#FF2D92", "M5": "#8E8E93",
-                 "M6": "#30D158", "M7": "#BF5AF2", "M8": "#64D2FF", "M9": "#FFD60A", "M10": "#AC8E68"}
+                 "M6": "#30D158", "M7": "#BF5AF2", "M8": "#5E5CE6", "M9": "#FFD60A", "M10": "#AC8E68"}
 
 
 def module_sd() -> dict:
@@ -60,21 +60,23 @@ def network(defn: dict) -> dict:
     for i, (m, gs) in enumerate(defn["hub_sets"].items()):
         y = 1 - 2 * (i + 0.5) / n_mod
         r = np.sqrt(1 - y * y)
-        centre = 7.0 * np.array([np.cos(golden * i) * r, y, np.sin(golden * i) * r])
+        centre = 9.5 * np.array([np.cos(golden * i) * r, y, np.sin(golden * i) * r])
         for j, g in enumerate(gs):
             d = rng.normal(size=3)
             d /= np.linalg.norm(d)
             k = float(hubs.kME_consensus.get(g, 0.7))
-            pos = centre + d * (0.6 + 2.6 * (1 - k) / 0.4) * rng.uniform(0.7, 1.0)
+            pos = centre + d * (0.5 + 2.1 * max(0.0, 1 - k) / 0.4) * rng.uniform(0.75, 1.0)
             nodes.append({"id": g, "symbol": u.get(g, g), "module": m, "kME": round(k, 3),
                           "pos": [round(float(v), 3) for v in pos]})
             genes.append(g)
+    mod_of = {nd["id"]: nd["module"] for nd in nodes}
     C = H[[g for g in genes if g in H.columns]].corr(method="spearman")
     edges = set()
     for g in C.columns:
         top = C[g].drop(g).nlargest(3)
         for h, r in top.items():
-            if r > 0.5:
+            same = mod_of[g] == mod_of[h]
+            if (same and r > 0.5) or r > 0.8:
                 edges.add(tuple(sorted((g, h))) + (round(float(r), 3),))
     idx = {g: i for i, g in enumerate(genes)}
     return {"modules": [{"id": m, "name": MODULE_NAMES[m], "color": MODULE_COLORS[m],

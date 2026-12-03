@@ -116,7 +116,7 @@ locked cohorts.
 | Freeze (Model A v1, model card) | done |
 | One-time locked test (732 patients) | done: AUROC 0.64 [0.59, 0.69], criterion met |
 | Drug-evidence layer (markers + FDA / Hong Kong label context) | done |
-| App | next |
+| App (on-device scoring, gate, 3D modules, markers) | done; desktop packaging next |
 
 Development performance (leave-one-cohort-out, 2,117 patients): AUROC ≈ 0.68 within
 cohort × subtype, comparable to published expression predictors of chemotherapy response.
@@ -125,11 +125,27 @@ The module hub scores do not add discrimination beyond proliferation + immune
 immune; the modules power the quality gate and the explanation view.
 Full results are in [`docs/reports/`](docs/reports); the plan is in [ROADMAP.md](ROADMAP.md).
 
-## App (planned)
+## App
 
-A desktop-style application (macOS/iOS-inspired, minimal, smooth motion) built on the frozen
-bundle: upload → QC → score with uncertainty or a clear "withheld" reason → module view. See
-the design brief in [ROADMAP.md](ROADMAP.md#online-web-app).
+A desktop-style application (macOS-inspired, minimal, spring motion) built on the frozen v1
+bundle. **All scoring runs on the user's device**: the frozen model is exported as static files
+and re-implemented in TypeScript, and a golden test checks that it reproduces the Python
+reference to 1e-9 on 22 patients across every platform, including withheld ones.
+
+Drop a gene-level file → set subtype, data type and treatment → the result: a probability dial
+whose band is the site range, the rank within subtype, the two signatures that drove it, or a
+calm "withheld" state with the reason. Further views: a 3D co-expression network of the 222
+module hub genes glowing with the patient's own expression, treatment markers with drug
+context, and the model card.
+
+<p align="center"><img src="docs/images/app_result.png" width="49%" alt="Result view"> <img src="docs/images/app_modules.png" width="49%" alt="3D module network, dark mode"></p>
+
+```bash
+cd app && npm install
+npm run dev        # http://localhost:5173
+npm test           # engine golden tests
+npm run build      # static build in app/dist
+```
 
 ## Repository layout
 
@@ -142,7 +158,11 @@ src/coexpr/
   features/     frozen feature definitions and single-sample extractor
   models/       training, nested tuning, uncertainty layer (Venn–Abers, gate)
   evaluate/     benchmarks, microarray validation, uncertainty evaluation
-  phase2/       pooled multi-cohort curation and development
+  phase2/       pooled multi-cohort curation, development, frozen scorer, locked test
+  drugs/        treatment markers and drug-label context
+  app/          frozen gate, single-patient reference, app bundle export
+app/            the application (React + TypeScript; on-device engine in app/src/engine)
+frozen/        frozen Model A v1 (model, gate, marker reference)
 config/         study registry and curation configuration
 docs/           pre-declared protocols; docs/reports/ holds the generated results
 data/curation/  small curated tables and result tables (tracked)
@@ -169,6 +189,10 @@ python -m coexpr.evaluate.o10b            # external microarray validation
 python -m coexpr.evaluate.o9              # uncertainty, abstention, degradation
 python -m coexpr.phase2.cohorts           # pooled development cohorts
 python -m coexpr.phase2.develop           # leave-one-cohort-out development
+python -m coexpr.phase2.freeze            # freeze Model A v1 + model card
+python -m coexpr.drugs.o11                # treatment markers and drug context
+python -m coexpr.app.gate                 # frozen withheld gate
+python -m coexpr.app.export               # app bundle + golden test vectors
 ```
 
 Raw data are public (GEO) and downloaded by the curation scripts; nothing patient-identifying
