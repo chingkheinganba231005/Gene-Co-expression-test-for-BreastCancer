@@ -1,0 +1,4 @@
+source	sets_total	sets_tested	members	unmapped	lines_used	lines_iea	lines_not_qualified	lines_term_not_current_bp	lines_complexportal
+Hallmark	50	49	7322	0					
+Reactome	2843	743	181219	66					
+GO_BP	12984	2617	17338	476	135108.0	64632.0	620.0	51.0	4508.0

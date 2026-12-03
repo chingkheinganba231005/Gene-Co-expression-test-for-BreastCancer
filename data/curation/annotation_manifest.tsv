@@ -1,0 +1,5 @@
+file	source_url	version	bytes	sha256	retrieved
+h.all.v2026.2.Hs.symbols.gmt	https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.2.Hs/h.all.v2026.2.Hs.symbols.gmt	MSigDB 2026.2.Hs	48694	56bba1300555fb6302844fc8cdca63406eb50fa1a2472ec86468747efb3fb89b	2026-12-03
+Ensembl2Reactome_All_Levels.txt	https://reactome.org/download/current/Ensembl2Reactome_All_Levels.txt	Reactome release 98	526440789	3f6ed306adf9e87716644b12d2dfbf425b79d2e7ea3d8749181214930b132616	2026-12-03
+goa_human.gaf.gz	https://current.geneontology.org/annotations/goa_human.gaf.gz	GOA human, generated 2026-05-21T08:10	15041996	db472faff1785878521693af62646546cea6af4a386609dd01c72c0554a46a30	2026-12-03
+go-basic.obo	https://current.geneontology.org/ontology/go-basic.obo	GO releases/2026-07-26	32227785	b08d45b268b8c24ccb2513dbbbc7d4df9f6521c099b413f79eb31e06e0fa3bcc	2026-12-03

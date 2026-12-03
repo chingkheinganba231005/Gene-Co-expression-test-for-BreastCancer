@@ -1,0 +1,11 @@
+module	size	label	label_source	strongest_term_any_source	n_sig_hallmark	n_sig_reactome	n_sig_go_bp	top_hubs
+M1	645	allograft rejection	Hallmark	immune response (GO_BP, q=9.4e-86)	8	77	409	NCKAP1L, ITGAL, DOCK2, ARHGAP9, IL10RA, LCK, PTPN7, WDFY4
+M2	247	g2m checkpoint	Hallmark	cell cycle (GO_BP, q=9.7e-91)	6	109	201	CEP55, BUB1, KIF14, CENPF, CENPE, TPX2, KIF4A, KIF20A
+M3	188	kras signaling up	Hallmark	circulatory system development (GO_BP, q=9.6e-08)	3	10	122	ZEB1, FHL1, CRISPLD2, JAM3, CCDC80, ADGRA2, AKAP12, LRRC32
+M4	167	estrogen response early	Hallmark	cilium movement (GO_BP, q=1.9e-08)	1	5	31	CFAP69, TPRG1, CACNA1D, DNAAF1, CEP126, EFHC1, DRC3, NOSTRIN
+M5	167	Extension of Telomeres	Reactome	DNA metabolic process (GO_BP, q=1.5e-04)	0	6	17	PPP1R16A, TONSL, SLC19A1, TOP1MT, THEM6, TIGD5, SLC33A2, ARHGAP39
+M6	134	epithelial mesenchymal transition	Hallmark	epithelial mesenchymal transition (Hallmark, q=3.0e-15)	1	13	16	ANTXR1, ADAMTS12, FAP, DACT1, SRPX2, COL8A1, NID2, CDH11
+M7	105	negative regulation of developmental process	GO_BP	negative regulation of developmental process (GO_BP, q=2.7e-02)	0	0	4	OLFML3, EVC, SRPX, NDN, PDGFRL, SNAI2, GAS1, PLSCR4
+M8	97	tgf beta signaling	Hallmark	tgf beta signaling (Hallmark, q=1.7e-02)	1	2	2	CLEC11A, ARSI, SYDE1, ID3, UNC5B, LZTS1, RFLNB, C11orf96
+M9	67	adipogenesis	Hallmark	vasculature development (GO_BP, q=1.1e-04)	2	3	54	CD34, TIE1, ADCY4, ADAM33, ROBO4, NOTCH4, PREX2, FLT4
+M10	46	il6 jak stat3 signaling	Hallmark	immune response (GO_BP, q=6.5e-11)	5	8	75	ADAMDEC1, CXCL11, TNF, TNFSF13B, CCR1, TMEM150B, FPR3, BCL2A1

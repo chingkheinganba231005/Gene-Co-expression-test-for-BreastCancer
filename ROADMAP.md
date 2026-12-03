@@ -81,9 +81,16 @@ Checksums, count integrity, exact column↔GSM matching, sample filters with rea
   dynamic tree cut → modules. No cross-study batch correction needed for discovery.
 - Module stability by bootstrap; hub genes by consensus module membership (kME).
 
-### O6. Module annotation
+### O6. Module annotation — *done*
 Hypergeometric enrichment (GO, Reactome, MSigDB Hallmarks; background = network genes;
 FDR) used to *label* modules. Features remain module scores, not pathway gene sets.
+- [x] Pre-declared protocol (`docs/O6_annotation_protocol.md`); sources pinned (MSigDB 2026.2.Hs,
+      Reactome 98, GO 2026-07-26 / GOA 2026-05-21) in `data/curation/annotation_manifest.tsv`.
+- [x] Report `docs/reports/O6_annotation.md`, labels `data/curation/module_annotation_A.tsv`.
+      Strongly annotated: M1 immune/T cell, M2 cell cycle, M6 ECM/EMT (CAF), M10 inflammatory/IL-6,
+      M4 motile cilia, M3 vascular/migration, M9 vasculature (endothelium). Weak: M5 (DNA
+      replication/telomere), M7 and M8 (few, marginal terms) — treat their labels as tentative.
+      For M3, M4 and M9 the rule's Hallmark label is much weaker than the GO signal; both are shown.
 
 ### O7. Features
 - (a) singscore of each module's hub-gene set (single-sample).
