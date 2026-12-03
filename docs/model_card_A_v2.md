@@ -95,10 +95,19 @@ passed", so V2 was frozen. A strict sequential reading would freeze V0; V2 also 
 (+0.012 [+0.003, +0.020]). The locked test scores **both** v2 and v1, so the choice is checked on
 new data. See `docs/reports/P3_model.md`.
 
-## Locked independent test
+## Locked independent test (run once, after freeze)
 
-Pre-declared in `docs/P3_locked_test_protocol.md` (GSE230881 prospective validation, GSE130786
-baseline, GSE109710 TRYPHAENA panel); run once, after this freeze. Results: `docs/reports/P3_locked_test.md`.
+Protocol `docs/P3_locked_test_protocol.md`; report `docs/reports/P3_locked_test.md`.
+
+| set | patients | result |
+|---|---|---|
+| **Primary:** HER2+ anti-HER2-treated, GSE230881 + GSE130786 | 141 | AUROC **0.667** [0.574, 0.758], p = 0.0015 (met); top fifth 64% vs 52% residual disease, +13 points [−4, +30] (**not met**) → **primary criterion not met** |
+| v2 − v1, same patients | 141 | +0.089 [+0.013, +0.160] |
+| GSE230881 all subtypes (Japan, GPL570) | 146 | v2 0.799, v1 0.775, clinical factors 0.697 |
+| TRYPHAENA, panel model (NanoString) | 173 | AUROC 0.650 [0.563, 0.732]; top fifth 63% vs 41%, +22 points [+8, +36] |
+
+Ranking replicated; the top-fifth enrichment was not confirmed in 141 patients (28 in the top fifth).
+Percentiles did not transfer to a platform without a development reference (Agilent two-colour).
 
 ## Limitations
 
