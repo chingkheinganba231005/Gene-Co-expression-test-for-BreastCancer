@@ -50,6 +50,8 @@ def raw_features(C: pd.DataFrame, kind: str) -> pd.DataFrame:
 def design(C, F, feats):
     Fc = F - F.groupby(C.stratum.to_numpy()).transform("mean")
     K = C[dv.CLIN].astype(float)
+    # clinical columns centred then missing -> 0, exactly as develop.load (K2 passes them in F as well)
+    Fc = Fc.drop(columns=[c for c in dv.CLIN if c in Fc.columns])
     Fc = Fc.join((K - K.groupby(C.stratum.to_numpy()).transform("mean")).fillna(0.0))
     for f in feats:
         if "|" in f:
