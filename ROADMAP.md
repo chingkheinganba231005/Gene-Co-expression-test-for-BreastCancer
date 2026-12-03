@@ -356,6 +356,68 @@ application, not a website or a typical generated web app.
 
 ---
 
+## PHASE 3 — towards a clinical test (started 2026-12-03)
+
+**Goal (project owner):** a test that is reliable enough for clinical use and does better than
+what doctors already use, with module explanations that hold up. **Honest starting point:**
+Model A v1 has a locked-test AUROC of 0.639; it adds to clinical factors (+0.069) but is far
+from good enough for a decision about one patient, its probability shifts between hospitals
+and platforms, and only 2 of 10 modules are stable. Phase 3 does not change Model A v1; any
+new model is v2 and gets its own locked test.
+
+What a clinical test needs, in order. Each step has a stop rule: if it fails, say so and stop
+or change course rather than move on.
+
+- **P3.1 Pick the decision — analysis done** (`docs/P3_decision_protocol.md`,
+  `docs/reports/P3_decision.md`). The score picks out groups that differ by 15+ points from the
+  subtype average in HER2+ (both ends) and HR+/HER2− (likely pCR), and in TNBC on BrighTNess.
+  Better than clinical factors at a decision point only for **HER2+ "likely residual disease"**
+  (top fifth 87% vs 69% picked by T, N, grade, age; +18 [+1, +34]; one of eight comparisons,
+  uncorrected). The app's fixed percentile cut-offs fail across platforms (3 of 479 BrighTNess
+  patients ≤ 20th percentile), so cut-offs must belong to one assay.
+- **P3.2 Owner decision:** the target decision. *Proposed:* HER2+ early breast cancer,
+  identifying patients likely to have residual disease after chemotherapy plus anti-HER2
+  therapy (candidates for escalation trials); TNBC second. Everything below is then tuned to
+  that one decision with a pre-declared target (e.g. a group with ≥ 85% residual disease at
+  ≥ 20% of patients, lower CI bound above the clinical-factor model).
+- **P3.3 One assay, its own reference.** Today the app takes any platform and pipeline. A test
+  fixes one: candidates are a targeted RNA panel on FFPE biopsies (NanoString-style or RT-qPCR)
+  or a fixed RNA-seq protocol. First, in silico on existing data: does a panel of the signature
+  genes plus reference genes reproduce the score (target r ≥ 0.95, same AUROC within 0.01)?
+  Then cut-offs and the reference distribution are set on that assay only.
+- **P3.4 Better accuracy (v2 candidates, declared before fitting, LOCO on the 16 cohorts now
+  available incl. the opened locked cohorts):**
+  - for HER2+: ERBB2 RNA level and HER2-enriched intrinsic subtype (known predictors of pCR to
+    anti-HER2 therapy; ERBB2 is already computed by the marker layer);
+  - regimen-aware terms (platinum, dual anti-HER2, immunotherapy), with I-SPY2 arms as the
+    main source;
+  - TILs and grade where recorded; on-treatment information (MRI, ctDNA, second biopsy) only
+    if a cohort with it can be found, since this is usually the largest gain.
+  Stop rule: v2 must beat v1 by a pre-declared margin on cohorts it was not tuned on, or v1
+  stays.
+- **P3.5 Reliable modules (network v2).** Rebuild the co-expression network on all 2,849
+  patients across platforms (consensus per platform), with bootstrap stability as a
+  pre-declared filter: only modules with median Jaccard ≥ 0.5 are kept and shown; unstable ones
+  leave the app. Expect better explanations, not a higher AUROC (modules added nothing in three
+  tests).
+- **P3.6 Local retrospective validation (needs a clinical partner).** Archived pre-treatment
+  FFPE biopsies from patients treated with neoadjuvant therapy in Hong Kong, with known pCR,
+  measured on the P3.3 assay; ethics approval (HKU/HA Hong Kong West Cluster IRB) and a protocol
+  written before any sample is measured. Also checks calibration in a Chinese population, which
+  none of the 16 public cohorts mainly represent.
+- **P3.7 Analytical validation (needs a lab).** Repeatability and reproducibility across runs,
+  operators and sites; RNA input and tumour-content limits; FFPE age.
+- **P3.8 Prospective validation and clinical utility.** A prospective cohort or trial in which
+  the test result is recorded before surgery; utility needs a design where using the test
+  changes management and improves outcomes.
+- **P3.9 Regulatory and quality.** IVD software and assay under a quality system (ISO 13485 /
+  IEC 62304); listing with Hong Kong's Medical Device Division, and FDA or CE-IVDR if used
+  abroad. Until then the app stays research-use only.
+
+Not in Phase 3: changing Model A v1, or calling anything here clinical before P3.6–P3.8.
+
+---
+
 ## LATER
 
 - **Cell-line module–drug associations** (DepMap / GDSC / PRISM), deferred from O11.
