@@ -245,6 +245,12 @@ estimate (τ from 2–3 studies), and starves the calibrator. Goal: a model trai
   rebuild on the larger data is a separate, declared option.
 - **P2.5 Final test (once):** the frozen model on BrighTNess (arm C first, TNBC hypothesis
   primary there) and GSE41998, with a protocol committed before unlocking.
+- **P2.1 done:** 2,117 patients, 14 cohorts, 5 platforms (`docs/reports/P2_cohorts.md`).
+- **P2.3 done** (`docs/P2_development_protocol.md`, `docs/reports/P2_development.md`):
+  module hypothesis NOT SUPPORTED with 8× the data — C1 0.676 vs C2 0.676, Δ +0.000
+  [−0.012, +0.012], p = 0.07. Subtype-specific slopes add nothing (C3 +0.002); the TNBC lead
+  does not replicate (TNBC C4 vs C3 −0.026 [−0.048, −0.005]). **C1 chosen** by the pre-declared
+  rule. Between-cohort calibration SD τ = 0.77 (was 1.7–1.9 with 4 cohorts).
 - Honesty rule: Phase 2 can make the model better and the test more powerful; it cannot make
   a hypothesis true. If the locked tests are negative, that is the result.
 
