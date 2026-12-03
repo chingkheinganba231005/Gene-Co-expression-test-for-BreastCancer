@@ -1,0 +1,117 @@
+# O5: consensus WGCNA for one fold, exactly as in docs/O5_network_protocol.md.
+# Input : <fold_dir>/genes.tsv and <fold_dir>/<GSE>.tsv.gz (samples x genes, per-gene ranks
+#         across samples => Pearson on these is Spearman).
+# Output: <fold_dir>/result/{modules,kme,hubs,soft_threshold,eigengenes_<GSE>,run_info}.tsv
+# Usage : Rscript consensus_wgcna.R <fold_dir> [n_bootstrap]
+
+suppressPackageStartupMessages(library(WGCNA))
+options(stringsAsFactors = FALSE)
+allowWGCNAThreads(4)
+
+args <- commandArgs(trailingOnly = TRUE)
+fold_dir <- args[1]
+n_boot <- if (length(args) > 1) as.integer(args[2]) else 0L
+out <- file.path(fold_dir, "result")
+dir.create(out, showWarnings = FALSE)
+
+genes <- read.delim(file.path(fold_dir, "genes.tsv"))$ensembl_gene_id
+files <- sort(list.files(fold_dir, pattern = "^GSE.*\\.tsv\\.gz$", full.names = TRUE))
+sets <- sub("\\.tsv\\.gz$", "", basename(files))
+read_set <- function(f) {
+  m <- read.delim(gzfile(f), row.names = 1, check.names = FALSE)
+  as.matrix(m[, genes])
+}
+multiExpr <- setNames(lapply(files, function(f) list(data = read_set(f))), sets)
+
+# ---- soft threshold per study (signed, R^2 >= 0.80, else 12)
+pick_power <- function(x) {
+  sft <- pickSoftThreshold(x, powerVector = 1:20, networkType = "signed", nBreaks = 10,
+                           corFnc = cor, verbose = 0)
+  fi <- sft$fitIndices
+  fi$signed_R2 <- -sign(fi$slope) * fi$SFT.R.sq
+  p <- fi$Power[which(fi$signed_R2 >= 0.80)[1]]
+  list(power = if (is.na(p)) 12 else p, reached = !is.na(p), table = fi)
+}
+pw <- lapply(multiExpr, function(s) pick_power(s$data))
+sft_tab <- do.call(rbind, lapply(names(pw), function(s) cbind(study = s, pw[[s]]$table)))
+write.table(sft_tab, file.path(out, "soft_threshold.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+powers <- sapply(pw, `[[`, "power")
+
+run_consensus <- function(mexpr, seed = 12345) {
+  blockwiseConsensusModules(
+    mexpr, power = powers, networkType = "signed", TOMType = "signed", corType = "pearson",
+    maxBlockSize = length(genes) + 1000,
+    networkCalibration = "single quantile", calibrationQuantile = 0.95, consensusQuantile = 0,
+    deepSplit = 2, minModuleSize = 30, pamRespectsDendro = FALSE,
+    mergeCutHeight = 0.25, mergeConsensusQuantile = 0,
+    minCoreKME = 0.5, minCoreKMESize = 30 / 3, minKMEtoStay = 0.2, reassignThresholdPS = 1e-4,
+    numericLabels = TRUE, saveTOMs = FALSE, randomSeed = seed, verbose = 0)
+}
+net <- run_consensus(multiExpr)
+labels <- net$colors
+names(labels) <- genes
+write.table(data.frame(ensembl_gene_id = genes, module = labels),
+            file.path(out, "modules.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+
+# ---- eigengenes and kME per study; consensus kME = minimum across studies
+kme_list <- list()
+for (s in sets) {
+  me <- net$multiMEs[[s]]$data
+  write.table(cbind(sample = rownames(multiExpr[[s]]$data), me),
+              file.path(out, paste0("eigengenes_", s, ".tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
+  kme_list[[s]] <- cor(multiExpr[[s]]$data, me, use = "p")   # Pearson on ranks = Spearman
+}
+mods <- setdiff(sort(unique(labels)), 0)
+kme <- data.frame(ensembl_gene_id = genes, module = labels)
+for (s in sets) {
+  own <- sapply(seq_along(genes), function(i)
+    if (labels[i] == 0) NA else kme_list[[s]][i, paste0("ME", labels[i])])
+  kme[[paste0("kME_", s)]] <- own
+}
+kme$kME_consensus <- apply(kme[, paste0("kME_", sets), drop = FALSE], 1, min)
+write.table(kme, file.path(out, "kme.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+
+hubs <- do.call(rbind, lapply(mods, function(m) {
+  k <- kme[kme$module == m & !is.na(kme$kME_consensus) & kme$kME_consensus >= 0.5, ]
+  k <- k[order(-k$kME_consensus), ]
+  head(k[, c("ensembl_gene_id", "module", "kME_consensus")], min(25, nrow(k)))
+}))
+write.table(hubs, file.path(out, "hubs.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+
+# ---- optional bootstrap stability (final network only)
+if (n_boot > 0) {
+  set.seed(2026)
+  jac <- matrix(NA, n_boot, length(mods), dimnames = list(NULL, paste0("M", mods)))
+  for (b in seq_len(n_boot)) {
+    boot <- lapply(multiExpr, function(s) {
+      idx <- sample(nrow(s$data), replace = TRUE)
+      d <- s$data[idx, ]
+      list(data = apply(d, 2, rank))  # re-rank per gene across the resampled samples
+    })
+    nb <- run_consensus(boot, seed = 12345 + b)$colors
+    for (j in seq_along(mods)) {
+      ref <- labels == mods[j]
+      best <- 0
+      for (m2 in setdiff(unique(nb), 0)) {
+        q <- nb == m2
+        best <- max(best, sum(ref & q) / sum(ref | q))
+      }
+      jac[b, j] <- best
+    }
+  }
+  stab <- data.frame(module = mods, median_jaccard = apply(jac, 2, median),
+                     q25 = apply(jac, 2, quantile, 0.25), unstable = apply(jac, 2, median) < 0.5)
+  write.table(stab, file.path(out, "stability.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+}
+
+info <- data.frame(
+  key = c("R", "WGCNA", "dynamicTreeCut", "fastcluster", "studies", "powers", "power_R2_reached",
+          "n_genes", "n_modules", "n_grey", "n_bootstrap"),
+  value = c(R.version.string, as.character(packageVersion("WGCNA")),
+            as.character(packageVersion("dynamicTreeCut")), as.character(packageVersion("fastcluster")),
+            paste(sets, collapse = ","), paste(powers, collapse = ","),
+            paste(sapply(pw, `[[`, "reached"), collapse = ","),
+            length(genes), length(mods), sum(labels == 0), n_boot))
+write.table(info, file.path(out, "run_info.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+print(info)
+print(table(labels))
