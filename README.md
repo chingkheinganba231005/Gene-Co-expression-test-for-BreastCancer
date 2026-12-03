@@ -112,7 +112,8 @@ locked cohorts.
 | External microarray validation | done |
 | Uncertainty and abstention | done |
 | Phase 2: 2,117 patients, 14 cohorts | done (model chosen) |
-| Freeze and one-time locked test | next |
+| Freeze (Model A v1, model card) | done |
+| One-time locked test | protocol committed, not yet run |
 | Drug-evidence layer, app | planned |
 
 Development performance (leave-one-cohort-out, 2,117 patients): AUROC ≈ 0.68 within

@@ -271,6 +271,13 @@ estimate (τ from 2–3 studies), and starves the calibrator. Goal: a model trai
 ### O12. Freeze
 Versioned artifact bundle, model card (cohorts, per-study and per-subtype performance,
 limitations), stable feature-extractor interface.
+- **Done:** `frozen/model_A_v1/C1.json` (deployed) and `C2.json` (secondary module test), model
+  card `docs/model_card_A_v1.md`, single-sample scorer `src/coexpr/phase2/scorer.py` (RNA-seq
+  counts, RNA-seq log2, microarray log2). The scorer reproduces the training features exactly
+  for counts and microarray input (log2 path within 0.002).
+- **Locked-test protocol committed** (`docs/P2_locked_test_protocol.md`) and script written
+  (`src/coexpr/phase2/locked_test.py`, `--curate` then `--evaluate`). Not yet run: waiting for
+  the go-ahead, because it can be run only once.
 
 ---
 
