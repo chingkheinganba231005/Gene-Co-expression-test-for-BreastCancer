@@ -25,7 +25,7 @@ def main() -> None:
     hubs = pd.read_csv(O5 / "all/result/hubs.tsv", sep="\t")
     folds = sorted(p.name for p in O5.glob("lodo_*") if (p / "result/modules.tsv").exists())
 
-    rows, conc = [], {}
+    rows, conc, cont = [], {}, {}
     for f in ["all", *folds]:
         m, info = load(f)
         rows.append({"fold": f, "studies": info["studies"], "powers": info["powers"],
@@ -41,6 +41,9 @@ def main() -> None:
             best[mod] = max((len(a & set(mm.index[mm == k])) / len(a | set(mm.index[mm == k]))
                              for k in set(mm) - {0}), default=0.0) if a else float("nan")
         conc[f] = best
+        ct = pd.crosstab(fm, mm)
+        nz = ct.drop(columns=0, errors="ignore")
+        cont[f] = (nz.max(axis=1) / ct.sum(axis=1)).drop(index=0, errors="ignore")
     summary = pd.DataFrame(rows)
     c = pd.DataFrame(conc)
     c.index.name = "final_module"
@@ -49,6 +52,10 @@ def main() -> None:
     c["size"] = final.value_counts().reindex(c.index)
     c["top_hubs"] = [", ".join(sym.reindex(hubs[hubs.module == k].ensembl_gene_id.head(6)).fillna("?"))
                      for k in c.index]
+    k = pd.DataFrame(cont)
+    k.index.name = "final_module"
+    k["median"] = k.median(axis=1)
+    k["min"] = k.drop(columns="median").min(axis=1)
     stab = O5 / "all/result/stability.tsv"
     stab_md = pd.read_csv(stab, sep="\t").round(3).to_markdown(index=False) if stab.exists() else "_not run yet_"
     out = ROOT / "docs/reports/O5_network.md"
@@ -64,6 +71,15 @@ Best Jaccard overlap of each final-network module with any module of each LODO n
 (shared genes only). High values mean the module is rediscovered when a study is left out.
 
 {c.round(2).to_markdown()}
+
+## Module containment across LODO folds
+Share of a final module's genes that fall into ONE module of the LODO network. Unlike Jaccard,
+this is not penalized when a fold merges several final modules (coarser granularity).
+
+{k.round(2).to_markdown()}
+
+Summary: median containment {k['median'].median():.2f}; median Jaccard {c['median'].median():.2f};
+modules per fold {summary.modules.tolist()}.
 
 ## Bootstrap stability of the final network
 {stab_md}
