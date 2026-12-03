@@ -32,6 +32,9 @@ became development data after P2.5)
   patient-weighted over cohorts with ≥ 10 patients in each class. Pass: estimate ≥ 0.85 and
   bootstrap 95% CI lower bound ≥ 0.80 (2,000; resampled within cohort × class).
 - **T2 (ER):** ESR1 level, HR+/HER2− vs TNBC, same metric. Pass: ≥ 0.90 and lower bound ≥ 0.85.
+- Circularity rule (added before any statistic was computed): HER2 status that was itself derived
+  from ERBB2 RNA is not used for T1 or the HER2 subtype check — GSE22093 (HER2 from an ERBB2
+  expression call) and GSE16446 (ERBB2 expression fallback when FISH is missing) are left out of T1.
 - PGR (same contrast as T2) reported without a target.
 - **Consequence:** a marker that fails its target is shown as a level only, with no subtype
   check. AR, CD274 and TACSTD2 are always level only.
