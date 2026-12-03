@@ -222,6 +222,21 @@ limitations), stable feature-extractor interface.
 6. Evidence-tiered drug context with availability filter (labeled hypothesis-generating).
 7. Report with QC caveats and research-use disclaimer.
 
+**Design brief (project owner, 2026-12-03).** The app must feel like a native macOS / iOS
+application, not a website or a typical generated web app.
+- Native look: window chrome with a sidebar, translucent (vibrancy) panels, system font
+  stack (SF Pro / Inter fallback), large rounded corners, soft depth, light and dark mode.
+- Minimal: one primary action per screen, little text, few buttons; details are revealed on
+  demand (sheets, popovers), never all at once.
+- Motion: spring-based transitions and press feedback on every control (Apple-like easing);
+  2D and 3D visuals with purpose, e.g. a 3D co-expression network of the patient's modules,
+  an animated probability dial whose band is the Venn–Abers interval, and a calm
+  "withheld" state that shows why. Respect reduced-motion settings.
+- Motion never hides uncertainty: the interval, the withheld reason and the research-use
+  notice stay visible on the result screen.
+- Delivery: built with web technology so it runs anywhere, and packageable as a desktop app
+  (e.g. Tauri) so it opens as a real Mac/Windows application. Decide at the start of ONLINE.
+
 ---
 
 ## LATER
