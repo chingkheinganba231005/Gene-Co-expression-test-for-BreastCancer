@@ -290,6 +290,10 @@ def write_report(Co, P, S, T, a) -> None:
           f"Combined (patient-weighted): Δ_comb = {f(P['delta_comb'], P['ci_low'], P['ci_high'])} "
           f"(bootstrap 95% CI, {a.n_boot} reps); conditional permutation p = {P['p_perm']:.4f} "
           f"(B = {P['n_perm']}; null mean {P['perm_mean']:+.3f}, 95th pct {P['perm_95pct']:+.3f}).", "",
+          "Reading the two tests together: the permutation null is centred below 0 because R2 with "
+          "permuted hub scores is R1 plus uninformative features, which costs discrimination. A small "
+          "permutation p therefore says the hub scores carry more than noise; the bootstrap CI asks "
+          "whether R2 beats R1 itself, and it does not exclude 0. Both are required by the rule.", "",
           "## Cohorts and gene coverage", "", Co.to_markdown(index=False), "",
           "## Secondary analyses (estimates; no tests)", "",
           S.round(3).to_markdown(index=False), "",

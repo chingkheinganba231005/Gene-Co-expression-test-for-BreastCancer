@@ -13,7 +13,9 @@ Protocol: `docs/O10b_microarray_protocol.md` (pre-declared, committed before any
 | R2 AUROC within strata | 0.736 | 0.686 |
 | Δ | +0.031 | -0.011 |
 
-Combined (patient-weighted): Δ_comb = +0.013 [-0.004, +0.044] (bootstrap 95% CI, 20 reps); conditional permutation p = 0.3333 (B = 2; null mean -0.028, 95th pct -0.024).
+Combined (patient-weighted): Δ_comb = +0.013 [-0.015, +0.045] (bootstrap 95% CI, 2000 reps); conditional permutation p = 0.0050 (B = 200; null mean -0.024, 95th pct -0.008).
+
+Reading the two tests together: the permutation null is centred below 0 because R2 with permuted hub scores is R1 plus uninformative features, which costs discrimination. A small permutation p therefore says the hub scores carry more than noise; the bootstrap CI asks whether R2 beats R1 itself, and it does not exclude 0. Both are required by the rule.
 
 ## Cohorts and gene coverage
 
@@ -27,10 +29,10 @@ Combined (patient-weighted): Δ_comb = +0.013 [-0.004, +0.044] (bootstrap 95% CI
 
 | analysis                                                               |   n |    R1 |    R2 |   delta |   ci_low |   ci_high |
 |:-----------------------------------------------------------------------|----:|------:|------:|--------:|---------:|----------:|
-| I-SPY2 all arms                                                        | 987 | 0.692 | 0.702 |   0.01  |   -0.02  |     0.027 |
-| GSE25066 TNBC only                                                     | 170 | 0.49  | 0.573 |   0.083 |    0.015 |     0.162 |
-| I-SPY2 TNBC only                                                       |  85 | 0.533 | 0.678 |   0.145 |    0.055 |     0.281 |
-| I-SPY2 all arms TNBC only                                              | 363 | 0.636 | 0.626 |  -0.01  |   -0.043 |     0.017 |
+| I-SPY2 all arms                                                        | 987 | 0.692 | 0.702 |   0.01  |   -0.009 |     0.031 |
+| GSE25066 TNBC only                                                     | 170 | 0.49  | 0.573 |   0.083 |   -0.039 |     0.164 |
+| I-SPY2 TNBC only                                                       |  85 | 0.533 | 0.678 |   0.145 |    0.018 |     0.287 |
+| I-SPY2 all arms TNBC only                                              | 363 | 0.636 | 0.626 |  -0.01  |   -0.047 |     0.031 |
 | GSE25066 frozen O8 deployment models (cohort z-scored features)        | 465 | 0.628 | 0.675 |   0.047 |  nan     |   nan     |
 | I-SPY2 frozen O8 deployment models (cohort z-scored features)          | 371 | 0.706 | 0.653 |  -0.053 |  nan     |   nan     |
 | I-SPY2 all arms frozen O8 deployment models (cohort z-scored features) | 987 | 0.704 | 0.663 |  -0.041 |  nan     |   nan     |

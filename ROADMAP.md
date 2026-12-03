@@ -193,6 +193,16 @@ FDR) used to *label* modules. Features remain module scores, not pathway gene se
 - Calibration intercept differs strongly between studies (≈ −0.9 to +1.2): outcome rates are
   not transportable without a study term → O9 must address it.
 - Coherence is lower in QC-failed samples (median 0.078 vs 0.182) → usable for O9 abstention.
+
+**O10b results** (`docs/O10b_microarray_protocol.md`, `docs/reports/O10b_microarray.md`):
+- [x] **NOT SUPPORTED** in GSE25066 (n = 465) + I-SPY2 treatment-rule arms (n = 371), models refitted
+      by repeated 5-fold CV on frozen module definitions. Δ: GSE25066 +0.031 (R1 0.704 → R2 0.736),
+      I-SPY2 −0.011 (0.697 → 0.686); combined +0.013 [−0.015, +0.045]; permutation p = 0.005
+      (B = 200). The hub scores carry more than noise (null mean −0.024) but do not clearly beat R1.
+- Secondary: TNBC only +0.083 (GSE25066), +0.145 [0.018, 0.287] (I-SPY2, n = 85), but −0.010 in
+      all I-SPY2 arms (n = 363). The TNBC signal is a hypothesis for a future pre-declared test.
+- Diagnostic: in GSE25066 TNBC the immune score carries no signal (AUROC 0.50; each of its 15
+      genes on the array 0.45–0.55), unlike every other cohort (0.36–0.38), so R1 is weak there.
 - To decide at O12: use the E1 tuning criterion for the deployment fit (better discrimination
   and calibration) — requires its own pre-declared amendment.
 
