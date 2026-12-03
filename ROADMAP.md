@@ -66,8 +66,10 @@ Checksums, count integrity, exact column↔GSM matching, sample filters with rea
   within-sample ranks on the fixed universe. *Decided by pre-declared rule*
   (`docs/reports/O4_representation.md`): count ranks had a lower batch gap but lost
   biological (subtype) signal. BrighTNess treated as length-normalized (length bias + Sailfish/TPM provenance).
-- [ ] Candidate: single-sample removal of the residual rank–length trend (protocol effect),
-      adopted only if it passes the same rule.
+- [x] Single-sample removal of the residual rank–length trend: **adopted** by the same rule.
+      Bootstrap: batch gap essentially unchanged; small, consistent gain in within-study
+      subtype signal. Final online representation: length-normalize → per-sample length-trend
+      removal → within-sample ranks (`data/curation/representation_A.txt`).
 
 ### O5. Consensus co-expression network (inside each LODO fold)
 - Per-study Spearman correlation → soft threshold (scale-free fit) → signed TOM;

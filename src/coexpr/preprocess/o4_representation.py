@@ -13,7 +13,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .representation import length_normalize, load_lengths, log2_to_linear
+from .representation import (length_bins, length_normalize, load_lengths, log2_to_linear,
+                             remove_length_trend)
 
 ROOT = Path(__file__).resolve().parents[3]
 CUR = ROOT / "data/curation"
@@ -42,6 +43,31 @@ def gaps(c: np.ndarray, study: np.ndarray, subtype: np.ndarray) -> dict:
             "knn10_study_purity": (study[nn] == study[:, None]).mean()}
 
 
+def bootstrap_diff(ca: np.ndarray, cb: np.ndarray, study: np.ndarray, subtype: np.ndarray,
+                   n_boot: int = 500, seed: int = 0) -> pd.DataFrame:
+    """Paired bootstrap (patients resampled within study) of gap differences b - a."""
+    rng = np.random.default_rng(seed)
+    groups = [np.where(study == k)[0] for k in np.unique(study)]
+
+    def g(c, idx):
+        cc, a, b = c[np.ix_(idx, idx)], study[idx], subtype[idx]
+        off = ~np.eye(len(idx), dtype=bool) & (idx[:, None] != idx[None, :])
+        ss, cs = (a[:, None] == a[None, :]) & off, a[:, None] != a[None, :]
+        kt = b != "unknown"
+        st = ss & (b[:, None] == b[None, :]) & kt[:, None] & kt[None, :]
+        dt = ss & (b[:, None] != b[None, :]) & kt[:, None] & kt[None, :]
+        bg, sg = cc[ss].mean() - cc[cs].mean(), cc[st].mean() - cc[dt].mean()
+        return bg, sg, sg / bg
+    d = []
+    for _ in range(n_boot):
+        idx = np.concatenate([rng.choice(gi, len(gi), replace=True) for gi in groups])
+        d.append(np.subtract(g(cb, idx), g(ca, idx)))
+    d = np.array(d)
+    return pd.DataFrame({"mean": d.mean(0), "ci_low": np.percentile(d, 2.5, 0),
+                         "ci_high": np.percentile(d, 97.5, 0)},
+                        index=["batch_gap", "subtype_gap_within_study", "biology_to_batch_ratio"])
+
+
 def main() -> None:
     s = pd.read_csv(CUR / "samples_A.tsv", sep="\t")
     universe = pd.read_csv(CUR / "gene_universe_A.tsv", sep="\t").ensembl_gene_id.tolist()
@@ -49,7 +75,8 @@ def main() -> None:
     loglen = np.log10(lengths)
     train = s[(s.role == "train") & s.include]
 
-    reps = {"counts": [], "length_normalized": []}
+    reps = {"counts": [], "length_normalized": [], "length_trend_removed": []}
+    edges = length_bins(lengths)
     meta = []
     length_bias = []
     for gse, grp in train.groupby("gse"):
@@ -58,17 +85,20 @@ def main() -> None:
         tpm = length_normalize(x, lengths)
         reps["counts"].append(x)
         reps["length_normalized"].append(tpm)
+        ltr = remove_length_trend(tpm, lengths, edges)
+        reps["length_trend_removed"].append(ltr)
         meta.append(grp.set_index("gsm").loc[x.columns, ["gse", "subtype"]])
-        for name, m in (("counts", x), ("length_normalized", tpm)):
+        for name, m in (("counts", x), ("length_normalized", tpm), ("length_trend_removed", ltr)):
             med_rank = m.rank(axis=0).median(axis=1)
             length_bias.append({"gse": gse, "representation": name,
                                 "spearman(median_rank, log_length)": med_rank.corr(loglen, method="spearman")})
     meta = pd.concat(meta)
     study, subtype = meta.gse.to_numpy(), meta.subtype.to_numpy()
 
-    results = {}
+    results, mats = {}, {}
     for name, parts in reps.items():
-        results[name] = gaps(spearman_matrix(pd.concat(parts, axis=1)), study, subtype)
+        mats[name] = spearman_matrix(pd.concat(parts, axis=1))
+        results[name] = gaps(mats[name], study, subtype)
     res = pd.DataFrame(results).T
     lb = pd.DataFrame(length_bias).pivot(index="gse", columns="representation",
                                          values="spearman(median_rank, log_length)")
@@ -78,6 +108,14 @@ def main() -> None:
     other = "length_normalized" if lower == "counts" else "counts"
     keeps_biology = res.loc[lower, "subtype_gap_within_study"] >= 0.8 * res.loc[other, "subtype_gap_within_study"]
     choice = lower if keeps_biology else other
+    # step 2 (pre-declared 2026-12-03): candidate 3 replaces the step-1 choice only if it has a
+    # lower batch gap AND keeps >= 80% of the step-1 choice's within-study subtype gap
+    c3 = res.loc["length_trend_removed"]
+    c3_lower_batch = c3.batch_gap < res.loc[choice, "batch_gap"]
+    c3_keeps_bio = c3.subtype_gap_within_study >= 0.8 * res.loc[choice, "subtype_gap_within_study"]
+    step1 = choice
+    if c3_lower_batch and c3_keeps_bio:
+        choice = "length_trend_removed"
 
     # BrighTNess scale identification (no labels, no tuning)
     bt = s[(s.gse == "GSE164458") & s.include]
@@ -105,6 +143,10 @@ def main() -> None:
                     f"length-normalized {rng['length_normalized'][0]:.3f}-{rng['length_normalized'][1]:.3f}. "
                     "Consistent with provenance: GEO processing notes name Sailfish, which reports TPM.")
     ratio = (res.subtype_gap_within_study / res.batch_gap).round(3)
+    boot = bootstrap_diff(mats[step1], mats["length_trend_removed"], study, subtype)
+    step2 = (f"Step 2 (candidate 3, single-sample rank–length trend removal vs `{step1}`): "
+             f"lower batch gap: {bool(c3_lower_batch)}; keeps ≥80% subtype gap: {bool(c3_keeps_bio)} "
+             f"→ {'ADOPTED' if choice == 'length_trend_removed' else 'not adopted'}.")
 
     out = ROOT / "docs/reports/O4_representation.md"
     out.write_text(f"""# O4 — expression representation for within-sample ranking
@@ -116,7 +158,19 @@ no outcome labels used. Gene universe: {len(universe)} genes.
 ## Batch vs biology
 {res.round(4).to_markdown()}
 
-**Decision: `{choice}`** (lower batch gap: `{lower}`; biology guardrail {'passed' if keeps_biology else 'failed'}).
+Step 1 (counts vs length-normalized): `{step1}` (lower batch gap: `{lower}`; biology guardrail {'passed' if keeps_biology else 'failed'}).
+
+{step2}
+
+**Decision: `{choice}`**
+
+Supporting paired bootstrap (500 resamples of patients within study; not part of the rule),
+difference `length_trend_removed` − `{step1}`:
+
+{boot.round(4).to_markdown()}
+
+Interpretation: the batch gap barely changes (CI touches 0); the gain is a small but consistent
+increase in within-study biological (subtype) signal, i.e. a better biology-to-batch ratio.
 
 Supporting (not part of the rule): biology-to-batch ratio (subtype gap / batch gap):
 {ratio.to_dict()}. Count ranks are dominated by gene length, a property shared by all samples,
@@ -142,6 +196,7 @@ BrighTNess log2 values are treated as **{bt_is}** expression ({bt_basis}) Conver
 frozen Ensembl 116 gene lengths (per-sample constants do not affect within-sample ranks).
 """)
     print(out.read_text())
+    (CUR / "representation_A.txt").write_text(choice + "\n")  # consumed by downstream steps
 
 
 if __name__ == "__main__":
