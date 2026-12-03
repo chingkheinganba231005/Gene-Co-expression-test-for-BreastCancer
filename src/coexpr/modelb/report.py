@@ -83,6 +83,11 @@ def main() -> None:
                "Model B stays a development result until a cohort with longer follow-up is available "
                "(METABRIC itself is that cohort, so it is kept locked for a future, better-powered "
                "candidate rather than spent now).", ""]
+    if b2_txt != "not run" and not b2:
+        md += ["## Network modules (B2)", "",
+               "Adding the stable network-v2 modules (immune M1, cell cycle M3, interferon M8) made the model "
+               "worse in both directions (intervals below zero): extra, largely redundant inputs cost more in "
+               "estimation noise than they add in signal with this many events. Modules are not used in Model B.", ""]
     (ROOT / "docs/reports/MB_development.md").write_text("\n".join(md) + "\n")
     print("\n".join(md[-12:]))
 

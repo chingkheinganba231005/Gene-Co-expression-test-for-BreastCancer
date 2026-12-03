@@ -109,7 +109,13 @@ def main() -> None:
                "accepted over V0. The protocol says the chosen model is the last accepted step; this is read as "
                "\"the last candidate whose own rule passed\", so V2 (which contains the V1 treatment block) is "
                "frozen. A strict sequential reading — stop at the first rejected step — would freeze V0. Both "
-               "readings are reported here; V0 predictions stay in the tables above for comparison.", ""]
+               "readings are reported here; V0 predictions stay in the tables above for comparison. "
+               f"Direct check, V2 − V0 overall: {Dx.loc['V2 - V0, overall', 'estimate']:+.4f} "
+               f"[{Dx.loc['V2 - V0, overall', 'ci_low']:+.4f}, {Dx.loc['V2 - V0, overall', 'ci_high']:+.4f}].", ""]
+    if has_v3 and not ok3:
+        md += ["V3 note. The three stable modules are immune (M1), cell cycle (M3) and interferon (M8). M1 and M3 "
+               "are near-copies of the immune and proliferation scores already in the model, so V3 adds little "
+               "beyond them (see `docs/reports/P3_network.md`).", ""]
     (ROOT / "docs" / "reports" / "P3_model.md").write_text("\n".join(md))
     print(D.round(4).to_string()); print(sub.round(4)); print(coh.round(3)); print(T.round(3).to_string())
 

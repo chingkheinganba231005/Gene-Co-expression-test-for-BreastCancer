@@ -41,13 +41,15 @@ The 5-year time-dependent AUC is **not estimable** by the Amendment 1 rule (fewe
 |:--------|:-------|:--------|---------:|------:|----------:|--------------:|---------:|
 | SCANB   | TCGA   | B0      |     0.03 | 0.636 |     0.588 |         0.631 |    0.711 |
 | SCANB   | TCGA   | B1      |     0.1  | 0.652 |     0.609 |         0.674 |    0.622 |
+| SCANB   | TCGA   | B2      |     0.3  | 0.635 |     0.611 |         0.657 |    0.584 |
 | TCGA    | SCANB  | B0      |     0.03 | 0.626 |     0.668 |         0.61  |    0.695 |
 | TCGA    | SCANB  | B1      |     0.3  | 0.618 |     0.698 |         0.592 |    0.707 |
+| TCGA    | SCANB  | B2      |     0.1  | 0.608 |     0.692 |         0.579 |    0.707 |
 
 ## Decision rule (B4)
 
 - B1 − B0 (CI must be above 0 in both directions): train SCANB → test TCGA: +0.017 [-0.023, +0.057]; train TCGA → test SCANB: -0.008 [-0.031, +0.016] → **not accepted**
-- B2 − B1: not run → **not accepted**
+- B2 − B1: train SCANB → test TCGA: -0.017 [-0.034, -0.001]; train TCGA → test SCANB: -0.010 [-0.020, -0.001] → **not accepted**
 - **Chosen: B0 (no expression model accepted).**
 
 ## What this means
@@ -55,4 +57,8 @@ The 5-year time-dependent AUC is **not estimable** by the Amendment 1 rule (fewe
 Gene-expression signatures (proliferation, immune, ER, HER2 amplicon) did not add to stage, nodes, grade, age and treatment in a way that replicated across the two cohorts. The point estimates disagree in sign (SCAN-B-trained model gains on TCGA; TCGA-trained model loses on SCAN-B), and both intervals cover zero. Short follow-up (median about 2 years among event-free patients) and few events (TCGA 91) limit power: the intervals are about ±0.03 to ±0.04 wide, so a true gain of the size reported for commercial signatures (about +0.02 to +0.03 over clinical factors) cannot be ruled in or out here.
 
 By the protocol, no expression model goes to the locked test; **METABRIC is not opened**. Model B stays a development result until a cohort with longer follow-up is available (METABRIC itself is that cohort, so it is kept locked for a future, better-powered candidate rather than spent now).
+
+## Network modules (B2)
+
+Adding the stable network-v2 modules (immune M1, cell cycle M3, interferon M8) made the model worse in both directions (intervals below zero): extra, largely redundant inputs cost more in estimation noise than they add in signal with this many events. Modules are not used in Model B.
 
