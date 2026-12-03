@@ -117,11 +117,26 @@ FDR) used to *label* modules. Features remain module scores, not pathway gene se
     detector for pipeline mismatch; the online path should state the expected quantification
     pipeline (or start from FASTQ); the GSE163882 scaling ablation must be read with this offset in mind.
 
-### O8. Models
+### O8. Models — *done* (`docs/O8_model_protocol.md`, report `docs/reports/O8_models.md`)
 - Primary: L2 / elastic-net logistic regression; subtype as covariate; nested tuning.
 - Comparison: constrained XGBoost (depth ≤ 2, strong regularization).
 - Explanations: exact linear attributions (coef × centred feature) / TreeSHAP, reported at
   module-cluster level where features are correlated.
+- [x] Nested LODO fits for R1–R3 × {elastic net, XGBoost}; deployment fits on all 4 studies;
+      out-of-fold predictions stored (no real-label metric computed yet — that is O10).
+- [x] Leak check passed: labels permuted within study × subtype → AUROC within study × subtype
+      0.50 (enet) / 0.49 (XGBoost).
+- Findings to carry into O10:
+  - **The pre-registered primary metric is biased under the null.** Within-subtype AUROC on
+    pooled LODO predictions is 0.39–0.40 on permuted labels (pooled leave-out bias: no study
+    term, so held-out studies with high residual-disease rates get low predictions). O10 must
+    use a metric whose null is 0.5 (within study × subtype) or a permutation-calibrated test.
+  - Tuning often chooses heavy shrinkage; in one fold (held-out GSE240671) R2/R3 shrink to the
+    intercept. Coefficients are small; subtype dominates the explanations.
+  - Module signs agree across folds where modules match: immune (M1) and proliferation (M2)
+    → pCR; EMT/CAF (M6), vascular (M3) → residual disease. Many fold modules do not match the
+    final network (large `unmatched module` share in the explanations) — module instability
+    across folds limits per-module interpretation.
 
 ### O9. Uncertainty & abstention
 - Venn–Abers predictors → calibrated probability intervals.

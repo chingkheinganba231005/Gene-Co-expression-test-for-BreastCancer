@@ -73,8 +73,15 @@ dominated by subtype, which no permutation changes). The check now reports three
 permuted labels:
 - **within study × subtype** (patient-weighted mean over strata with both classes) — the
   leak test proper; expected 0.5;
-- **within subtype**, pooled across studies — the form of the O10 primary metric; its excess
-  over 0.5 measures how much study differences in outcome rate can inflate that metric through
-  batch-sensitive features, and is carried into the O10 protocol as its permutation null;
+- **within subtype**, pooled across studies — the form of the O10 primary metric; its distance
+  from 0.5 measures how much study differences in outcome rate bias that metric, and is carried
+  into the O10 protocol as its permutation null;
 - pooled — for reference only.
 Permutation predictions are stored (`permutation_predictions.tsv.gz`).
+
+**Result (recorded after the rerun).** Within study × subtype: 0.50 (elastic net) and 0.49
+(XGBoost) — no leak. Within subtype pooled across studies: 0.39 / 0.40, i.e. biased *below* 0.5
+(the amendment text above originally guessed "above"; corrected). Mechanism: with no study term,
+a held-out study with a high residual-disease rate is predicted by a model trained on studies
+with a lower rate, so pooled out-of-fold predictions are anti-correlated with study outcome
+rates (the known pooled leave-out bias). This bears directly on the O10 primary metric.

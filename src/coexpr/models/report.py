@@ -148,8 +148,11 @@ def write_report(folds, fits_info, tunes: pd.DataFrame, perm: pd.DataFrame) -> N
     md += ["## Leak check: labels permuted within study × subtype (R3, full nested pipeline)", "",
            "Protocol Amendment 1. **Within study × subtype** is the leak test (expected 0.5). "
            "**Within subtype** (pooled across studies, the form of the O10 primary metric) and "
-           "**pooled** keep the subtype and study outcome-rate structure, so their null exceeds 0.5 "
-           "without any leak; the within-subtype value is the permutation null carried into O10.", "",
+           "**pooled** keep the subtype and study outcome-rate structure, so their null differs from 0.5 "
+           "without any leak. Within subtype it falls *below* 0.5: with no study term, a held-out study "
+           "with a high residual-disease rate is predicted by a model trained on lower-rate studies, so "
+           "pooled out-of-fold predictions are anti-correlated with study outcome rates. This value is "
+           "the permutation null carried into O10.", "",
            s_.T.to_markdown(), ""]
     (ROOT / "docs" / "reports" / "O8_models.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))

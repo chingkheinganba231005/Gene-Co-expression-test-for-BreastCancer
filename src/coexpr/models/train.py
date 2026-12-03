@@ -11,34 +11,26 @@ from __future__ import annotations
 
 import argparse
 import itertools
-import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.exceptions import ConvergenceWarning
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import log_loss, roc_auc_score
-from xgboost import XGBClassifier
 
 from coexpr.features.extract import FeatureDefinition
+from coexpr.models.fitted import SUBTYPE_DUMMIES, Fitted
 from coexpr.models.metrics import stratified_auroc
 
 ROOT = Path(__file__).resolve().parents[3]
 FEAT = ROOT / "data" / "processed" / "features"
 OUT = ROOT / "data" / "processed" / "models"
 STUDIES = ["GSE192341", "GSE240671", "GSE280902", "GSE341672"]
-SUBTYPE_DUMMIES = {"sub_HER2+": "HER2+", "sub_HR+/HER2-": "HR+/HER2-"}
-SUBTYPE_SCALE = 10.0
 K_PAIRS = 10
 MIN_CLASS = 5
 EN_GRID = [{"l1_ratio": a, "C": c} for a in (0.0, 0.5, 1.0) for c in np.logspace(-3, 2, 11)]
 XGB_GRID = [{"max_depth": d, "n_estimators": n} for d in (1, 2) for n in (50, 100, 200, 400)]
-XGB_FIXED = dict(objective="binary:logistic", tree_method="hist", learning_rate=0.05, subsample=0.8,
-                 colsample_bytree=0.8, min_child_weight=5, reg_lambda=5, random_state=2026, n_jobs=1,  # single thread: tiny data; threads only add overhead
-                 verbosity=0)
 RUNGS = ("R1", "R2", "R3")
 MODELS = ("enet", "xgb")
 
@@ -115,52 +107,6 @@ def design(fd: FoldData, gsm: pd.Index, rung: str, pairs: list[tuple[str, str]])
             ra, rb = fd.H.loc[gsm, a], fd.H.loc[gsm, b]
             X[f"pair|{a}|{b}"] = (ra > rb) + 0.5 * (ra == rb)
     return X
-
-
-class Fitted:
-    """Frozen preprocessing + model for one training set."""
-
-    def __init__(self, model: str, hp: dict, pairs: list):
-        self.model, self.hp, self.pairs = model, hp, pairs
-
-    def fit(self, X: pd.DataFrame, y: np.ndarray) -> "Fitted":
-        self.cols = list(X.columns)
-        self.mu = X.mean()
-        self.sd = X.std(ddof=0).replace(0, 1.0)
-        Z = self._z(X)
-        if self.model == "enet":
-            self.est = LogisticRegression(C=self.hp["C"], l1_ratio=self.hp["l1_ratio"], solver="saga",
-                                          max_iter=50000, tol=1e-6)
-            with warnings.catch_warnings(record=True) as w:
-                warnings.simplefilter("always", ConvergenceWarning)
-                self.est.fit(Z, y)
-            self.converged = not any(issubclass(x.category, ConvergenceWarning) for x in w)
-        else:
-            self.est = XGBClassifier(**XGB_FIXED, **self.hp).fit(Z, y)
-            self.converged = True
-        return self
-
-    def _z(self, X: pd.DataFrame) -> np.ndarray:
-        Z = (X[self.cols] - self.mu) / self.sd
-        for c in SUBTYPE_DUMMIES:
-            Z[c] = Z[c] * SUBTYPE_SCALE
-        return Z.to_numpy()
-
-    def predict(self, X: pd.DataFrame) -> np.ndarray:
-        return self.est.predict_proba(self._z(X))[:, 1]
-
-    def contributions(self, X: pd.DataFrame) -> pd.DataFrame:
-        Z = self._z(X)
-        if self.model == "enet":
-            C = Z * self.est.coef_[0]
-            base = np.full(len(Z), self.est.intercept_[0])
-        else:
-            from xgboost import DMatrix
-            raw = self.est.get_booster().predict(DMatrix(Z), pred_contribs=True)
-            C, base = raw[:, :-1], raw[:, -1]
-        out = pd.DataFrame(C, index=X.index, columns=self.cols)
-        out["baseline_logit"] = base
-        return out
 
 
 # ------------------------------------------------------------------ nested CV

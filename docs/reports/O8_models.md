@@ -9,19 +9,19 @@ Protocol: `docs/O8_model_protocol.md` (pre-declared). As declared, this report c
 | fold           | rung   |   n_features |   l1_ratio |         C |   nonzero | converged   |
 |:---------------|:-------|-------------:|-----------:|----------:|----------:|:------------|
 | lodo_GSE192341 | R1     |            4 |        0   | 100       |         4 | True        |
-| lodo_GSE240671 | R1     |            4 |        1   |   0.00316 |         1 | True        |
-| lodo_GSE280902 | R1     |            4 |        0.5 |   0.1     |         4 | True        |
-| lodo_GSE341672 | R1     |            4 |        0   |   0.01    |         4 | True        |
-| all            | R1     |            4 |        0   |   0.0316  |         4 | True        |
 | lodo_GSE192341 | R2     |           17 |        0   |   0.0316  |        17 | True        |
-| lodo_GSE240671 | R2     |           14 |        1   |   0.001   |         0 | True        |
-| lodo_GSE280902 | R2     |           16 |        0   |   0.01    |        16 | True        |
-| lodo_GSE341672 | R2     |            8 |        0   |   0.0316  |         8 | True        |
-| all            | R2     |           14 |        0   |   0.01    |        14 | True        |
 | lodo_GSE192341 | R3     |           40 |        1   |   0.1     |        12 | True        |
+| lodo_GSE240671 | R1     |            4 |        1   |   0.00316 |         1 | True        |
+| lodo_GSE240671 | R2     |           14 |        1   |   0.001   |         0 | True        |
 | lodo_GSE240671 | R3     |           34 |        0.5 |   0.001   |         0 | True        |
+| lodo_GSE280902 | R1     |            4 |        0.5 |   0.1     |         4 | True        |
+| lodo_GSE280902 | R2     |           16 |        0   |   0.01    |        16 | True        |
 | lodo_GSE280902 | R3     |           38 |        0   |   0.01    |        38 | True        |
+| lodo_GSE341672 | R1     |            4 |        0   |   0.01    |         4 | True        |
+| lodo_GSE341672 | R2     |            8 |        0   |   0.0316  |         8 | True        |
 | lodo_GSE341672 | R3     |           22 |        0   |   0.01    |        22 | True        |
+| all            | R1     |            4 |        0   |   0.0316  |         4 | True        |
+| all            | R2     |           14 |        0   |   0.01    |        14 | True        |
 | all            | R3     |           34 |        0   |   0.00316 |        34 | True        |
 
 ### XGBoost
@@ -29,19 +29,19 @@ Protocol: `docs/O8_model_protocol.md` (pre-declared). As declared, this report c
 | fold           | rung   |   n_features |   max_depth |   n_estimators |
 |:---------------|:-------|-------------:|------------:|---------------:|
 | lodo_GSE192341 | R1     |            4 |           1 |            100 |
-| lodo_GSE240671 | R1     |            4 |           1 |            100 |
-| lodo_GSE280902 | R1     |            4 |           1 |            100 |
-| lodo_GSE341672 | R1     |            4 |           2 |             50 |
-| all            | R1     |            4 |           2 |             50 |
 | lodo_GSE192341 | R2     |           17 |           1 |            100 |
-| lodo_GSE240671 | R2     |           14 |           1 |             50 |
-| lodo_GSE280902 | R2     |           16 |           1 |            100 |
-| lodo_GSE341672 | R2     |            8 |           2 |            100 |
-| all            | R2     |           14 |           2 |             50 |
 | lodo_GSE192341 | R3     |           40 |           1 |             50 |
+| lodo_GSE240671 | R1     |            4 |           1 |            100 |
+| lodo_GSE240671 | R2     |           14 |           1 |             50 |
 | lodo_GSE240671 | R3     |           34 |           1 |             50 |
+| lodo_GSE280902 | R1     |            4 |           1 |            100 |
+| lodo_GSE280902 | R2     |           16 |           1 |            100 |
 | lodo_GSE280902 | R3     |           38 |           1 |            100 |
+| lodo_GSE341672 | R1     |            4 |           2 |             50 |
+| lodo_GSE341672 | R2     |            8 |           2 |            100 |
 | lodo_GSE341672 | R3     |           22 |           1 |             50 |
+| all            | R1     |            4 |           2 |             50 |
+| all            | R2     |           14 |           2 |             50 |
 | all            | R3     |           34 |           1 |             50 |
 
 Elastic-net fits that did not converge: 0.
@@ -150,23 +150,33 @@ Fold modules are matched to final modules when Jaccard ≥ 0.3; `—` = no match
 
 ## Explanation summary
 
-| rung   | model   | top groups by mean |logit contribution| (held-out patients)      |
-|:-------|:--------|:-----------------------------------------------------------------|
-| R1     | enet    | subtype 0.45, immune 0.15, prolif 0.12                           |
-| R1     | xgb     | subtype 0.42, immune 0.32, prolif 0.23                           |
-| R2     | enet    | subtype 0.46, M13 0.07, M4 0.07, M11 0.06, M12 0.06, immune 0.06 |
-| R2     | xgb     | subtype 0.27, M11 0.20, immune 0.14, M3 0.10, M5 0.10, M4 0.09   |
-| R3     | enet    | subtype 0.47, M12 0.16, M2 0.11, M7 0.10, M10 0.08, M1 0.07      |
-| R3     | xgb     | subtype 0.20, M11 0.19, M12 0.11, M10 0.09, M1 0.09, M2 0.08     |
+| rung   | model   | top groups by mean |logit contribution| (held-out patients)                                                                                                  |
+|:-------|:--------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| R1     | enet    | subtype 0.45, immune 0.15, prolif 0.12                                                                                                                       |
+| R1     | xgb     | subtype 0.42, immune 0.32, prolif 0.23                                                                                                                       |
+| R2     | enet    | subtype 0.46, unmatched module 0.22, immune 0.06, M6 epithelial mesenchymal 0.05, M1 allograft rejection 0.04, M2 g2m checkpoint 0.04                        |
+| R2     | xgb     | unmatched module 0.39, subtype 0.27, immune 0.14, M2 g2m checkpoint 0.11, prolif 0.07, M4 estrogen response earl 0.06                                        |
+| R3     | enet    | subtype 0.47, unmatched module 0.22, M5 Extension of Telomeres 0.09, M3 kras signaling up 0.07, M1 allograft rejection 0.07, M8 tgf beta signaling 0.05      |
+| R3     | xgb     | unmatched module 0.30, subtype 0.20, M1 allograft rejection 0.09, M3 kras signaling up 0.07, M10 il6 jak stat3 signalin 0.06, M5 Extension of Telomeres 0.05 |
 
-Module numbers in contributions are fold-specific for held-out patients.
+Fold-specific modules are named by their matched final module (Jaccard ≥ 0.3); others are pooled as `unmatched module`. Absolute contributions are summed within a group, then averaged over held-out patients.
 
 ## Leak check: labels permuted within study × subtype (R3, full nested pipeline)
 
-| model   |   count |   mean |   std |   min |   max |
-|:--------|--------:|-------:|------:|------:|------:|
-| enet    |      10 |  0.553 | 0.006 | 0.548 | 0.565 |
-| xgb     |      10 |  0.551 | 0.041 | 0.46  | 0.59  |
+Protocol Amendment 1. **Within study × subtype** is the leak test (expected 0.5). **Within subtype** (pooled across studies, the form of the O10 primary metric) and **pooled** keep the subtype and study outcome-rate structure, so their null differs from 0.5 without any leak. Within subtype it falls *below* 0.5: with no study term, a held-out study with a high residual-disease rate is predicted by a model trained on lower-rate studies, so pooled out-of-fold predictions are anti-correlated with study outcome rates. This value is the permutation null carried into O10.
 
-Expected ≈ 0.5. A mean well above 0.5 would indicate leakage of labels into the pipeline.
+|                             |   enet |   xgb |
+|:----------------------------|-------:|------:|
+| within_study_x_subtype mean |  0.5   | 0.49  |
+| within_study_x_subtype std  |  0.026 | 0.05  |
+| within_study_x_subtype min  |  0.472 | 0.434 |
+| within_study_x_subtype max  |  0.565 | 0.607 |
+| within_subtype mean         |  0.391 | 0.404 |
+| within_subtype std          |  0.006 | 0.043 |
+| within_subtype min          |  0.383 | 0.34  |
+| within_subtype max          |  0.402 | 0.487 |
+| pooled mean                 |  0.553 | 0.551 |
+| pooled std                  |  0.007 | 0.041 |
+| pooled min                  |  0.547 | 0.46  |
+| pooled max                  |  0.568 | 0.59  |
 
