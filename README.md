@@ -46,7 +46,7 @@ and exclusion follows a written rule with a logged reason (`docs/curation_rules.
 `config/model_a_studies.yaml`). Genes are mapped to a fixed Ensembl universe; duplicated
 patients across series are removed by expression similarity.
 
-**Development data:** 2,117 patients in 14 cohorts on 6 platforms (RNA-seq, Affymetrix
+**Development data:** 2,117 patients in 14 cohorts on 5 platforms (RNA-seq, Affymetrix
 U133A / U133 Plus 2, Agilent, Illumina). **Locked test data:** two independent cohorts
 (GSE164458 BrighTNess, GSE41998) are never opened until the model is frozen.
 
@@ -111,14 +111,15 @@ locked cohorts.
 | Models and benchmark on RNA-seq cohorts | done |
 | External microarray validation | done |
 | Uncertainty and abstention | done |
-| Phase 2: 2,117 patients, 14 cohorts | in progress |
+| Phase 2: 2,117 patients, 14 cohorts | done (model chosen) |
 | Freeze and one-time locked test | next |
 | Drug-evidence layer, app | planned |
 
-Current development performance: AUROC ≈ 0.68 within cohort × subtype, comparable to
-published expression predictors of chemotherapy response. So far the module scores do not
-add discrimination beyond proliferation + immune. The modules remain the basis of the
-quality gate and the explanation view, and a TNBC-specific effect is being tested.
+Development performance (leave-one-cohort-out, 2,117 patients): AUROC ≈ 0.68 within
+cohort × subtype, comparable to published expression predictors of chemotherapy response.
+The module hub scores do not add discrimination beyond proliferation + immune
+(Δ = 0.000 [−0.012, +0.012]), so the scoring model uses subtype, treatment, proliferation and
+immune; the modules power the quality gate and the explanation view.
 Full results are in [`docs/reports/`](docs/reports); the plan is in [ROADMAP.md](ROADMAP.md).
 
 ## App (planned)
