@@ -67,6 +67,7 @@ def main(batch: int = 60) -> None:
     with ThreadPoolExecutor(4) as ex:
         list(ex.map(one, range(0, len(F), batch)))
     X = pd.concat([pd.read_parquet(p) for p in sorted(PARTS.glob("part*.parquet"))], axis=1)
+    X = X.loc[:, ~X.columns.duplicated()]  # a few aliquots of the same sample were sequenced twice
     X.to_parquet(RAW / "tcga_brca_counts.parquet")
     print("done", X.shape)
 
