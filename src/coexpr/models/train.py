@@ -111,11 +111,13 @@ def design(fd: FoldData, gsm: pd.Index, rung: str, pairs: list[tuple[str, str]])
 
 # ------------------------------------------------------------------ nested CV
 def fit_with_tuning(fd: FoldData, gsm: pd.Index, y: np.ndarray, rung: str, model: str,
-                    criterion: str = "logloss") -> tuple[Fitted, pd.DataFrame]:
+                    criterion: str = "logloss", return_inner: bool = False):
     """Inner leave-one-study-out over the training studies of `gsm`; returns refit model + tuning table.
 
     criterion "logloss" (O8, pre-declared) or "auroc_ws" (O10 exploratory E1: AUROC within
     study x subtype of the pooled inner predictions, maximised; ties -> smaller C, smaller l1_ratio).
+    With return_inner, also returns the inner out-of-fold predictions at the chosen setting (O9
+    uses them as the Venn-Abers calibration scores).
     """
     grid = EN_GRID if model == "enet" else XGB_GRID
     studies = fd.smp.gse.loc[gsm].to_numpy()
@@ -141,6 +143,8 @@ def fit_with_tuning(fd: FoldData, gsm: pd.Index, y: np.ndarray, rung: str, model
     best = {k: (int if model == "xgb" else float)(order.iloc[0][k]) for k in grid[0]}
     pairs = select_pairs(fd, gsm, y) if rung == "R3" else []
     fit = Fitted(model, best, pairs).fit(design(fd, gsm, rung, pairs), y)
+    if return_inner:
+        return fit, tune, preds[order.index[0]]
     return fit, tune
 
 
