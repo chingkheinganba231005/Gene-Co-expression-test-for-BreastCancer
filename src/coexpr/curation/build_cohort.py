@@ -28,8 +28,8 @@ DATA = ROOT / "data"
 
 
 # ---------------------------------------------------------------- download + checksum
-def download(gse: str, fname: str) -> tuple[Path, dict]:
-    url = f"{series_dir(gse)}/suppl/{fname}"
+def download(gse: str, fname: str, url: str | None = None) -> tuple[Path, dict]:
+    url = url or f"{series_dir(gse)}/suppl/{fname}"
     dest = DATA / "raw" / gse / fname
     dest.parent.mkdir(parents=True, exist_ok=True)
     head = requests.head(url, timeout=60)
@@ -136,6 +136,9 @@ def apply_clinical(s: pd.DataFrame, cfg: dict, gse: str, log: list[dict]) -> pd.
     """
     spec = cfg.get("clinical", {})
     original = s.copy()  # map from untouched GEO fields (a derived column may share a raw field's name)
+    for name, fields in (cfg.get("derived") or {}).items():  # e.g. _receptors = "ER/PR/HER2"
+        original[name] = original[fields].astype(str).agg("/".join, axis=1) \
+            if all(f in original for f in fields) else ""
     for name in CLINICAL_FIELDS:
         rule = spec.get(name)
         if rule is None:
@@ -200,7 +203,7 @@ def main() -> None:
         if cfg.get("counts_type") not in ("raw_counts", "expected_counts", "log2_processed"):
             print(f"{gse}: skipped ({cfg.get('counts_type')})")
             continue
-        path, rec = download(gse, cfg["counts_file"])
+        path, rec = download(gse, cfg["counts_file"], cfg.get("counts_url"))
         counts = read_counts(path, cfg.get("gene_id_field"))
         meta = sample_table(gse)
         meta.to_csv(meta_dir / f"{gse}.tsv", sep="\t", index=False)  # full GEO annotations, for audit

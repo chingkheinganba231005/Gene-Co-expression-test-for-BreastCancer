@@ -125,6 +125,22 @@ class GeneMapper:
         return None, "", note
 
     # ------------------------------------------------------------------ Ensembl IDs
+    def map_entrez_ids(self, ids: list[str]) -> dict[str, tuple[str | None, str, str]]:
+        """NCBI GeneID -> Ensembl via NCBI gene2ensembl; unique current Ensembl gene only."""
+        out = {}
+        for raw in ids:
+            hits = self.entrez.get(str(raw).strip(), set())
+            cur = hits & self.ens_ids
+            if len(cur) == 1:
+                out[raw] = (next(iter(cur)), "entrez_current", "")
+            elif len(cur) > 1:
+                out[raw] = (None, "entrez", "ambiguous: " + ",".join(sorted(cur)))
+            elif hits:
+                out[raw] = (None, "entrez", "Ensembl IDs not in release: " + ",".join(sorted(hits))[:80])
+            else:
+                out[raw] = (None, "entrez", "no Ensembl link in gene2ensembl")
+        return out
+
     def map_ensembl_ids(self, ids: list[str]) -> dict[str, tuple[str | None, str, str]]:
         out, retired = {}, []
         for raw in ids:
@@ -175,7 +191,10 @@ class GeneMapper:
 def harmonize(counts: pd.DataFrame, mapper: GeneMapper) -> tuple[pd.DataFrame, pd.DataFrame]:
     ids = list(counts.index)
     is_ens = sum(str(i).startswith("ENSG") for i in ids) > 0.5 * len(ids)
-    if is_ens:
+    is_entrez = sum(str(i).isdigit() for i in ids) > 0.9 * len(ids)
+    if is_entrez:
+        res = mapper.map_entrez_ids(ids)
+    elif is_ens:
         res = mapper.map_ensembl_ids(ids)
         if any(not str(i).startswith("ENSG") for i in ids):  # e.g. spike-ins, __no_feature rows
             for i in ids:
@@ -191,13 +210,13 @@ def harmonize(counts: pd.DataFrame, mapper: GeneMapper) -> tuple[pd.DataFrame, p
     #   already measured directly is a distinct locus in the source annotation and is logged
     #   as 'redundant' instead of being summed in. Collisions among rescued features only
     #   (e.g. several retired IDs merged into one current gene) are summed ('collapsed').
-    direct = audit.method.isin(["ensembl_current", "current", "current_ci"])
+    direct = audit.method.isin(["ensembl_current", "entrez_current", "current", "current_ci"])
     direct_targets = set(audit.loc[direct & audit.ensembl_gene_id.notna(), "ensembl_gene_id"])
     redundant = ~direct & audit.ensembl_gene_id.isin(direct_targets)
     audit["redundant_with"] = None
     audit.loc[redundant, "redundant_with"] = audit.loc[redundant, "ensembl_gene_id"]
     audit.loc[redundant, "ensembl_gene_id"] = None
-    audit["input_type"] = "ensembl" if is_ens else "symbol"
+    audit["input_type"] = "entrez" if is_entrez else ("ensembl" if is_ens else "symbol")
     audit["total_counts"] = counts.sum(axis=1).to_numpy()
     dup = audit.ensembl_gene_id.notna() & audit.ensembl_gene_id.duplicated(keep=False)
     audit["status"] = "mapped"

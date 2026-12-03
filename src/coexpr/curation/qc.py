@@ -54,7 +54,11 @@ def main() -> None:
     exprs, metrics = {}, []
     for gse, grp in cand.groupby("gse"):
         x = pd.read_parquet(ROOT / "data/processed/counts_ensembl" / f"{gse}.parquet")
-        x = x.loc[universe, grp.gsm]
+        x = x.reindex(universe).loc[:, grp.gsm]
+        missing_genes = int(x.isna().all(axis=1).sum())
+        if missing_genes:
+            print(f"{gse}: {missing_genes} universe genes absent (ranked as 0 for QC only)")
+        x = x.fillna(0)
         exprs[gse] = x
         is_counts = reg["studies"][gse]["counts_type"] != "log2_processed"
         m = pd.DataFrame({"gsm": x.columns})

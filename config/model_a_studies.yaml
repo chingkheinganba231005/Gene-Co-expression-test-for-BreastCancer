@@ -95,12 +95,26 @@ studies:
       regimen: {fixed: olaparib_durvalumab_window_then_standard_NAC}
       anti_her2: {fixed: "no"}
   GSE163882:
-    role: train
-    counts_type: reprocess_from_fastq   # supplementary file is TPM only; reads public on ENA (SRP299609)
-    ena_study: SRP299609
+    role: scaling_ablation              # added after the 4-cohort pipeline is validated (O10 sensitivity)
+    # Author supplementary file is TPM only; NCBI GEO re-processed the public reads (SRP299609)
+    # uniformly: HISAT2 + featureCounts, GRCh38.p13, NCBI GeneIDs.
+    counts_file: GSE163882_raw_counts_GRCh38.p13_NCBI.tsv.gz
+    counts_url: https://ftp.ncbi.nlm.nih.gov/geo/rnaseq_counts/GSE163nnn/GSE163882_raw_counts_GRCh38.p13_NCBI.tsv.gz
+    counts_type: raw_counts
+    patient_field: description
+    derived: {_receptors: ["estrogen receptor status", "progesterone receptor status", "her2 receptor status"]}
     label_field: "response to nac"
     label_map: {"pCR": 0, "RD": 1}
-    status: pending_reprocessing
+    clinical:
+      preservation: {fixed: FFPE}             # "formalin-fixed, paraffin-embedded pretreatment biopsies"
+      library_prep: {fixed: unknown}
+      subtype: {field: _receptors, map: {"N/N/N": TNBC, "P/N/N": "HR+/HER2-", "N/P/N": "HR+/HER2-",
+                "P/P/N": "HR+/HER2-", "P/N/P": "HER2+", "N/P/P": "HER2+", "P/P/P": "HER2+", "N/N/P": "HER2+"}}
+      hr: {field: _receptors, map: {"N/N/N": negative, "N/N/P": negative, "P/N/N": positive, "N/P/N": positive,
+           "P/P/N": positive, "P/N/P": positive, "N/P/P": positive, "P/P/P": positive}}
+      her2: {field: "her2 receptor status", map: {"P": positive, "N": negative}}
+      regimen: {fixed: chemotherapy_unspecified}
+      anti_her2: {fixed: unknown}
 
   GSE164458:
     role: external_test                 # BrighTNess; log2 processed only, reads controlled

@@ -42,11 +42,13 @@ def main() -> None:
     ref = pd.read_csv(ROOT / "data/reference/ensembl116_genes.tsv", sep="\t", dtype=str).fillna("")
     ref = ref.set_index("gene_id")
 
-    genesets = {}
+    genesets, extra = {}, {}
     for gse, cfg in reg["studies"].items():
         f = ROOT / "data/processed/counts_ensembl" / f"{gse}.parquet"
-        if cfg.get("role") in ("train", "external_test") and f.exists():
-            genesets[gse] = set(pd.read_parquet(f, columns=[]).index)
+        if not f.exists():
+            continue
+        target = genesets if cfg.get("role") in ("train", "external_test") else extra
+        target[gse] = set(pd.read_parquet(f, columns=[]).index)
     universe = set.intersection(*genesets.values())
     universe = {g for g in universe if ref.loc[g, "seqname"] in PRIMARY}
 
@@ -83,6 +85,12 @@ def main() -> None:
     print(cov.to_string(index=False))
     missing = key.index[~key.in_universe].tolist()
     print("key genes missing from universe:", missing or "none")
+    for gse, gs in extra.items():  # cohorts that do not define the universe (e.g. ablation sets)
+        miss = universe - gs
+        print(f"{gse} (not universe-defining): covers {len(universe) - len(miss)}/{len(universe)} "
+              f"universe genes; missing protein-coding: {len(miss & pc_all)}")
+        pd.Series(sorted(miss), name="ensembl_gene_id").to_csv(
+            cur / f"gene_universe_{model}_missing_in_{gse}.tsv", sep="\t", index=False)
 
 
 if __name__ == "__main__":
