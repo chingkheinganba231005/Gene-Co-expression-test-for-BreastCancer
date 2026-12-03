@@ -11,7 +11,6 @@ studies:
     counts_file: GSE240671_raw_count_all_libraries.csv.gz   # tab-separated despite .csv
     counts_type: raw_counts
     gene_id_field: Identifier        # Ensembl ID embedded in an ensembl.org URL
-    preservation: unknown        # TODO confirm from paper
     sample_filter: {"timing biopsies": "pre-surgery"}
     patient_field: "patient id"
     label_field: "rcb category"
@@ -20,24 +19,42 @@ studies:
     pcr_definition: RCB
     subtype_field: "molecular category"
     batch_field: "sequencing batch"
-    notes: "27 post-surgery samples excluded (WRONG_TIMEPOINT)."
-
+    notes: "27 post-surgery samples excluded (WRONG_TIMEPOINT). FFPE total RNA: 9 samples fail the
+      pre-declared depth rule and form the quarantine stress-test set."
+    clinical:
+      preservation: {fixed: FFPE}            # AllPrep DNA/RNA FFPE kit (GEO extract protocol)
+      library_prep: {fixed: total_RNA_rRNA_depletion}
+      subtype: {field: "molecular category", map: {"Luminal A": "HR+/HER2-", "Luminal B": "HR+/HER2-",
+                "HER2+_HR+": "HER2+", "HER2+": "HER2+", "TNBC": "TNBC"}}
+      hr: {field: "molecular category", map: {"Luminal A": positive, "Luminal B": positive,
+           "HER2+_HR+": positive, "HER2+": negative, "TNBC": negative}}
+      her2: {field: "molecular category", map: {"Luminal A": negative, "Luminal B": negative,
+             "HER2+_HR+": positive, "HER2+": positive, "TNBC": negative}}
+      regimen: {field: "nac category", map: {"anthracyclines and taxanes": anthracycline_taxane,
+                "taxanes alone": taxane, "anthracyclin alone": anthracycline, "others": other}}
+      anti_her2: {field: "nac herceptin_binary", map: {"yes": "yes", "no": "no"}}
+    regimen_exclude: [other]       # not anthracycline/taxane-based => WRONG_TREATMENT
   GSE192341:
     role: train
     counts_file: GSE192341_processed_data.txt.gz
     counts_type: raw_counts       # integer counts despite file name; verified by integrity check
-    preservation: unknown
     patient_field: sample_title
     label_field: "pathological complete response (pcr)"
     label_map: {"pCR": 0, "No pCR": 1}
     pcr_definition: unknown
     subtype_field: subtype
-
+    clinical:
+      preservation: {fixed: fresh_frozen}     # "RNA was isolated from fresh-frozen biopsies"
+      library_prep: {fixed: polyA}            # TruSeq RNA v2
+      subtype: {field: subtype, map: {"TN": "TNBC", "LUM": "HR+/HER2-"}}   # HER2-negative cohort
+      hr: {field: subtype, map: {"TN": negative, "LUM": positive}}
+      her2: {fixed: negative}
+      regimen: {fixed: chemotherapy_unspecified}
+      anti_her2: {fixed: "no"}
   GSE280902:
     role: train
     counts_file: GSE280902_RawDataMichelleFirstPaper.txt.gz
     counts_type: raw_counts
-    preservation: FFPE
     sample_filter: {"biopsy time": "Baseline"}
     patient_field: sample_title
     label_field: "treatment response"
@@ -46,12 +63,21 @@ studies:
     subtype_field: "molecular subtype"
     flags: [FFPE, balanced_case_control_selection]
     notes: "Columns X138B_S11 / X205B_S12 do not match titles B138_S11 / B205_S12; not guessed, excluded."
-
+    clinical:
+      preservation: {fixed: FFPE}
+      library_prep: {fixed: exome_capture}    # TruSeq RNA Exome; authors kept genes >=5 reads in >=80% samples
+      subtype: {field: "molecular subtype", map: {"TNBC": "TNBC", "LumBHer2+": "HER2+", "HER2": "HER2+",
+                "LumBHer2-": "HR+/HER2-", "LumA": "HR+/HER2-"}}
+      hr: {field: "molecular subtype", map: {"TNBC": negative, "LumBHer2+": positive, "HER2": negative,
+           "LumBHer2-": positive, "LumA": positive}}
+      her2: {field: "molecular subtype", map: {"TNBC": negative, "LumBHer2+": positive, "HER2": positive,
+             "LumBHer2-": negative, "LumA": negative}}
+      regimen: {fixed: chemotherapy_unspecified}
+      anti_her2: {fixed: unknown}
   GSE341672:
     role: train
     counts_file: GSE341672_MEDIOLA_gene_counts.tsv.gz
     counts_type: expected_counts     # fractional (RSEM-style); rounded before DESeq2
-    preservation: fresh_frozen
     sample_filter: {"timepoint": "baseline (pre-treatment)", "qc status": "pass"}
     patient_field: "patient id"
     label_field: "pathologic complete response"
@@ -60,7 +86,14 @@ studies:
     subtype_fixed: "TNBC/ER-low"
     batch_field: batch
     flags: [window_olaparib_durvalumab_before_NAC, batch2_reduced_RNA_quality]
-
+    clinical:
+      preservation: {fixed: fresh_frozen}     # RNAlater
+      library_prep: {fixed: polyA}
+      subtype: {fixed: TNBC}                  # ER-negative or ER-low (1-9%) => TNBC-like (ASCO/CAP 2020)
+      hr: {field: "er status", map: {"negative (<1%)": negative, "low (1% to <10%)": low}}
+      her2: {field: "her2 status", map: {"negative": negative, "low": negative}}  # HER2-low is HER2-negative
+      regimen: {fixed: olaparib_durvalumab_window_then_standard_NAC}
+      anti_her2: {fixed: "no"}
   GSE163882:
     role: train
     counts_type: reprocess_from_fastq   # supplementary file is TPM only; reads public on ENA (SRP299609)
@@ -78,11 +111,20 @@ studies:
     label_map: {"pCR": 0, "RD": 1}
     subtype_fixed: TNBC
     notes: "Never used for fitting anything. Scored only with rank-based pathway scores."
-
+    clinical:
+      preservation: {fixed: unknown}
+      library_prep: {fixed: whole_transcriptome_unspecified}
+      subtype: {fixed: TNBC}
+      hr: {fixed: negative}
+      her2: {fixed: negative}
+      regimen: {field: planned_arm_code, map: {"A": veliparib_carboplatin_paclitaxel_then_AC,
+                "B": carboplatin_paclitaxel_then_AC, "C": paclitaxel_then_AC}}
+      anti_her2: {fixed: "no"}
 excluded:
   GSE243375: {reason: WRONG_TREATMENT, detail: "T-DM1 + pertuzumab without standard chemotherapy (130 patients)"}
   GSE207248: {reason: TOO_FEW, detail: "22 patients (pre-treatment)"}
-  GSE191127: {reason: TOO_FEW, detail: "20 patients"}
+  GSE191127: {reason: TOO_FEW, detail: "20 patients; patients 2472 and 2492 are also in GSE192341
+               (confirmed by expression, Spearman 0.98, and by sample IDs) - same group, overlapping cohort"}
   GSE201085: {reason: WRONG_TISSUE, detail: "PBMC blood; keep for future blood-based phase"}
   GSE309004: {reason: TOO_FEW, detail: "single class (non-responders only)"}
   GSE145325: {reason: WRONG_TREATMENT, detail: "neoadjuvant letrozole (endocrine only)"}

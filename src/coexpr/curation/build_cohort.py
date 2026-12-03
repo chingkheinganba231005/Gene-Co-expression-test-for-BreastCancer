@@ -125,8 +125,36 @@ def integrity(counts: pd.DataFrame) -> dict:
     }
 
 
+# ---------------------------------------------------------------- clinical harmonization
+CLINICAL_FIELDS = ["subtype", "hr", "her2", "regimen", "anti_her2", "preservation", "library_prep"]
+
+
+def apply_clinical(s: pd.DataFrame, cfg: dict, gse: str, log: list[dict]) -> pd.DataFrame:
+    """Each clinical field is {fixed: value} or {field: <GEO characteristic>, map: {...}}.
+
+    Values without a mapping become 'unknown' and are logged; nothing is imputed.
+    """
+    spec = cfg.get("clinical", {})
+    original = s.copy()  # map from untouched GEO fields (a derived column may share a raw field's name)
+    for name in CLINICAL_FIELDS:
+        rule = spec.get(name)
+        if rule is None:
+            s[name] = "unknown"
+        elif "fixed" in rule:
+            s[name] = str(rule["fixed"])
+        else:
+            raw = original[rule["field"]] if rule["field"] in original else pd.Series("", index=s.index)
+            mapped = raw.map({str(k): str(v) for k, v in rule["map"].items()})
+            for val in sorted(set(raw[mapped.isna()])):
+                log.append({"gse": gse, "field": name, "source_field": rule["field"],
+                            "unmapped_value": val, "n": int((raw == val).sum())})
+            s[name] = mapped.fillna("unknown")
+    return s
+
+
 # ---------------------------------------------------------------- curation
-def curate(gse: str, cfg: dict, meta: pd.DataFrame, col2gsm: dict[str, str]) -> pd.DataFrame:
+def curate(gse: str, cfg: dict, meta: pd.DataFrame, col2gsm: dict[str, str],
+           clinical_log: list[dict]) -> pd.DataFrame:
     s = meta.copy()
     s.insert(0, "gse", gse)
     gsm2col = {v: k for k, v in col2gsm.items()}
@@ -134,10 +162,8 @@ def curate(gse: str, cfg: dict, meta: pd.DataFrame, col2gsm: dict[str, str]) -> 
     s["label"] = s[cfg["label_field"]].map(cfg["label_map"]) if cfg["label_field"] in s else np.nan
     s["patient"] = s[cfg.get("patient_field", "sample_title")] if cfg.get(
         "patient_field", "sample_title") in s else s["sample_title"]
-    s["subtype"] = cfg.get("subtype_fixed") or (s[cfg["subtype_field"]] if cfg.get(
-        "subtype_field") in s else "")
     s["batch_within_study"] = s[cfg["batch_field"]] if cfg.get("batch_field") in s else ""
-    s["preservation"] = cfg.get("preservation", "unknown")
+    s = apply_clinical(s, cfg, gse, clinical_log)
     s["include"], s["reason"] = True, ""
 
     def drop(mask, reason):
@@ -147,9 +173,14 @@ def curate(gse: str, cfg: dict, meta: pd.DataFrame, col2gsm: dict[str, str]) -> 
     for field, value in (cfg.get("sample_filter") or {}).items():
         reason = "QC_FAIL_AUTHOR" if field == "qc status" else "WRONG_TIMEPOINT"
         drop(s[field] != value, reason)
+    drop(s["regimen"].isin(cfg.get("regimen_exclude", [])), "WRONG_TREATMENT")
     drop(s["count_column"].isna(), "NO_RAW (no matching count column)")
     drop(s["label"].isna(), "NO_OUTCOME")
-    drop(s.duplicated("patient", keep="first"), "REPLICATE")
+    # provisional replicate flag among still-included samples only (excluded timepoints must not
+    # shadow a valid sample); the final choice (largest library) is made in qc.py
+    inc = s["include"]
+    drop(inc & s[inc].duplicated("patient", keep="first").reindex(s.index, fill_value=False),
+         "REPLICATE")
     return s
 
 
@@ -159,7 +190,9 @@ def main() -> None:
     args = ap.parse_args()
     reg = yaml.safe_load(open(ROOT / args.registry))
     model = reg["model"]
-    manifest, samples = [], []
+    manifest, samples, clinical_log = [], [], []
+    meta_dir = DATA / "curation" / "metadata_raw"
+    meta_dir.mkdir(parents=True, exist_ok=True)
     out_counts = DATA / "processed" / "counts_original"
     out_counts.mkdir(parents=True, exist_ok=True)
 
@@ -170,6 +203,7 @@ def main() -> None:
         path, rec = download(gse, cfg["counts_file"])
         counts = read_counts(path, cfg.get("gene_id_field"))
         meta = sample_table(gse)
+        meta.to_csv(meta_dir / f"{gse}.tsv", sep="\t", index=False)  # full GEO annotations, for audit
         col2gsm = match_columns(counts, meta, cfg.get("id_regex"))
         rec.update(integrity(counts[list(col2gsm)] if col2gsm else counts))
         rec["columns_matched"] = len(col2gsm)
@@ -186,21 +220,26 @@ def main() -> None:
             rec["integrity_ok"] = bool(rec["size_ok"] and rec["all_finite"])
         manifest.append(rec)
 
-        s = curate(gse, cfg, meta, col2gsm)
+        s = curate(gse, cfg, meta, col2gsm, clinical_log)
         s["role"] = cfg["role"]
         if not rec["integrity_ok"]:
             s.loc[s.include, ["include", "reason"]] = [False, "INTEGRITY"]
         samples.append(s)
         inc = s[s.include]
-        counts.loc[:, inc["count_column"]].set_axis(inc["gsm"], axis=1).to_parquet(
+        # save every matched sample (inclusion is decided by the sample table, not by the file):
+        # replicate choice and the quarantine stress-test set need excluded samples too
+        matched = s[s.count_column.notna()]
+        counts.loc[:, matched["count_column"]].set_axis(matched["gsm"], axis=1).to_parquet(
             out_counts / f"{gse}.parquet")
         print(f"{gse}: integrity_ok={rec['integrity_ok']} genes={rec['n_genes']} "
               f"cols={rec['n_columns']} matched={rec['columns_matched']} "
               f"included={len(inc)} (resistant={int(inc.label.sum())}, sensitive={int((inc.label == 0).sum())})")
 
     pd.DataFrame(manifest).to_csv(DATA / "curation" / f"manifest_{model}.tsv", sep="\t", index=False)
-    core = ["gse", "gsm", "sample_title", "patient", "role", "label", "subtype", "preservation",
+    core = ["gse", "gsm", "sample_title", "patient", "role", "label", *CLINICAL_FIELDS,
             "batch_within_study", "count_column", "include", "reason"]
+    pd.DataFrame(clinical_log, columns=["gse", "field", "source_field", "unmapped_value", "n"]).to_csv(
+        DATA / "curation" / f"clinical_unmapped_{model}.tsv", sep="\t", index=False)
     allm = pd.concat(samples, ignore_index=True)
     allm[core].to_csv(DATA / "curation" / f"samples_{model}.tsv", sep="\t", index=False)
     print(allm.groupby(["gse", "include", "reason"]).size().to_string())

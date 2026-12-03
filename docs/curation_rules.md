@@ -61,3 +61,23 @@ Model A specifics:
 - **Gene universe:** Ensembl genes (primary assembly) present in every training and
   external-test cohort (`data/curation/gene_universe_A.tsv`). Uses gene presence only — no
   expression values or labels. Adding cohorts requires recomputing it and everything downstream.
+
+## Sample QC rule (pre-declared 2026-12-03, label-blind)
+Computed on the fixed gene universe (`gene_universe_A.tsv`), never using outcome labels.
+
+| Rule | Applies to | Threshold | Reason code |
+|---|---|---|---|
+| Depth | count cohorts | ≥ 1,000,000 counts assigned to universe genes | `QC_DEPTH` |
+| Complexity | count cohorts | ≥ 50% of universe genes with count ≥ 1 | `QC_COMPLEXITY` |
+| Expression outlier | all cohorts | median within-study Spearman correlation to other samples not below study median − 5 × MAD | `QC_OUTLIER` |
+| Replicates | all cohorts | one sample per patient: keep the replicate with the largest universe library size | `REPLICATE` |
+
+- Failing samples are kept out of training and evaluation and listed in the quarantine set
+  (`role: quarantine`) for degradation / low-depth stress tests.
+- Author QC flags (e.g. GSE341672 `qc status`) are respected in addition (`QC_FAIL_AUTHOR`).
+
+## Cross-study duplicate check
+Within-sample ranks on the gene universe; Spearman correlation for every pair of samples
+from different studies. Pairs far above the cross-study background (and close to technical-
+replicate level) are flagged and resolved by metadata before any modelling.
+GSE191127 (excluded, same group as GSE192341) is included in the check.

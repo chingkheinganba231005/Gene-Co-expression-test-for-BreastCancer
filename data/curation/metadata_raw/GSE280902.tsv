@@ -1,0 +1,59 @@
+sample_title	gsm	tissue	molecular subtype	biopsy time	treatment response
+014B-Tn_S14	GSM8607304	Breast	TNBC	Baseline	No Response
+018B-Bp-C_S12	GSM8607305	Breast	LumBHer2+	Baseline	Complete
+047B-Bn-C_S3	GSM8607306	Breast	LumBHer2-	Baseline	Complete
+050B-A_S9	GSM8607307	Breast	LumA	Baseline	No Response
+051B-Bn-C_S4	GSM8607308	Breast	LumBHer2-	Baseline	Complete
+058-B_S1	GSM8607309	Breast	TNBC	Baseline	Complete
+065BBn-C_S9	GSM8607310	Breast	LumBHer2-	Baseline	Complete
+066-B_S3	GSM8607311	Breast	LumBHer2-	Baseline	No Response
+069B_S4	GSM8607312	Breast	HER2	Baseline	Complete
+084B-Bn_S10	GSM8607313	Breast	LumBHer2-	Baseline	No Response
+090B-Bn_S6	GSM8607314	Breast	LumBHer2-	Baseline	No Response
+108-B_S4	GSM8607315	Breast	TNBC	Baseline	Complete
+115-B_S7	GSM8607316	Breast	LumBHer2+	Baseline	No Response
+116BBp-C_S11	GSM8607317	Breast	LumBHer2+	Baseline	Complete
+117B-Bp_S3	GSM8607318	Breast	LumBHer2+	Baseline	No Response
+125B-Bn_S10	GSM8607319	Breast	LumBHer2-	Baseline	No Response
+B138_S11	GSM8607320	Breast	LumA	Baseline	Complete
+142B-Bp-C_S2	GSM8607321	Breast	LumBHer2+	Baseline	Complete
+145B-Bp-C_S1	GSM8607322	Breast	LumBHer2+	Baseline	Complete
+146BBp-C_S7	GSM8607323	Breast	LumBHer2+	Baseline	Complete
+155B-Bn-C_S1	GSM8607324	Breast	LumBHer2-	Baseline	Complete
+160B-A_S11	GSM8607325	Breast	LumA	Baseline	No Response
+163B_S11	GSM8607326	Breast	TNBC	Baseline	No Response
+175B-Bp-C_S11	GSM8607327	Breast	LumBHer2+	Baseline	Complete
+187B-Bn_S14	GSM8607328	Breast	LumBHer2-	Baseline	No Response
+188B-Bn-C_S16	GSM8607329	Breast	LumBHer2-	Baseline	Complete
+189B_S12	GSM8607330	Breast	HER2	Baseline	No Response
+200B-Tn-C_S4	GSM8607331	Breast	TNBC	Baseline	Complete
+B205_S12	GSM8607332	Breast	LumA	Baseline	No Response
+208B-Bp_S8	GSM8607333	Breast	LumBHer2+	Baseline	No Response
+213B-H2-C_S5	GSM8607334	Breast	HER2	Baseline	Complete
+219B-Bn_S16	GSM8607335	Breast	LumBHer2-	Baseline	No Response
+226B-Tn_S12	GSM8607336	Breast	TNBC	Baseline	No Response
+239B-Bn_S1	GSM8607337	Breast	LumBHer2-	Baseline	No Response
+247B-A_S1	GSM8607338	Breast	LumA	Baseline	No Response
+255B-H2_S9	GSM8607339	Breast	HER2	Baseline	No Response
+260B-Bp-C_S5	GSM8607340	Breast	LumBHer2+	Baseline	Complete
+261B-Bp-C_S15	GSM8607341	Breast	LumBHer2+	Baseline	Complete
+275B-A_S6	GSM8607342	Breast	LumA	Baseline	No Response
+277B-Bp_S13	GSM8607343	Breast	LumBHer2+	Baseline	No Response
+293BA-C_S15	GSM8607344	Breast	LumA	Baseline	Complete
+295-B_S8	GSM8607345	Breast	LumBHer2-	Baseline	Complete
+300B_S6	GSM8607346	Breast	LumA	Baseline	Complete
+307-B_S7	GSM8607347	Breast	TNBC	Baseline	Complete
+309B_S5	GSM8607348	Breast	TNBC	Baseline	Complete
+314B-Bn_S9	GSM8607349	Breast	LumBHer2-	Baseline	No Response
+315B-Tn-C_S4	GSM8607350	Breast	TNBC	Baseline	Complete
+F07B-Tn-C_S3	GSM8607351	Breast	TNBC	Baseline	Complete
+F08B-Bn_S8	GSM8607352	Breast	LumBHer2-	Baseline	No Response
+F20B-Bn-C_S13	GSM8607353	Breast	LumBHer2-	Baseline	Complete
+F31B-Bn_S10	GSM8607354	Breast	LumBHer2-	Baseline	No Response
+F34-B_S9	GSM8607355	Breast	LumBHer2+	Baseline	No Response
+F51B-Bn_S7	GSM8607356	Breast	LumBHer2-	Baseline	No Response
+F58B-Tn_S2	GSM8607357	Breast	TNBC	Baseline	No Response
+F70B-Bn_S15	GSM8607358	Breast	LumBHer2-	Baseline	No Response
+F71B-Tn-C_S2	GSM8607359	Breast	TNBC	Baseline	Complete
+F80-B_S2	GSM8607360	Breast	HER2	Baseline	Complete
+F81-B_S3	GSM8607361	Breast	TNBC	Baseline	No Response
