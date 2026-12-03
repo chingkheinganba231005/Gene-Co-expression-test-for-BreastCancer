@@ -146,7 +146,9 @@ def main() -> None:
     P = P.loc[C.index]
     P[["cohort", "subtype", "stratum", "label"]] = C[["cohort", "subtype", "stratum", "label"]]
     P.to_csv(predf, sep="\t")
-    json.dump(tuned, open(OUT / "p3_tuned_C.json", "w"), indent=1)
+    tf = OUT / "p3_tuned_C.json"
+    prev = json.loads(tf.read_text()) if tf.exists() else {}
+    tf.write_text(json.dumps({**prev, **tuned}, indent=1))  # keep earlier candidates' tuning
 
 
 if __name__ == "__main__":
