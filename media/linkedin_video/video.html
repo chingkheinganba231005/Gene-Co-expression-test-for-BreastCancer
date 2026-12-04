@@ -1,0 +1,362 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Project video</title>
+<style>html,body{margin:0;background:#f9f9f9}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1080"></canvas>
+<script>
+// Deterministic animation: drawFrame(t) paints the frame at time t (seconds).
+const W = 1080, H = 1080;
+const C = {bg:'#f9f9f9', ink:'#191919', muted:'#666666', grid:'#d9d9d9', light:'#c9c9c9',
+  blue:'#257de0', orange:'#f47230', aqua:'#00b894', yellow:'#f2a600', red:'#dc3c3d', green:'#0aac23',
+  panel:'#191919', panelInk:'#efefef', panelMuted:'#9c9c9c'};
+const F = 'Inter, sans-serif', FD = '"Inter Display", Inter, sans-serif', FM = '"DejaVu Sans Mono", monospace';
+const ctx = document.getElementById('c').getContext('2d');
+const hero = new Image(); hero.src = 'hero.jpg';
+
+// ---------- timeline (seconds) ----------
+const S = {
+  hook:[0,7.5], question:[7.5,16], data:[16,24.5], single:[24.5,33.5], rules:[33.5,43.5],
+  result:[43.5,56], learned:[56,65.5], app:[65.5,70.5], end:[70.5,79]
+};
+const DURATION = 79;
+
+// Captions: [start, end, text], absolute times. Hook and end card are drawn separately.
+const CAPS = [
+  [7.8, 10.6, 'Many people with breast cancer get chemo before surgery.'],
+  [10.6, 13.3, 'In these datasets, about 1 in 3 had no cancer left by the time of surgery.'],
+  [13.3, 16, 'Could the tumour’s genes tell us who, before treatment even starts?'],
+  [16.2, 19, 'I used 24 public datasets from GEO.'],
+  [19, 21.8, '4,305 patients, measured on 8 different gene-expression platforms.'],
+  [21.8, 24.5, 'Before that, I threw out 491 samples. Most were duplicates.'],
+  [24.7, 27.6, 'A hospital test gets one sample at a time. It never sees the whole dataset.'],
+  [27.6, 30.6, 'So each score uses only that patient’s own gene ranks. Nothing borrowed from other patients.'],
+  [30.6, 33.5, 'Four scores: proliferation, immune, HER2 and ER. A small regression model combines them.'],
+  [33.7, 37, 'Before I opened the test data, I wrote every rule down and committed it to GitHub.'],
+  [37, 40.2, 'Which cohorts to test on. Which model wins. What counts as a pass.'],
+  [40.2, 43.5, 'The timestamps are public. Then the test ran once. No second tries.'],
+  [43.7, 46.5, 'In 141 new patients, the AUROC was 0.667.'],
+  [46.5, 49.5, '0.5 is a coin flip. So the model does rank patients better than chance.'],
+  [49.5, 52.5, 'But my rule also said the top fifth had to stand out clearly from the average.'],
+  [52.5, 56, '64% against 52%. The 95% interval for that gap ran from −4 to +30 points.'],
+  [56.2, 59.3, '141 patients was too few to settle it. About 400 would give a fair chance.'],
+  [59.3, 62.4, 'Rankings held up across hospitals and platforms. The raw probabilities did not.'],
+  [62.4, 65.5, 'And because the rules came first, I couldn’t move the goalposts after seeing the result.'],
+  [65.7, 70.5, 'There’s also a small web app that runs the frozen model on one sample. Research use only.'],
+];
+const HOOK = [[0.3,'I locked my model before I tested it.',C.ink],[2.5,'Then it missed its own target.',C.orange],[4.6,'I’m publishing it anyway.',C.ink]];
+const KICK = {question:'The question', data:'The data', single:'One patient at a time', rules:'Rules first',
+  result:'The result', learned:'What I took from it', app:'Also in the repo'};
+
+// ---------- helpers ----------
+const clamp = (x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const eo = x=>1-Math.pow(1-clamp(x),3);
+const eio = x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;};
+const p = (t,a,d)=>eo((t-a)/d);
+function rng(seed){return ()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
+function wrap(text, maxW){
+  const words = text.split(' '); const lines=[]; let cur='';
+  for(const w of words){const tryL = cur?cur+' '+w:w; if(ctx.measureText(tryL).width>maxW && cur){lines.push(cur);cur=w;} else cur=tryL;}
+  if(cur) lines.push(cur); return lines;
+}
+function rrect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function topRounded(x,y,w,h,r){ // bar with rounded top, square base
+  r=Math.min(r,h,w/2); ctx.beginPath(); ctx.moveTo(x,y+h); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h); ctx.closePath();
+}
+function text(s,x,y,font,color,align='left',alpha=1){ctx.save();ctx.globalAlpha*=alpha;ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(s,x,y);ctx.restore();}
+function sceneAlpha(t,[a,b]){return clamp((t-a)/0.35)*clamp((b-t)/0.35);}
+function fmt(n){return Math.round(n).toLocaleString('en-US');}
+
+// ---------- persistent chrome ----------
+function chrome(t){
+  // progress bar
+  ctx.fillStyle = C.grid; ctx.fillRect(0,H-6,W,6);
+  ctx.fillStyle = C.blue; ctx.fillRect(0,H-6,W*clamp(t/DURATION),6);
+}
+function kicker(t,key){
+  const [a,b]=S[key]; const al=sceneAlpha(t,[a,b]);
+  const keys=Object.keys(KICK); const num=String(keys.indexOf(key)+1).padStart(2,'0');
+  ctx.save(); ctx.globalAlpha=al;
+  ctx.fillStyle=C.blue; ctx.fillRect(80,84,36*p(t,a,0.5),4);
+  ctx.font=`600 24px ${F}`; ctx.fillStyle=C.muted; ctx.letterSpacing='3px';
+  ctx.fillText(num+'   '+KICK[key].toUpperCase(),80,126);
+  ctx.restore();
+}
+function captions(t){
+  for(const [a,b,s] of CAPS){
+    if(t<a||t>b) continue;
+    const fin=clamp((t-a)/0.3), fout=clamp((b-t)/0.22); const al=Math.min(fin,fout);
+    ctx.save(); ctx.globalAlpha=al; ctx.font=`600 46px ${F}`; ctx.fillStyle=C.ink;
+    const lines=wrap(s,920); const lh=60; const y0=1010-lh*(lines.length-1);
+    lines.forEach((l,i)=>ctx.fillText(l,80,y0+i*lh+(1-eo(fin))*14));
+    ctx.restore();
+  }
+}
+
+// ---------- scene 1: hook ----------
+function sHook(t){
+  const al=sceneAlpha(t,S.hook);
+  ctx.save(); ctx.globalAlpha=al;
+  // padlock
+  const lp=p(t,0.1,0.6), cx=80+38, cy=250;
+  ctx.globalAlpha=al*lp; ctx.strokeStyle=C.ink; ctx.lineWidth=7;
+  const shackle = 16*(1-p(t,1.4,0.4)); // closes
+  ctx.beginPath(); ctx.arc(cx,cy-30-shackle,24,Math.PI,0); ctx.lineTo(cx+24,cy-10-shackle); ctx.moveTo(cx-24,cy-30-shackle); ctx.lineTo(cx-24,cy-10); ctx.stroke();
+  ctx.fillStyle=C.ink; rrect(cx-38,cy-12,76,62,8); ctx.fill();
+  ctx.fillStyle=C.bg; ctx.beginPath(); ctx.arc(cx,cy+12,8,0,7); ctx.fill(); ctx.fillRect(cx-3,cy+14,6,16);
+  ctx.globalAlpha=al;
+  let y=420;
+  ctx.font=`800 76px ${FD}`;
+  for(const [a,s,col] of HOOK){
+    const k=p(t,a,0.55); const lines=wrap(s,920);
+    ctx.save(); ctx.globalAlpha=al*k; ctx.fillStyle=col;
+    lines.forEach((l,i)=>ctx.fillText(l,80,y+i*90+(1-k)*24)); ctx.restore();
+    y+=lines.length*90+40;
+  }
+  text('A breast cancer model. Rules fixed in advance, tested once.',80,y+30,`500 34px ${F}`,C.muted,'left',al*p(t,5.6,0.6));
+  ctx.restore();
+}
+
+// ---------- scene 2: question (dots) ----------
+const DOTS = (()=>{const r=rng(7);const idx=[...Array(100).keys()];for(let i=99;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
+  const none=new Set(idx.slice(0,33));return [...Array(100).keys()].map(i=>({i,none:none.has(i),d:r()}));})();
+function sQuestion(t){
+  const [a]=S.question, al=sceneAlpha(t,S.question); kicker(t,'question');
+  ctx.save(); ctx.globalAlpha=al;
+  const sp=48, r=16, x0=540-sp*4.5, y0=200;
+  const split=a+3.2;
+  for(const d of DOTS){
+    const gx=x0+(d.i%10)*sp, gy=y0+Math.floor(d.i/10)*sp;
+    const appear=p(t,a+0.2+d.i*0.008,0.35); if(appear<=0) continue;
+    const ch=p(t,split+d.d*0.9,0.35);
+    ctx.save(); ctx.translate(gx,gy); ctx.scale(appear,appear);
+    if(d.none){
+      ctx.fillStyle=C.light; ctx.globalAlpha*=1-ch; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.fill();
+      ctx.globalAlpha=al*ch; ctx.strokeStyle=C.aqua; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(0,0,r-2,0,7); ctx.stroke();
+    } else {
+      ctx.fillStyle=ch>0?mix(C.light,C.orange,ch):C.light; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.fill();
+    }
+    ctx.restore();
+  }
+  const lg=p(t,split+0.6,0.5), ly=y0+10*sp+30;
+  ctx.globalAlpha=al*lg;
+  ctx.fillStyle=C.orange; ctx.beginPath(); ctx.arc(x0-2,ly,11,0,7); ctx.fill();
+  text('Cancer left at surgery (67%)',x0+20,ly+9,`500 26px ${F}`,C.ink);
+  ctx.strokeStyle=C.aqua; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(x0-2,ly+44,9,0,7); ctx.stroke();
+  text('None left (33%)',x0+20,ly+53,`500 26px ${F}`,C.ink);
+  ctx.restore();
+}
+function mix(h1,h2,k){const a=parseInt(h1.slice(1),16),b=parseInt(h2.slice(1),16);
+  const c=[16,8,0].map(s=>Math.round(((a>>s)&255)*(1-k)+((b>>s)&255)*k));return `rgb(${c.join(',')})`;}
+
+// ---------- scene 3: data (bubbles) ----------
+const SIZES=[987,479,465,253,191,178,177,156,129,115,114,112,109,102,91,90,88,88,85,83,59,55,50,49];
+const BUB=(()=>{const out=[];const cx=650,cy=440,k=92/Math.sqrt(987);
+  for(const n of SIZES){const r=k*Math.sqrt(n);
+    if(!out.length){out.push({x:cx,y:cy,r,n});continue;}
+    for(let s=0;s<4000;s++){const ang=s*0.35, rad=2+s*0.6; const x=cx+rad*Math.cos(ang)*1.15, y=cy+rad*Math.sin(ang)*0.95;
+      if(out.every(o=>Math.hypot(o.x-x,o.y-y)>=o.r+r+7)){out.push({x,y,r,n});break;}}}
+  return out;})();
+function sData(t){
+  const [a]=S.data, al=sceneAlpha(t,S.data); kicker(t,'data');
+  ctx.save(); ctx.globalAlpha=al;
+  let shown=0;
+  BUB.forEach((b,i)=>{const k=p(t,a+0.4+i*0.11,0.45); if(k<=0) return; shown+=b.n*clamp((t-(a+0.4+i*0.11))/0.45);
+    ctx.save(); ctx.globalAlpha=al*(0.55+0.45*k); ctx.fillStyle=C.blue; ctx.beginPath(); ctx.arc(b.x,b.y,b.r*eo(k),0,7); ctx.fill();
+    ctx.strokeStyle=C.bg; ctx.lineWidth=2; ctx.stroke(); ctx.restore();});
+  const total=Math.min(4305,shown*4305/SIZES.reduce((s,x)=>s+x,0));
+  text(fmt(total),80,270,`800 104px ${FD}`,C.ink);
+  text('patients',84,318,`500 32px ${F}`,C.muted);
+  text('24 cohorts',84,400,`600 34px ${F}`,C.ink,'left',p(t,a+3.0,0.5));
+  text('8 platforms',84,448,`600 34px ${F}`,C.ink,'left',p(t,a+3.6,0.5));
+  const ex=p(t,a+5.9,0.5);
+  text('491 removed',84,530,`600 34px ${F}`,C.muted,'left',ex);
+  text('(247 duplicates)',84,572,`500 28px ${F}`,C.muted,'left',ex);
+  text('One circle per dataset, sized by patients',650,720,`500 22px ${F}`,C.muted,'center',p(t,a+2.5,0.5));
+  ctx.restore();
+}
+
+// ---------- scene 4: single sample ----------
+const GENES=(()=>{const r=rng(11);const g=[];const sets=['prolif','immune','her2','er'];
+  for(let i=0;i<64;i++){g.push({v:r(),set:null});}
+  // fixed set membership spread across ranks
+  const order=[...g.keys()].sort((x,y)=>g[x].v-g[y].v); // rank order
+  const pick=(names,ranks)=>ranks.forEach(rk=>g[order[rk]].set=names);
+  pick('prolif',[60,57,52,49,44,38]); pick('immune',[62,55,47,41,33,24]); pick('her2',[30,22,15,9,4,1]); pick('er',[58,50,36,27,19,12]);
+  order.forEach((gi,rk)=>g[gi].rank=rk); return g;})();
+const SETC={prolif:C.blue,immune:C.aqua,her2:C.orange,er:C.yellow};
+const SETN=[['prolif','Proliferation'],['immune','Immune'],['her2','HER2'],['er','ER']];
+function sSingle(t){
+  const [a]=S.single, al=sceneAlpha(t,S.single); kicker(t,'single');
+  ctx.save(); ctx.globalAlpha=al;
+  const x0=100, x1=980, base=470, maxH=230, n=GENES.length, bw=(x1-x0)/n;
+  const sortK=eio((t-(a+2.2))/1.6), colK=p(t,a+4.2,0.6);
+  text('Illustration',x1,195,`500 22px ${F}`,C.muted,'right',p(t,a+0.2,0.5));
+  text('One patient’s genes',x0,195,`600 26px ${F}`,C.ink,'left',p(t,a+0.2,0.5));
+  text(sortK<0.5?'raw values':'ranked, lowest to highest',x0,228,`500 22px ${F}`,C.muted,'left',p(t,a+0.2,0.5)*(sortK<0.5?1-sortK*2:(sortK-0.5)*2));
+  GENES.forEach((g,i)=>{
+    const appear=p(t,a+0.3+i*0.012,0.3); if(appear<=0) return;
+    const x=x0+(i*(1-sortK)+g.rank*sortK)*bw;
+    const h=((0.15+0.85*g.v)*(1-sortK)+((g.rank+1)/n)*sortK)*maxH*appear;
+    ctx.fillStyle=g.set?mix(C.light,SETC[g.set],colK):C.light;
+    if(g.set==null && colK>0){ctx.globalAlpha=al*(1-0.5*colK);}
+    topRounded(x+1,base-h,bw-2,h,3); ctx.fill(); ctx.globalAlpha=al;
+  });
+  ctx.strokeStyle=C.muted; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x0,base+0.5); ctx.lineTo(x1,base+0.5); ctx.stroke();
+  // score meters
+  SETN.forEach(([k,name],j)=>{
+    const st=a+5.4+j*0.35, m=p(t,st,0.5); if(m<=0) return;
+    const genes=GENES.filter(g=>g.set===k); const score=genes.reduce((s,g)=>s+g.rank+1,0)/genes.length/n;
+    const y=545+j*48;
+    ctx.globalAlpha=al*m;
+    ctx.fillStyle=SETC[k]; ctx.beginPath(); ctx.arc(x0+9,y-9,9,0,7); ctx.fill();
+    text(name,x0+30,y,`600 26px ${F}`,C.ink);
+    ctx.fillStyle=C.grid; rrect(330,y-20,560,14,7); ctx.fill();
+    ctx.fillStyle=SETC[k]; rrect(330,y-20,Math.max(14,560*score*p(t,st+0.2,0.8)),14,7); ctx.fill();
+    text(score.toFixed(2),980,y,`600 24px ${F}`,C.ink,'right',p(t,st+0.6,0.4));
+  });
+  ctx.restore();
+}
+
+// ---------- scene 5: rules first (git log) ----------
+const LOG=[['1da2799','16:31','test cohorts named'],['667a066','16:38','candidate models and pass rules'],
+  ['46517e8','16:51','panel checks'],['aa1c75d','17:14','primary criterion fixed'],['9770ba6','22:45','model frozen'],['31aa674','22:51','locked test result']];
+function sRules(t){
+  const [a]=S.rules, al=sceneAlpha(t,S.rules); kicker(t,'rules');
+  ctx.save(); ctx.globalAlpha=al;
+  const k=p(t,a+0.1,0.5);
+  ctx.fillStyle=C.panel; rrect(80,180+(1-k)*20,920,540,18); ctx.fill();
+  ctx.globalAlpha=al*k;
+  text('$ git log --reverse',120,250,`500 28px ${FM}`,C.panelMuted);
+  text('3 Dec 2026, UTC',960,250,`500 22px ${F}`,C.panelMuted,'right');
+  LOG.forEach((row,i)=>{
+    const st=a+0.7+i*0.75; const rk=clamp((t-st)/0.6); if(rk<=0) return;
+    const y=320+i*60; const last=i===LOG.length-1;
+    if(last){ctx.fillStyle=mix(C.panel,C.blue,0.55*p(t,st+0.5,0.5)); rrect(104,y-40,872,56,8); ctx.fill();}
+    const full=`${row[0]}  ${row[1]}  ${row[2]}`; const nch=Math.floor(full.length*rk);
+    ctx.font=`500 28px ${FM}`;
+    const parts=[[row[0],C.yellow],['  '+row[1],C.panelInk],['  '+row[2],C.panelInk]];
+    let x=124, used=0;
+    for(const [s,col] of parts){const take=s.slice(0,Math.max(0,nch-used)); used+=s.length; ctx.fillStyle=col; ctx.fillText(take,x,y); x+=ctx.measureText(s).width;}
+  });
+  text('github.com/chingkheinganba231005',120,698,`500 22px ${F}`,C.panelMuted,'left',p(t,a+6.8,0.5));
+  ctx.restore();
+}
+
+// ---------- scene 6: result ----------
+function sResult(t){
+  const [a]=S.result, al=sceneAlpha(t,S.result); kicker(t,'result');
+  ctx.save(); ctx.globalAlpha=al;
+  const switchT=a+5.8, A=1-p(t,switchT,0.5), B=p(t,switchT+0.3,0.6);
+  if(A>0){ // AUROC number line
+    ctx.save(); ctx.globalAlpha=al*A;
+    const X=v=>140+(v-0.4)/0.5*800, y=520;
+    const val=0.5+0.167*p(t,a+0.4,1.4);
+    text(val.toFixed(3),80,290,`800 120px ${FD}`,C.ink);
+    text('AUROC, 141 new patients',84,340,`500 30px ${F}`,C.muted);
+    ctx.strokeStyle=C.grid; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(X(0.4),y); ctx.lineTo(X(0.9),y); ctx.stroke();
+    for(let v=0.4;v<=0.901;v+=0.1){ctx.fillStyle=C.muted; ctx.fillRect(X(v)-1,y-8,2,16); text(v.toFixed(1),X(v),y+48,`500 24px ${F}`,C.muted,'center');}
+    ctx.setLineDash([8,8]); ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(X(0.5),y-120); ctx.lineTo(X(0.5),y+10); ctx.stroke(); ctx.setLineDash([]);
+    text('coin flip',X(0.5),y-132,`600 24px ${F}`,C.ink,'center',p(t,a+3.0,0.5));
+    const ci=p(t,a+1.6,0.6);
+    ctx.strokeStyle=C.blue; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(X(0.667)-(X(0.667)-X(0.574))*ci,y-40); ctx.lineTo(X(0.667)+(X(0.758)-X(0.667))*ci,y-40); ctx.stroke();
+    ctx.fillStyle=C.blue; ctx.strokeStyle=C.bg; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(X(val),y-40,13,0,7); ctx.fill(); ctx.stroke();
+    text('95% CI 0.574 to 0.758',X(0.667),y-70,`500 22px ${F}`,C.muted,'center',ci);
+    ctx.restore();
+  }
+  if(B>0){ // fifths
+    ctx.save(); ctx.globalAlpha=al*B;
+    const vals=[36,39,48,71,64], labs=['Lowest','2nd','3rd','4th','Top'], base=670, sc=4.6, bw=110;
+    text('Cancer left at surgery, by fifth of model score',80,190,`600 28px ${F}`,C.ink);
+    text('Locked test, 141 HER2+ patients',80,226,`500 24px ${F}`,C.muted);
+    ctx.strokeStyle=C.grid; ctx.lineWidth=1; [0,20,40,60,80].forEach(v=>{const yy=base-v*sc; ctx.beginPath(); ctx.moveTo(150,yy+0.5); ctx.lineTo(1000,yy+0.5); ctx.stroke(); text(v+'%',138,yy+8,`500 20px ${F}`,C.muted,'right');});
+    vals.forEach((v,i)=>{const x=200+i*165, k=p(t,switchT+0.5+i*0.15,0.6), h=v*sc*k;
+      ctx.fillStyle=i===4?C.orange:C.blue; topRounded(x,base-h,bw,h,4); ctx.fill();
+      text(v+'%',x+bw/2,base-h+40,`700 28px ${F}`,'#ffffff','center',clamp((k-0.6)/0.4));
+      text(labs[i],x+bw/2,base+34,`500 22px ${F}`,C.muted,'center');});
+    const avg=p(t,switchT+1.4,0.6), yA=base-51.8*sc;
+    ctx.setLineDash([10,8]); ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(180,yA); ctx.lineTo(180+(990-180)*avg,yA); ctx.stroke(); ctx.setLineDash([]);
+    text('average 52%',162,yA-12,`600 22px ${F}`,C.ink,'left',avg);
+    const nm=p(t,a+9.2,0.4);
+    if(nm>0){ctx.save(); ctx.globalAlpha=al*B*nm; const bx=640,by=232; ctx.fillStyle='#ffffff'; rrect(bx,by,300,56,28); ctx.fill(); ctx.strokeStyle=C.red; ctx.lineWidth=2; ctx.stroke();
+      ctx.fillStyle=C.red; ctx.beginPath(); ctx.arc(bx+30,by+28,14,0,7); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(bx+24,by+22); ctx.lineTo(bx+36,by+34); ctx.moveTo(bx+36,by+22); ctx.lineTo(bx+24,by+34); ctx.stroke();
+      text('Criterion not met',bx+56,by+37,`700 26px ${F}`,C.ink); ctx.restore();}
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// ---------- scene 7: what I took from it ----------
+function sLearned(t){
+  const [a]=S.learned, al=sceneAlpha(t,S.learned); kicker(t,'learned');
+  ctx.save(); ctx.globalAlpha=al;
+  const sw=a+3.1, A=1-p(t,sw,0.5), B=p(t,sw+0.3,0.6);
+  if(A>0){ctx.save(); ctx.globalAlpha=al*A;
+    text('Chance of passing the rule',80,200,`600 30px ${F}`,C.ink);
+    text('if the true AUROC is 0.62 (simulation)',80,238,`500 24px ${F}`,C.muted);
+    [[150,0.45,'150 patients'],[400,0.84,'400 patients'],[600,0.96,'600 patients']].forEach(([n,pw,lab],i)=>{
+      const y=330+i*110, k=p(t,a+0.4+i*0.25,0.8);
+      text(lab,80,y+12,`600 30px ${F}`,C.ink);
+      ctx.fillStyle=C.grid; rrect(330,y-14,560,32,6); ctx.fill();
+      ctx.fillStyle=i===0?C.orange:C.blue; rrect(330,y-14,Math.max(12,560*pw*k),32,6); ctx.fill();
+      text(Math.round(pw*100*k)+'%',990,y+12,`700 30px ${F}`,C.ink,'right');});
+    text('This test had 141.',80,690,`600 26px ${F}`,C.orange,'left',p(t,a+1.4,0.5));
+    ctx.restore();}
+  if(B>0){ctx.save(); ctx.globalAlpha=al*B;
+    const card=(x,ok,title,sub,st)=>{const k=p(t,st,0.5); ctx.save(); ctx.globalAlpha=al*B*k; ctx.translate(0,(1-k)*16);
+      ctx.fillStyle='#ffffff'; rrect(x,220,430,420,18); ctx.fill(); ctx.strokeStyle=C.grid; ctx.lineWidth=2; ctx.stroke();
+      ctx.fillStyle=ok?C.green:C.red; ctx.beginPath(); ctx.arc(x+60,290,28,0,7); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=5; ctx.beginPath();
+      if(ok){ctx.moveTo(x+47,291);ctx.lineTo(x+57,301);ctx.lineTo(x+74,280);} else {ctx.moveTo(x+50,280);ctx.lineTo(x+70,300);ctx.moveTo(x+70,280);ctx.lineTo(x+50,300);} ctx.stroke();
+      text(ok?'Held up':'Did not',x+104,302,`700 34px ${F}`,C.ink);
+      ctx.font=`600 30px ${F}`; ctx.fillStyle=C.ink; wrap(title,370).forEach((l,i)=>ctx.fillText(l,x+32,390+i*40));
+      ctx.font=`500 24px ${F}`; ctx.fillStyle=C.muted; wrap(sub,370).forEach((l,i)=>ctx.fillText(l,x+32,500+i*34));
+      ctx.restore();};
+    card(80,true,'Who ranks higher than whom','Across 24 cohorts and 8 platforms. Calibration slope about 1.',sw+0.4);
+    card(570,false,'The raw probabilities','Baseline risk shifted from site to site. Each one would need recalibrating.',sw+0.9);
+    ctx.restore();}
+  ctx.restore();
+}
+
+// ---------- scene 8: app ----------
+function sApp(t){
+  const [a]=S.app, al=sceneAlpha(t,S.app); kicker(t,'app');
+  ctx.save(); ctx.globalAlpha=al;
+  const k=p(t,a+0.1,0.7), w=920, h=w*1320/2400, x=80, y=190+(1-k)*20;
+  ctx.globalAlpha=al*k;
+  ctx.save(); rrect(x,y,w,h,16); ctx.clip(); if(hero.complete) ctx.drawImage(hero,x,y,w,h); ctx.restore();
+  ctx.strokeStyle=C.grid; ctx.lineWidth=2; rrect(x,y,w,h,16); ctx.stroke();
+  const tg=p(t,a+0.9,0.4); ctx.globalAlpha=al*tg; ctx.fillStyle=C.ink; rrect(x+20,y+h-70,300,50,25); ctx.fill();
+  text('Research use only',x+170,y+h-36,`600 24px ${F}`,'#ffffff','center');
+  ctx.restore();
+}
+
+// ---------- scene 9: end card ----------
+function sEnd(t){
+  const [a]=S.end; const al=clamp((t-a)/0.4);
+  ctx.save(); ctx.globalAlpha=al;
+  ctx.font=`800 68px ${FD}`; ctx.fillStyle=C.ink;
+  const L=wrap('So I’m publishing all of it, including the part that failed.',920);
+  L.forEach((l,i)=>{const k=p(t,a+0.2+i*0.15,0.5); ctx.globalAlpha=al*k; ctx.fillText(l,80,260+i*84+(1-k)*16);});
+  let y=260+L.length*84+40;
+  const k2=p(t,a+1.6,0.5); ctx.globalAlpha=al*k2;
+  ctx.fillStyle=C.blue; ctx.fillRect(80,y,60,5);
+  text('Chingkheinganba Raj Kumar',80,y+64,`700 40px ${F}`,C.ink);
+  text('Preprint on medRxiv. Code and data on GitHub.',80,y+116,`500 32px ${F}`,C.ink);
+  text('Links in the post.',80,y+158,`500 32px ${F}`,C.ink);
+  const k3=p(t,a+2.6,0.5); ctx.globalAlpha=al*k3;
+  ctx.font=`500 24px ${F}`; ctx.fillStyle=C.muted;
+  ['Preprint, not yet peer reviewed. Research use only, not a medical device.',
+   'Coding help from an AI assistant, described in the paper.'].forEach((s,i)=>ctx.fillText(s,80,960+i*36));
+  ctx.restore();
+}
+
+function drawFrame(t){
+  ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle=C.bg; ctx.fillRect(0,0,W,H);
+  const run=(f,k)=>{if(t>=S[k][0]-0.01&&t<=S[k][1]+0.01) f(t);};
+  run(sHook,'hook'); run(sQuestion,'question'); run(sData,'data'); run(sSingle,'single'); run(sRules,'rules');
+  run(sResult,'result'); run(sLearned,'learned'); run(sApp,'app'); if(t>=S.end[0]) sEnd(t);
+  captions(t); chrome(t);
+}
+window.drawFrame=drawFrame; window.DURATION=DURATION; window.CAPS=CAPS; window.HOOK=HOOK;
+window.ready=(async()=>{await Promise.all([`800 76px ${FD}`,`600 46px ${F}`,`500 24px ${F}`,`700 40px ${F}`,`500 28px ${FM}`].map(f=>document.fonts.load(f)));
+  if(!hero.complete) await new Promise(r=>{hero.onload=r;hero.onerror=r;}); return true;})();
+</script></body></html>
