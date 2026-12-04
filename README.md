@@ -232,6 +232,7 @@ app/            the application (React + TypeScript; on-device engine in app/src
 frozen/         frozen Model A v1 (model, gate, marker reference) and Model A v2 (model, panel version, clinical comparator)
 config/         study registry and curation configuration
 docs/           pre-declared protocols; docs/reports/ holds the generated results
+paper/          manuscript on Model A (LaTeX, npj Breast Cancer format): main.pdf, figures, verified references
 data/curation/  small curated tables and result tables (tracked)
 data/raw/, data/processed/   downloaded and derived data (git-ignored)
 tests/          unit tests

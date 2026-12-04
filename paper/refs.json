@@ -1,0 +1,5105 @@
+{
+ "cortazar2014": {
+  "pmid": "24529560",
+  "doi": "10.1016/S0140-6736(13)62422-8",
+  "authors": [
+   [
+    "Cortazar",
+    "P"
+   ],
+   [
+    "Zhang",
+    "L"
+   ],
+   [
+    "Untch",
+    "M"
+   ],
+   [
+    "Mehta",
+    "K"
+   ],
+   [
+    "Costantino",
+    "JP"
+   ],
+   [
+    "Wolmark",
+    "N"
+   ],
+   [
+    "Bonnefoi",
+    "H"
+   ],
+   [
+    "Cameron",
+    "D"
+   ],
+   [
+    "Gianni",
+    "L"
+   ],
+   [
+    "Valagussa",
+    "P"
+   ],
+   [
+    "Swain",
+    "SM"
+   ],
+   [
+    "Prowell",
+    "T"
+   ],
+   [
+    "Loibl",
+    "S"
+   ],
+   [
+    "Wickerham",
+    "DL"
+   ],
+   [
+    "Bogaerts",
+    "J"
+   ],
+   [
+    "Baselga",
+    "J"
+   ],
+   [
+    "Perou",
+    "C"
+   ],
+   [
+    "Blumenthal",
+    "G"
+   ],
+   [
+    "Blohmer",
+    "J"
+   ],
+   [
+    "Mamounas",
+    "EP"
+   ],
+   [
+    "Bergh",
+    "J"
+   ],
+   [
+    "Semiglazov",
+    "V"
+   ],
+   [
+    "Justice",
+    "R"
+   ],
+   [
+    "Eidtmann",
+    "H"
+   ],
+   [
+    "Paik",
+    "S"
+   ],
+   [
+    "Piccart",
+    "M"
+   ],
+   [
+    "Sridhara",
+    "R"
+   ],
+   [
+    "Fasching",
+    "PA"
+   ],
+   [
+    "Slaets",
+    "L"
+   ],
+   [
+    "Tang",
+    "S"
+   ],
+   [
+    "Gerber",
+    "B"
+   ],
+   [
+    "Geyer",
+    "CE"
+   ],
+   [
+    "Pazdur",
+    "R"
+   ],
+   [
+    "Ditsch",
+    "N"
+   ],
+   [
+    "Rastogi",
+    "P"
+   ],
+   [
+    "Eiermann",
+    "W"
+   ],
+   [
+    "von Minckwitz",
+    "G"
+   ]
+  ],
+  "title": "Pathological complete response and long-term clinical benefit in breast cancer: the CTNeoBC pooled analysis.",
+  "journal": "Lancet",
+  "volume": "384",
+  "pages": "164-72",
+  "year": "2014"
+ },
+ "vonminckwitz2019": {
+  "pmid": "30516102",
+  "doi": "10.1056/NEJMoa1814017",
+  "authors": [
+   [
+    "von Minckwitz",
+    "G"
+   ],
+   [
+    "Huang",
+    "CS"
+   ],
+   [
+    "Mano",
+    "MS"
+   ],
+   [
+    "Loibl",
+    "S"
+   ],
+   [
+    "Mamounas",
+    "EP"
+   ],
+   [
+    "Untch",
+    "M"
+   ],
+   [
+    "Wolmark",
+    "N"
+   ],
+   [
+    "Rastogi",
+    "P"
+   ],
+   [
+    "Schneeweiss",
+    "A"
+   ],
+   [
+    "Redondo",
+    "A"
+   ],
+   [
+    "Fischer",
+    "HH"
+   ],
+   [
+    "Jacot",
+    "W"
+   ],
+   [
+    "Conlin",
+    "AK"
+   ],
+   [
+    "Arce-Salinas",
+    "C"
+   ],
+   [
+    "Wapnir",
+    "IL"
+   ],
+   [
+    "Jackisch",
+    "C"
+   ],
+   [
+    "DiGiovanna",
+    "MP"
+   ],
+   [
+    "Fasching",
+    "PA"
+   ],
+   [
+    "Crown",
+    "JP"
+   ],
+   [
+    "Wülfing",
+    "P"
+   ],
+   [
+    "Shao",
+    "Z"
+   ],
+   [
+    "Rota Caremoli",
+    "E"
+   ],
+   [
+    "Wu",
+    "H"
+   ],
+   [
+    "Lam",
+    "LH"
+   ],
+   [
+    "Tesarowski",
+    "D"
+   ],
+   [
+    "Smitt",
+    "M"
+   ],
+   [
+    "Douthwaite",
+    "H"
+   ],
+   [
+    "Singel",
+    "SM"
+   ],
+   [
+    "Geyer",
+    "CE"
+   ],
+   [
+    "KATHERINE Investigators",
+    ""
+   ]
+  ],
+  "title": "Trastuzumab Emtansine for Residual Invasive HER2-Positive Breast Cancer.",
+  "journal": "N Engl J Med",
+  "volume": "380",
+  "pages": "617-628",
+  "year": "2019"
+ },
+ "prat2020": {
+  "pmid": "33152285",
+  "doi": "10.1016/S1470-2045(20)30450-2",
+  "authors": [
+   [
+    "Prat",
+    "A"
+   ],
+   [
+    "Guarneri",
+    "V"
+   ],
+   [
+    "Paré",
+    "L"
+   ],
+   [
+    "Griguolo",
+    "G"
+   ],
+   [
+    "Pascual",
+    "T"
+   ],
+   [
+    "Dieci",
+    "MV"
+   ],
+   [
+    "Chic",
+    "N"
+   ],
+   [
+    "González-Farré",
+    "B"
+   ],
+   [
+    "Frassoldati",
+    "A"
+   ],
+   [
+    "Sanfeliu",
+    "E"
+   ],
+   [
+    "Cejalvo",
+    "JM"
+   ],
+   [
+    "Muñoz",
+    "M"
+   ],
+   [
+    "Bisagni",
+    "G"
+   ],
+   [
+    "Brasó-Maristany",
+    "F"
+   ],
+   [
+    "Urso",
+    "L"
+   ],
+   [
+    "Vidal",
+    "M"
+   ],
+   [
+    "Brandes",
+    "AA"
+   ],
+   [
+    "Adamo",
+    "B"
+   ],
+   [
+    "Musolino",
+    "A"
+   ],
+   [
+    "Miglietta",
+    "F"
+   ],
+   [
+    "Conte",
+    "B"
+   ],
+   [
+    "Oliveira",
+    "M"
+   ],
+   [
+    "Saura",
+    "C"
+   ],
+   [
+    "Pernas",
+    "S"
+   ],
+   [
+    "Alarcón",
+    "J"
+   ],
+   [
+    "Llombart-Cussac",
+    "A"
+   ],
+   [
+    "Cortés",
+    "J"
+   ],
+   [
+    "Manso",
+    "L"
+   ],
+   [
+    "López",
+    "R"
+   ],
+   [
+    "Ciruelos",
+    "E"
+   ],
+   [
+    "Schettini",
+    "F"
+   ],
+   [
+    "Villagrasa",
+    "P"
+   ],
+   [
+    "Carey",
+    "LA"
+   ],
+   [
+    "Perou",
+    "CM"
+   ],
+   [
+    "Piacentini",
+    "F"
+   ],
+   [
+    "D'Amico",
+    "R"
+   ],
+   [
+    "Tagliafico",
+    "E"
+   ],
+   [
+    "Parker",
+    "JS"
+   ],
+   [
+    "Conte",
+    "P"
+   ]
+  ],
+  "title": "A multivariable prognostic score to guide systemic therapy in early-stage HER2-positive breast cancer: a retrospective study with an external evaluation.",
+  "journal": "Lancet Oncol",
+  "volume": "21",
+  "pages": "1455-1464",
+  "year": "2020"
+ },
+ "prat2022": {
+  "pmid": "34990895",
+  "doi": "10.1016/j.ebiom.2021.103801",
+  "authors": [
+   [
+    "Prat",
+    "A"
+   ],
+   [
+    "Guarneri",
+    "V"
+   ],
+   [
+    "Pascual",
+    "T"
+   ],
+   [
+    "Brasó-Maristany",
+    "F"
+   ],
+   [
+    "Sanfeliu",
+    "E"
+   ],
+   [
+    "Paré",
+    "L"
+   ],
+   [
+    "Schettini",
+    "F"
+   ],
+   [
+    "Martínez",
+    "D"
+   ],
+   [
+    "Jares",
+    "P"
+   ],
+   [
+    "Griguolo",
+    "G"
+   ],
+   [
+    "Dieci",
+    "MV"
+   ],
+   [
+    "Cortés",
+    "J"
+   ],
+   [
+    "Llombart-Cussac",
+    "A"
+   ],
+   [
+    "Conte",
+    "B"
+   ],
+   [
+    "Marín-Aguilera",
+    "M"
+   ],
+   [
+    "Chic",
+    "N"
+   ],
+   [
+    "Puig-Butillé",
+    "JA"
+   ],
+   [
+    "Martínez",
+    "A"
+   ],
+   [
+    "Galván",
+    "P"
+   ],
+   [
+    "Tsai",
+    "YH"
+   ],
+   [
+    "González-Farré",
+    "B"
+   ],
+   [
+    "Mira",
+    "A"
+   ],
+   [
+    "Vivancos",
+    "A"
+   ],
+   [
+    "Villagrasa",
+    "P"
+   ],
+   [
+    "Parker",
+    "JS"
+   ],
+   [
+    "Conte",
+    "P"
+   ],
+   [
+    "Perou",
+    "CM"
+   ]
+  ],
+  "title": "Development and validation of the new HER2DX assay for predicting pathological response and survival outcome in early-stage HER2-positive breast cancer.",
+  "journal": "EBioMedicine",
+  "volume": "75",
+  "pages": "103801",
+  "year": "2022"
+ },
+ "sparano2018": {
+  "pmid": "29860917",
+  "doi": "10.1056/NEJMoa1804710",
+  "authors": [
+   [
+    "Sparano",
+    "JA"
+   ],
+   [
+    "Gray",
+    "RJ"
+   ],
+   [
+    "Makower",
+    "DF"
+   ],
+   [
+    "Pritchard",
+    "KI"
+   ],
+   [
+    "Albain",
+    "KS"
+   ],
+   [
+    "Hayes",
+    "DF"
+   ],
+   [
+    "Geyer",
+    "CE"
+   ],
+   [
+    "Dees",
+    "EC"
+   ],
+   [
+    "Goetz",
+    "MP"
+   ],
+   [
+    "Olson",
+    "JA"
+   ],
+   [
+    "Lively",
+    "T"
+   ],
+   [
+    "Badve",
+    "SS"
+   ],
+   [
+    "Saphner",
+    "TJ"
+   ],
+   [
+    "Wagner",
+    "LI"
+   ],
+   [
+    "Whelan",
+    "TJ"
+   ],
+   [
+    "Ellis",
+    "MJ"
+   ],
+   [
+    "Paik",
+    "S"
+   ],
+   [
+    "Wood",
+    "WC"
+   ],
+   [
+    "Ravdin",
+    "PM"
+   ],
+   [
+    "Keane",
+    "MM"
+   ],
+   [
+    "Gomez Moreno",
+    "HL"
+   ],
+   [
+    "Reddy",
+    "PS"
+   ],
+   [
+    "Goggins",
+    "TF"
+   ],
+   [
+    "Mayer",
+    "IA"
+   ],
+   [
+    "Brufsky",
+    "AM"
+   ],
+   [
+    "Toppmeyer",
+    "DL"
+   ],
+   [
+    "Kaklamani",
+    "VG"
+   ],
+   [
+    "Berenberg",
+    "JL"
+   ],
+   [
+    "Abrams",
+    "J"
+   ],
+   [
+    "Sledge",
+    "GW"
+   ]
+  ],
+  "title": "Adjuvant Chemotherapy Guided by a 21-Gene Expression Assay in Breast Cancer.",
+  "journal": "N Engl J Med",
+  "volume": "379",
+  "pages": "111-121",
+  "year": "2018"
+ },
+ "cardoso2016": {
+  "pmid": "27557300",
+  "doi": "10.1056/NEJMoa1602253",
+  "authors": [
+   [
+    "Cardoso",
+    "F"
+   ],
+   [
+    "van't Veer",
+    "LJ"
+   ],
+   [
+    "Bogaerts",
+    "J"
+   ],
+   [
+    "Slaets",
+    "L"
+   ],
+   [
+    "Viale",
+    "G"
+   ],
+   [
+    "Delaloge",
+    "S"
+   ],
+   [
+    "Pierga",
+    "JY"
+   ],
+   [
+    "Brain",
+    "E"
+   ],
+   [
+    "Causeret",
+    "S"
+   ],
+   [
+    "DeLorenzi",
+    "M"
+   ],
+   [
+    "Glas",
+    "AM"
+   ],
+   [
+    "Golfinopoulos",
+    "V"
+   ],
+   [
+    "Goulioti",
+    "T"
+   ],
+   [
+    "Knox",
+    "S"
+   ],
+   [
+    "Matos",
+    "E"
+   ],
+   [
+    "Meulemans",
+    "B"
+   ],
+   [
+    "Neijenhuis",
+    "PA"
+   ],
+   [
+    "Nitz",
+    "U"
+   ],
+   [
+    "Passalacqua",
+    "R"
+   ],
+   [
+    "Ravdin",
+    "P"
+   ],
+   [
+    "Rubio",
+    "IT"
+   ],
+   [
+    "Saghatchian",
+    "M"
+   ],
+   [
+    "Smilde",
+    "TJ"
+   ],
+   [
+    "Sotiriou",
+    "C"
+   ],
+   [
+    "Stork",
+    "L"
+   ],
+   [
+    "Straehle",
+    "C"
+   ],
+   [
+    "Thomas",
+    "G"
+   ],
+   [
+    "Thompson",
+    "AM"
+   ],
+   [
+    "van der Hoeven",
+    "JM"
+   ],
+   [
+    "Vuylsteke",
+    "P"
+   ],
+   [
+    "Bernards",
+    "R"
+   ],
+   [
+    "Tryfonidis",
+    "K"
+   ],
+   [
+    "Rutgers",
+    "E"
+   ],
+   [
+    "Piccart",
+    "M"
+   ],
+   [
+    "MINDACT Investigators",
+    ""
+   ]
+  ],
+  "title": "70-Gene Signature as an Aid to Treatment Decisions in Early-Stage Breast Cancer.",
+  "journal": "N Engl J Med",
+  "volume": "375",
+  "pages": "717-29",
+  "year": "2016"
+ },
+ "hatzis2011": {
+  "pmid": "21558518",
+  "doi": "10.1001/jama.2011.593",
+  "authors": [
+   [
+    "Hatzis",
+    "C"
+   ],
+   [
+    "Pusztai",
+    "L"
+   ],
+   [
+    "Valero",
+    "V"
+   ],
+   [
+    "Booser",
+    "DJ"
+   ],
+   [
+    "Esserman",
+    "L"
+   ],
+   [
+    "Lluch",
+    "A"
+   ],
+   [
+    "Vidaurre",
+    "T"
+   ],
+   [
+    "Holmes",
+    "F"
+   ],
+   [
+    "Souchon",
+    "E"
+   ],
+   [
+    "Wang",
+    "H"
+   ],
+   [
+    "Martin",
+    "M"
+   ],
+   [
+    "Cotrina",
+    "J"
+   ],
+   [
+    "Gomez",
+    "H"
+   ],
+   [
+    "Hubbard",
+    "R"
+   ],
+   [
+    "Chacón",
+    "JI"
+   ],
+   [
+    "Ferrer-Lozano",
+    "J"
+   ],
+   [
+    "Dyer",
+    "R"
+   ],
+   [
+    "Buxton",
+    "M"
+   ],
+   [
+    "Gong",
+    "Y"
+   ],
+   [
+    "Wu",
+    "Y"
+   ],
+   [
+    "Ibrahim",
+    "N"
+   ],
+   [
+    "Andreopoulou",
+    "E"
+   ],
+   [
+    "Ueno",
+    "NT"
+   ],
+   [
+    "Hunt",
+    "K"
+   ],
+   [
+    "Yang",
+    "W"
+   ],
+   [
+    "Nazario",
+    "A"
+   ],
+   [
+    "DeMichele",
+    "A"
+   ],
+   [
+    "O'Shaughnessy",
+    "J"
+   ],
+   [
+    "Hortobagyi",
+    "GN"
+   ],
+   [
+    "Symmans",
+    "WF"
+   ]
+  ],
+  "title": "A genomic predictor of response and survival following taxane-anthracycline chemotherapy for invasive breast cancer.",
+  "journal": "JAMA",
+  "volume": "305",
+  "pages": "1873-81",
+  "year": "2011"
+ },
+ "ignatiadis2012": {
+  "pmid": "22508827",
+  "doi": "10.1200/JCO.2011.39.5624",
+  "authors": [
+   [
+    "Ignatiadis",
+    "M"
+   ],
+   [
+    "Singhal",
+    "SK"
+   ],
+   [
+    "Desmedt",
+    "C"
+   ],
+   [
+    "Haibe-Kains",
+    "B"
+   ],
+   [
+    "Criscitiello",
+    "C"
+   ],
+   [
+    "Andre",
+    "F"
+   ],
+   [
+    "Loi",
+    "S"
+   ],
+   [
+    "Piccart",
+    "M"
+   ],
+   [
+    "Michiels",
+    "S"
+   ],
+   [
+    "Sotiriou",
+    "C"
+   ]
+  ],
+  "title": "Gene modules and response to neoadjuvant chemotherapy in breast cancer subtypes: a pooled analysis.",
+  "journal": "J Clin Oncol",
+  "volume": "30",
+  "pages": "1996-2004",
+  "year": "2012"
+ },
+ "desmedt2008": {
+  "pmid": "18698033",
+  "doi": "10.1158/1078-0432.CCR-07-4756",
+  "authors": [
+   [
+    "Desmedt",
+    "C"
+   ],
+   [
+    "Haibe-Kains",
+    "B"
+   ],
+   [
+    "Wirapati",
+    "P"
+   ],
+   [
+    "Buyse",
+    "M"
+   ],
+   [
+    "Larsimont",
+    "D"
+   ],
+   [
+    "Bontempi",
+    "G"
+   ],
+   [
+    "Delorenzi",
+    "M"
+   ],
+   [
+    "Piccart",
+    "M"
+   ],
+   [
+    "Sotiriou",
+    "C"
+   ]
+  ],
+  "title": "Biological processes associated with breast cancer clinical outcome depend on the molecular subtypes.",
+  "journal": "Clin Cancer Res",
+  "volume": "14",
+  "pages": "5158-65",
+  "year": "2008"
+ },
+ "denkert2018": {
+  "pmid": "29233559",
+  "doi": "10.1016/S1470-2045(17)30904-X",
+  "authors": [
+   [
+    "Denkert",
+    "C"
+   ],
+   [
+    "von Minckwitz",
+    "G"
+   ],
+   [
+    "Darb-Esfahani",
+    "S"
+   ],
+   [
+    "Lederer",
+    "B"
+   ],
+   [
+    "Heppner",
+    "BI"
+   ],
+   [
+    "Weber",
+    "KE"
+   ],
+   [
+    "Budczies",
+    "J"
+   ],
+   [
+    "Huober",
+    "J"
+   ],
+   [
+    "Klauschen",
+    "F"
+   ],
+   [
+    "Furlanetto",
+    "J"
+   ],
+   [
+    "Schmitt",
+    "WD"
+   ],
+   [
+    "Blohmer",
+    "JU"
+   ],
+   [
+    "Karn",
+    "T"
+   ],
+   [
+    "Pfitzner",
+    "BM"
+   ],
+   [
+    "Kümmel",
+    "S"
+   ],
+   [
+    "Engels",
+    "K"
+   ],
+   [
+    "Schneeweiss",
+    "A"
+   ],
+   [
+    "Hartmann",
+    "A"
+   ],
+   [
+    "Noske",
+    "A"
+   ],
+   [
+    "Fasching",
+    "PA"
+   ],
+   [
+    "Jackisch",
+    "C"
+   ],
+   [
+    "van Mackelenbergh",
+    "M"
+   ],
+   [
+    "Sinn",
+    "P"
+   ],
+   [
+    "Schem",
+    "C"
+   ],
+   [
+    "Hanusch",
+    "C"
+   ],
+   [
+    "Untch",
+    "M"
+   ],
+   [
+    "Loibl",
+    "S"
+   ]
+  ],
+  "title": "Tumour-infiltrating lymphocytes and prognosis in different subtypes of breast cancer: a pooled analysis of 3771 patients treated with neoadjuvant therapy.",
+  "journal": "Lancet Oncol",
+  "volume": "19",
+  "pages": "40-50",
+  "year": "2018"
+ },
+ "sammut2022": {
+  "pmid": "34875674",
+  "doi": "10.1038/s41586-021-04278-5",
+  "authors": [
+   [
+    "Sammut",
+    "SJ"
+   ],
+   [
+    "Crispin-Ortuzar",
+    "M"
+   ],
+   [
+    "Chin",
+    "SF"
+   ],
+   [
+    "Provenzano",
+    "E"
+   ],
+   [
+    "Bardwell",
+    "HA"
+   ],
+   [
+    "Ma",
+    "W"
+   ],
+   [
+    "Cope",
+    "W"
+   ],
+   [
+    "Dariush",
+    "A"
+   ],
+   [
+    "Dawson",
+    "SJ"
+   ],
+   [
+    "Abraham",
+    "JE"
+   ],
+   [
+    "Dunn",
+    "J"
+   ],
+   [
+    "Hiller",
+    "L"
+   ],
+   [
+    "Thomas",
+    "J"
+   ],
+   [
+    "Cameron",
+    "DA"
+   ],
+   [
+    "Bartlett",
+    "JMS"
+   ],
+   [
+    "Hayward",
+    "L"
+   ],
+   [
+    "Pharoah",
+    "PD"
+   ],
+   [
+    "Markowetz",
+    "F"
+   ],
+   [
+    "Rueda",
+    "OM"
+   ],
+   [
+    "Earl",
+    "HM"
+   ],
+   [
+    "Caldas",
+    "C"
+   ]
+  ],
+  "title": "Multi-omic machine learning predictor of breast cancer therapy response.",
+  "journal": "Nature",
+  "volume": "601",
+  "pages": "623-629",
+  "year": "2022"
+ },
+ "cantore2026": {
+  "pmid": "42203036",
+  "doi": "10.1016/j.annonc.2026.05.700",
+  "authors": [
+   [
+    "Cantore",
+    "T"
+   ],
+   [
+    "Hoang",
+    "DT"
+   ],
+   [
+    "Pal",
+    "LR"
+   ],
+   [
+    "Stemmer",
+    "A"
+   ],
+   [
+    "Chang",
+    "TG"
+   ],
+   [
+    "Dhruba",
+    "SR"
+   ],
+   [
+    "Shulman",
+    "ED"
+   ],
+   [
+    "Campagnolo",
+    "E"
+   ],
+   [
+    "Lee",
+    "JS"
+   ],
+   [
+    "Levy",
+    "J"
+   ],
+   [
+    "Yao",
+    "K"
+   ],
+   [
+    "Liao",
+    "IC"
+   ],
+   [
+    "Stemmer",
+    "SM"
+   ],
+   [
+    "Sammut",
+    "SJ"
+   ],
+   [
+    "Lipkowitz",
+    "S"
+   ],
+   [
+    "Rajagopal",
+    "PS"
+   ],
+   [
+    "Filipits",
+    "M"
+   ],
+   [
+    "Caldas",
+    "C"
+   ],
+   [
+    "Yuan",
+    "Y"
+   ],
+   [
+    "Nair",
+    "NU"
+   ],
+   [
+    "Ruppin",
+    "E"
+   ]
+  ],
+  "title": "Predicting neoadjuvant breast cancer therapy response using BRIDGE from tumor transcriptomics and histopathology.",
+  "journal": "Ann Oncol",
+  "volume": "37",
+  "pages": "1293-1307",
+  "year": "2026"
+ },
+ "zhang2026": {
+  "pmid": "41858352",
+  "doi": "10.3389/fonc.2026.1781380",
+  "authors": [
+   [
+    "Zhang",
+    "Y"
+   ],
+   [
+    "Nong",
+    "S"
+   ],
+   [
+    "Deng",
+    "S"
+   ],
+   [
+    "Su",
+    "Q"
+   ],
+   [
+    "Lu",
+    "J"
+   ],
+   [
+    "Fang",
+    "D"
+   ],
+   [
+    "Qin",
+    "S"
+   ],
+   [
+    "Ma",
+    "Y"
+   ]
+  ],
+  "title": "Artificial neural network-based immune biomarker signature predicts pathological complete response to neoadjuvant chemotherapy in HER2-negative breast cancer.",
+  "journal": "Front Oncol",
+  "volume": "16",
+  "pages": "1781380",
+  "year": "2026"
+ },
+ "omar2023": {
+  "pmid": "37964363",
+  "doi": "10.1186/s12967-023-04713-3",
+  "authors": [
+   [
+    "Omar",
+    "M"
+   ],
+   [
+    "Nuzzo",
+    "PV"
+   ],
+   [
+    "Ravera",
+    "F"
+   ],
+   [
+    "Bleve",
+    "S"
+   ],
+   [
+    "Fanelli",
+    "GN"
+   ],
+   [
+    "Zanettini",
+    "C"
+   ],
+   [
+    "Valencia",
+    "I"
+   ],
+   [
+    "Marchionni",
+    "L"
+   ]
+  ],
+  "title": "Notch-based gene signature for predicting the response to neoadjuvant chemotherapy in triple-negative breast cancer.",
+  "journal": "J Transl Med",
+  "volume": "21",
+  "pages": "811",
+  "year": "2023"
+ },
+ "fekete2019": {
+  "pmid": "31020993",
+  "doi": "10.1002/ijc.32369",
+  "authors": [
+   [
+    "Fekete",
+    "JT"
+   ],
+   [
+    "Győrffy",
+    "B"
+   ]
+  ],
+  "title": "ROCplot.org: Validating predictive biomarkers of chemotherapy/hormonal therapy/anti-HER2 therapy using transcriptomic data of 3,104 breast cancer patients.",
+  "journal": "Int J Cancer",
+  "volume": "145",
+  "pages": "3140-3151",
+  "year": "2019"
+ },
+ "venet2011": {
+  "pmid": "22028643",
+  "doi": "10.1371/journal.pcbi.1002240",
+  "authors": [
+   [
+    "Venet",
+    "D"
+   ],
+   [
+    "Dumont",
+    "JE"
+   ],
+   [
+    "Detours",
+    "V"
+   ]
+  ],
+  "title": "Most random gene expression signatures are significantly associated with breast cancer outcome.",
+  "journal": "PLoS Comput Biol",
+  "volume": "7",
+  "pages": "e1002240",
+  "year": "2011"
+ },
+ "simon2009": {
+  "pmid": "19815849",
+  "doi": "10.1093/jnci/djp335",
+  "authors": [
+   [
+    "Simon",
+    "RM"
+   ],
+   [
+    "Paik",
+    "S"
+   ],
+   [
+    "Hayes",
+    "DF"
+   ]
+  ],
+  "title": "Use of archived specimens in evaluation of prognostic and predictive biomarkers.",
+  "journal": "J Natl Cancer Inst",
+  "volume": "101",
+  "pages": "1446-52",
+  "year": "2009"
+ },
+ "mcshane2013": {
+  "pmid": "24132288",
+  "doi": "10.1038/nature12564",
+  "authors": [
+   [
+    "McShane",
+    "LM"
+   ],
+   [
+    "Cavenagh",
+    "MM"
+   ],
+   [
+    "Lively",
+    "TG"
+   ],
+   [
+    "Eberhard",
+    "DA"
+   ],
+   [
+    "Bigbee",
+    "WL"
+   ],
+   [
+    "Williams",
+    "PM"
+   ],
+   [
+    "Mesirov",
+    "JP"
+   ],
+   [
+    "Polley",
+    "MY"
+   ],
+   [
+    "Kim",
+    "KY"
+   ],
+   [
+    "Tricoli",
+    "JV"
+   ],
+   [
+    "Taylor",
+    "JM"
+   ],
+   [
+    "Shuman",
+    "DJ"
+   ],
+   [
+    "Simon",
+    "RM"
+   ],
+   [
+    "Doroshow",
+    "JH"
+   ],
+   [
+    "Conley",
+    "BA"
+   ]
+  ],
+  "title": "Criteria for the use of omics-based predictors in clinical trials.",
+  "journal": "Nature",
+  "volume": "502",
+  "pages": "317-20",
+  "year": "2013"
+ },
+ "collins2024": {
+  "pmid": "38626948",
+  "doi": "10.1136/bmj-2023-078378",
+  "authors": [
+   [
+    "Collins",
+    "GS"
+   ],
+   [
+    "Moons",
+    "KGM"
+   ],
+   [
+    "Dhiman",
+    "P"
+   ],
+   [
+    "Riley",
+    "RD"
+   ],
+   [
+    "Beam",
+    "AL"
+   ],
+   [
+    "Van Calster",
+    "B"
+   ],
+   [
+    "Ghassemi",
+    "M"
+   ],
+   [
+    "Liu",
+    "X"
+   ],
+   [
+    "Reitsma",
+    "JB"
+   ],
+   [
+    "van Smeden",
+    "M"
+   ],
+   [
+    "Boulesteix",
+    "AL"
+   ],
+   [
+    "Camaradou",
+    "JC"
+   ],
+   [
+    "Celi",
+    "LA"
+   ],
+   [
+    "Denaxas",
+    "S"
+   ],
+   [
+    "Denniston",
+    "AK"
+   ],
+   [
+    "Glocker",
+    "B"
+   ],
+   [
+    "Golub",
+    "RM"
+   ],
+   [
+    "Harvey",
+    "H"
+   ],
+   [
+    "Heinze",
+    "G"
+   ],
+   [
+    "Hoffman",
+    "MM"
+   ],
+   [
+    "Kengne",
+    "AP"
+   ],
+   [
+    "Lam",
+    "E"
+   ],
+   [
+    "Lee",
+    "N"
+   ],
+   [
+    "Loder",
+    "EW"
+   ],
+   [
+    "Maier-Hein",
+    "L"
+   ],
+   [
+    "Mateen",
+    "BA"
+   ],
+   [
+    "McCradden",
+    "MD"
+   ],
+   [
+    "Oakden-Rayner",
+    "L"
+   ],
+   [
+    "Ordish",
+    "J"
+   ],
+   [
+    "Parnell",
+    "R"
+   ],
+   [
+    "Rose",
+    "S"
+   ],
+   [
+    "Singh",
+    "K"
+   ],
+   [
+    "Wynants",
+    "L"
+   ],
+   [
+    "Logullo",
+    "P"
+   ]
+  ],
+  "title": "TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods.",
+  "journal": "BMJ",
+  "volume": "385",
+  "pages": "e078378",
+  "year": "2024"
+ },
+ "nosek2018": {
+  "pmid": "29531091",
+  "doi": "10.1073/pnas.1708274114",
+  "authors": [
+   [
+    "Nosek",
+    "BA"
+   ],
+   [
+    "Ebersole",
+    "CR"
+   ],
+   [
+    "DeHaven",
+    "AC"
+   ],
+   [
+    "Mellor",
+    "DT"
+   ]
+  ],
+  "title": "The preregistration revolution.",
+  "journal": "Proc Natl Acad Sci U S A",
+  "volume": "115",
+  "pages": "2600-2606",
+  "year": "2018"
+ },
+ "leek2010": {
+  "pmid": "20838408",
+  "doi": "10.1038/nrg2825",
+  "authors": [
+   [
+    "Leek",
+    "JT"
+   ],
+   [
+    "Scharpf",
+    "RB"
+   ],
+   [
+    "Bravo",
+    "HC"
+   ],
+   [
+    "Simcha",
+    "D"
+   ],
+   [
+    "Langmead",
+    "B"
+   ],
+   [
+    "Johnson",
+    "WE"
+   ],
+   [
+    "Geman",
+    "D"
+   ],
+   [
+    "Baggerly",
+    "K"
+   ],
+   [
+    "Irizarry",
+    "RA"
+   ]
+  ],
+  "title": "Tackling the widespread and critical impact of batch effects in high-throughput data.",
+  "journal": "Nat Rev Genet",
+  "volume": "11",
+  "pages": "733-9",
+  "year": "2010"
+ },
+ "johnson2007": {
+  "pmid": "16632515",
+  "doi": "10.1093/biostatistics/kxj037",
+  "authors": [
+   [
+    "Johnson",
+    "WE"
+   ],
+   [
+    "Li",
+    "C"
+   ],
+   [
+    "Rabinovic",
+    "A"
+   ]
+  ],
+  "title": "Adjusting batch effects in microarray expression data using empirical Bayes methods.",
+  "journal": "Biostatistics",
+  "volume": "8",
+  "pages": "118-27",
+  "year": "2007"
+ },
+ "paquet2015": {
+  "pmid": "25479802",
+  "doi": "10.1093/jnci/dju357",
+  "authors": [
+   [
+    "Paquet",
+    "ER"
+   ],
+   [
+    "Hallett",
+    "MT"
+   ]
+  ],
+  "title": "Absolute assignment of breast cancer intrinsic molecular subtype.",
+  "journal": "J Natl Cancer Inst",
+  "volume": "107",
+  "pages": "357",
+  "year": "2015"
+ },
+ "foroutan2018": {
+  "pmid": "30400809",
+  "doi": "10.1186/s12859-018-2435-4",
+  "authors": [
+   [
+    "Foroutan",
+    "M"
+   ],
+   [
+    "Bhuva",
+    "DD"
+   ],
+   [
+    "Lyu",
+    "R"
+   ],
+   [
+    "Horan",
+    "K"
+   ],
+   [
+    "Cursons",
+    "J"
+   ],
+   [
+    "Davis",
+    "MJ"
+   ]
+  ],
+  "title": "Single sample scoring of molecular phenotypes.",
+  "journal": "BMC Bioinformatics",
+  "volume": "19",
+  "pages": "404",
+  "year": "2018"
+ },
+ "nielsen2010": {
+  "pmid": "20837693",
+  "doi": "10.1158/1078-0432.CCR-10-1282",
+  "authors": [
+   [
+    "Nielsen",
+    "TO"
+   ],
+   [
+    "Parker",
+    "JS"
+   ],
+   [
+    "Leung",
+    "S"
+   ],
+   [
+    "Voduc",
+    "D"
+   ],
+   [
+    "Ebbert",
+    "M"
+   ],
+   [
+    "Vickery",
+    "T"
+   ],
+   [
+    "Davies",
+    "SR"
+   ],
+   [
+    "Snider",
+    "J"
+   ],
+   [
+    "Stijleman",
+    "IJ"
+   ],
+   [
+    "Reed",
+    "J"
+   ],
+   [
+    "Cheang",
+    "MC"
+   ],
+   [
+    "Mardis",
+    "ER"
+   ],
+   [
+    "Perou",
+    "CM"
+   ],
+   [
+    "Bernard",
+    "PS"
+   ],
+   [
+    "Ellis",
+    "MJ"
+   ]
+  ],
+  "title": "A comparison of PAM50 intrinsic subtyping with immunohistochemistry and clinical prognostic factors in tamoxifen-treated estrogen receptor-positive breast cancer.",
+  "journal": "Clin Cancer Res",
+  "volume": "16",
+  "pages": "5222-32",
+  "year": "2010"
+ },
+ "ayers2017": {
+  "pmid": "28650338",
+  "doi": "10.1172/JCI91190",
+  "authors": [
+   [
+    "Ayers",
+    "M"
+   ],
+   [
+    "Lunceford",
+    "J"
+   ],
+   [
+    "Nebozhyn",
+    "M"
+   ],
+   [
+    "Murphy",
+    "E"
+   ],
+   [
+    "Loboda",
+    "A"
+   ],
+   [
+    "Kaufman",
+    "DR"
+   ],
+   [
+    "Albright",
+    "A"
+   ],
+   [
+    "Cheng",
+    "JD"
+   ],
+   [
+    "Kang",
+    "SP"
+   ],
+   [
+    "Shankaran",
+    "V"
+   ],
+   [
+    "Piha-Paul",
+    "SA"
+   ],
+   [
+    "Yearley",
+    "J"
+   ],
+   [
+    "Seiwert",
+    "TY"
+   ],
+   [
+    "Ribas",
+    "A"
+   ],
+   [
+    "McClanahan",
+    "TK"
+   ]
+  ],
+  "title": "IFN-γ-related mRNA profile predicts clinical response to PD-1 blockade.",
+  "journal": "J Clin Invest",
+  "volume": "127",
+  "pages": "2930-2940",
+  "year": "2017"
+ },
+ "parker2009": {
+  "pmid": "19204204",
+  "doi": "10.1200/JCO.2008.18.1370",
+  "authors": [
+   [
+    "Parker",
+    "JS"
+   ],
+   [
+    "Mullins",
+    "M"
+   ],
+   [
+    "Cheang",
+    "MC"
+   ],
+   [
+    "Leung",
+    "S"
+   ],
+   [
+    "Voduc",
+    "D"
+   ],
+   [
+    "Vickery",
+    "T"
+   ],
+   [
+    "Davies",
+    "S"
+   ],
+   [
+    "Fauron",
+    "C"
+   ],
+   [
+    "He",
+    "X"
+   ],
+   [
+    "Hu",
+    "Z"
+   ],
+   [
+    "Quackenbush",
+    "JF"
+   ],
+   [
+    "Stijleman",
+    "IJ"
+   ],
+   [
+    "Palazzo",
+    "J"
+   ],
+   [
+    "Marron",
+    "JS"
+   ],
+   [
+    "Nobel",
+    "AB"
+   ],
+   [
+    "Mardis",
+    "E"
+   ],
+   [
+    "Nielsen",
+    "TO"
+   ],
+   [
+    "Ellis",
+    "MJ"
+   ],
+   [
+    "Perou",
+    "CM"
+   ],
+   [
+    "Bernard",
+    "PS"
+   ]
+  ],
+  "title": "Supervised risk predictor of breast cancer based on intrinsic subtypes.",
+  "journal": "J Clin Oncol",
+  "volume": "27",
+  "pages": "1160-7",
+  "year": "2009"
+ },
+ "langfelder2008": {
+  "pmid": "19114008",
+  "doi": "10.1186/1471-2105-9-559",
+  "authors": [
+   [
+    "Langfelder",
+    "P"
+   ],
+   [
+    "Horvath",
+    "S"
+   ]
+  ],
+  "title": "WGCNA: an R package for weighted correlation network analysis.",
+  "journal": "BMC Bioinformatics",
+  "volume": "9",
+  "pages": "559",
+  "year": "2008"
+ },
+ "liberzon2015": {
+  "pmid": "26771021",
+  "doi": "10.1016/j.cels.2015.12.004",
+  "authors": [
+   [
+    "Liberzon",
+    "A"
+   ],
+   [
+    "Birger",
+    "C"
+   ],
+   [
+    "Thorvaldsdóttir",
+    "H"
+   ],
+   [
+    "Ghandi",
+    "M"
+   ],
+   [
+    "Mesirov",
+    "JP"
+   ],
+   [
+    "Tamayo",
+    "P"
+   ]
+  ],
+  "title": "The Molecular Signatures Database (MSigDB) hallmark gene set collection.",
+  "journal": "Cell Syst",
+  "volume": "1",
+  "pages": "417-425",
+  "year": "2015"
+ },
+ "dersimonian1986": {
+  "pmid": "3802833",
+  "doi": "10.1016/0197-2456(86)90046-2",
+  "authors": [
+   [
+    "DerSimonian",
+    "R"
+   ],
+   [
+    "Laird",
+    "N"
+   ]
+  ],
+  "title": "Meta-analysis in clinical trials.",
+  "journal": "Control Clin Trials",
+  "volume": "7",
+  "pages": "177-88",
+  "year": "1986"
+ },
+ "debray2015": {
+  "pmid": "25179855",
+  "doi": "10.1016/j.jclinepi.2014.06.018",
+  "authors": [
+   [
+    "Debray",
+    "TP"
+   ],
+   [
+    "Vergouwe",
+    "Y"
+   ],
+   [
+    "Koffijberg",
+    "H"
+   ],
+   [
+    "Nieboer",
+    "D"
+   ],
+   [
+    "Steyerberg",
+    "EW"
+   ],
+   [
+    "Moons",
+    "KG"
+   ]
+  ],
+  "title": "A new framework to enhance the interpretation of external validation studies of clinical prediction models.",
+  "journal": "J Clin Epidemiol",
+  "volume": "68",
+  "pages": "279-89",
+  "year": "2015"
+ },
+ "vancalster2019": {
+  "pmid": "31842878",
+  "doi": "10.1186/s12916-019-1466-7",
+  "authors": [
+   [
+    "Van Calster",
+    "B"
+   ],
+   [
+    "McLernon",
+    "DJ"
+   ],
+   [
+    "van Smeden",
+    "M"
+   ],
+   [
+    "Wynants",
+    "L"
+   ],
+   [
+    "Steyerberg",
+    "EW"
+   ],
+   [
+    "Topic Group ‘Evaluating diagnostic tests and prediction models’ of the STRATOS initiative",
+    ""
+   ]
+  ],
+  "title": "Calibration: the Achilles heel of predictive analytics.",
+  "journal": "BMC Med",
+  "volume": "17",
+  "pages": "230",
+  "year": "2019"
+ },
+ "riley2021": {
+  "pmid": "34031906",
+  "doi": "10.1002/sim.9025",
+  "authors": [
+   [
+    "Riley",
+    "RD"
+   ],
+   [
+    "Debray",
+    "TPA"
+   ],
+   [
+    "Collins",
+    "GS"
+   ],
+   [
+    "Archer",
+    "L"
+   ],
+   [
+    "Ensor",
+    "J"
+   ],
+   [
+    "van Smeden",
+    "M"
+   ],
+   [
+    "Snell",
+    "KIE"
+   ]
+  ],
+  "title": "Minimum sample size for external validation of a clinical prediction model with a binary outcome.",
+  "journal": "Stat Med",
+  "volume": "40",
+  "pages": "4230-4251",
+  "year": "2021"
+ },
+ "riley2016": {
+  "pmid": "27334381",
+  "doi": "10.1136/bmj.i3140",
+  "authors": [
+   [
+    "Riley",
+    "RD"
+   ],
+   [
+    "Ensor",
+    "J"
+   ],
+   [
+    "Snell",
+    "KI"
+   ],
+   [
+    "Debray",
+    "TP"
+   ],
+   [
+    "Altman",
+    "DG"
+   ],
+   [
+    "Moons",
+    "KG"
+   ],
+   [
+    "Collins",
+    "GS"
+   ]
+  ],
+  "title": "External validation of clinical prediction models using big datasets from e-health records or IPD meta-analysis: opportunities and challenges.",
+  "journal": "BMJ",
+  "volume": "353",
+  "pages": "i3140",
+  "year": "2016"
+ },
+ "barrett2013": {
+  "pmid": "23193258",
+  "doi": "10.1093/nar/gks1193",
+  "authors": [
+   [
+    "Barrett",
+    "T"
+   ],
+   [
+    "Wilhite",
+    "SE"
+   ],
+   [
+    "Ledoux",
+    "P"
+   ],
+   [
+    "Evangelista",
+    "C"
+   ],
+   [
+    "Kim",
+    "IF"
+   ],
+   [
+    "Tomashevsky",
+    "M"
+   ],
+   [
+    "Marshall",
+    "KA"
+   ],
+   [
+    "Phillippy",
+    "KH"
+   ],
+   [
+    "Sherman",
+    "PM"
+   ],
+   [
+    "Holko",
+    "M"
+   ],
+   [
+    "Yefanov",
+    "A"
+   ],
+   [
+    "Lee",
+    "H"
+   ],
+   [
+    "Zhang",
+    "N"
+   ],
+   [
+    "Robertson",
+    "CL"
+   ],
+   [
+    "Serova",
+    "N"
+   ],
+   [
+    "Davis",
+    "S"
+   ],
+   [
+    "Soboleva",
+    "A"
+   ]
+  ],
+  "title": "NCBI GEO: archive for functional genomics data sets--update.",
+  "journal": "Nucleic Acids Res",
+  "volume": "41",
+  "pages": "D991-5",
+  "year": "2013"
+ },
+ "geiss2008": {
+  "pmid": "18278033",
+  "doi": "10.1038/nbt1385",
+  "authors": [
+   [
+    "Geiss",
+    "GK"
+   ],
+   [
+    "Bumgarner",
+    "RE"
+   ],
+   [
+    "Birditt",
+    "B"
+   ],
+   [
+    "Dahl",
+    "T"
+   ],
+   [
+    "Dowidar",
+    "N"
+   ],
+   [
+    "Dunaway",
+    "DL"
+   ],
+   [
+    "Fell",
+    "HP"
+   ],
+   [
+    "Ferree",
+    "S"
+   ],
+   [
+    "George",
+    "RD"
+   ],
+   [
+    "Grogan",
+    "T"
+   ],
+   [
+    "James",
+    "JJ"
+   ],
+   [
+    "Maysuria",
+    "M"
+   ],
+   [
+    "Mitton",
+    "JD"
+   ],
+   [
+    "Oliveri",
+    "P"
+   ],
+   [
+    "Osborn",
+    "JL"
+   ],
+   [
+    "Peng",
+    "T"
+   ],
+   [
+    "Ratcliffe",
+    "AL"
+   ],
+   [
+    "Webster",
+    "PJ"
+   ],
+   [
+    "Davidson",
+    "EH"
+   ],
+   [
+    "Hood",
+    "L"
+   ],
+   [
+    "Dimitrov",
+    "K"
+   ]
+  ],
+  "title": "Direct multiplexed measurement of gene expression with color-coded probe pairs.",
+  "journal": "Nat Biotechnol",
+  "volume": "26",
+  "pages": "317-25",
+  "year": "2008"
+ },
+ "sota2025": {
+  "pmid": "40128415",
+  "doi": "10.1007/s12282-025-01687-6",
+  "authors": [
+   [
+    "Sota",
+    "Y"
+   ],
+   [
+    "Seno",
+    "S"
+   ],
+   [
+    "Naoi",
+    "Y"
+   ],
+   [
+    "Honma",
+    "K"
+   ],
+   [
+    "Shimoda",
+    "M"
+   ],
+   [
+    "Tanei",
+    "T"
+   ],
+   [
+    "Matsuda",
+    "H"
+   ],
+   [
+    "Shimazu",
+    "K"
+   ]
+  ],
+  "title": "IRSN-23 gene diagnosis enhances breast cancer subtype classification and predicts response to neoadjuvant chemotherapy: new validation analyses.",
+  "journal": "Breast Cancer",
+  "volume": "32",
+  "pages": "566-581",
+  "year": "2025"
+ },
+ "zoeller2021": {
+  "pmid": "33951110",
+  "doi": "10.1371/journal.pone.0251163",
+  "authors": [
+   [
+    "Zoeller",
+    "JJ"
+   ],
+   [
+    "Press",
+    "MF"
+   ],
+   [
+    "Selfors",
+    "LM"
+   ],
+   [
+    "Dering",
+    "J"
+   ],
+   [
+    "Slamon",
+    "DJ"
+   ],
+   [
+    "Hurvitz",
+    "SA"
+   ],
+   [
+    "Brugge",
+    "JS"
+   ]
+  ],
+  "title": "Clinical evaluation of BCL-2/XL levels pre- and post- HER2-targeted therapy.",
+  "journal": "PLoS One",
+  "volume": "16",
+  "pages": "e0251163",
+  "year": "2021"
+ },
+ "ignatiadis2019": {
+  "pmid": "29788230",
+  "doi": "10.1093/jnci/djy076",
+  "authors": [
+   [
+    "Ignatiadis",
+    "M"
+   ],
+   [
+    "Van den Eynden",
+    "G"
+   ],
+   [
+    "Roberto",
+    "S"
+   ],
+   [
+    "Fornili",
+    "M"
+   ],
+   [
+    "Bareche",
+    "Y"
+   ],
+   [
+    "Desmedt",
+    "C"
+   ],
+   [
+    "Rothé",
+    "F"
+   ],
+   [
+    "Maetens",
+    "M"
+   ],
+   [
+    "Venet",
+    "D"
+   ],
+   [
+    "Holgado",
+    "E"
+   ],
+   [
+    "McNally",
+    "V"
+   ],
+   [
+    "Kiermaier",
+    "A"
+   ],
+   [
+    "Savage",
+    "HM"
+   ],
+   [
+    "Wilson",
+    "TR"
+   ],
+   [
+    "Cortes",
+    "J"
+   ],
+   [
+    "Schneeweiss",
+    "A"
+   ],
+   [
+    "Willard-Gallo",
+    "K"
+   ],
+   [
+    "Biganzoli",
+    "E"
+   ],
+   [
+    "Sotiriou",
+    "C"
+   ]
+  ],
+  "title": "Tumor-Infiltrating Lymphocytes in Patients Receiving Trastuzumab/Pertuzumab-Based Chemotherapy: A TRYPHAENA Substudy.",
+  "journal": "J Natl Cancer Inst",
+  "volume": "111",
+  "pages": "69-77",
+  "year": "2019"
+ },
+ "schneeweiss2013": {
+  "pmid": "23704196",
+  "doi": "10.1093/annonc/mdt182",
+  "authors": [
+   [
+    "Schneeweiss",
+    "A"
+   ],
+   [
+    "Chia",
+    "S"
+   ],
+   [
+    "Hickish",
+    "T"
+   ],
+   [
+    "Harvey",
+    "V"
+   ],
+   [
+    "Eniu",
+    "A"
+   ],
+   [
+    "Hegg",
+    "R"
+   ],
+   [
+    "Tausch",
+    "C"
+   ],
+   [
+    "Seo",
+    "JH"
+   ],
+   [
+    "Tsai",
+    "YF"
+   ],
+   [
+    "Ratnayake",
+    "J"
+   ],
+   [
+    "McNally",
+    "V"
+   ],
+   [
+    "Ross",
+    "G"
+   ],
+   [
+    "Cortés",
+    "J"
+   ]
+  ],
+  "title": "Pertuzumab plus trastuzumab in combination with standard neoadjuvant anthracycline-containing and anthracycline-free chemotherapy regimens in patients with HER2-positive early breast cancer: a randomized phase II cardiac safety study (TRYPHAENA).",
+  "journal": "Ann Oncol",
+  "volume": "24",
+  "pages": "2278-84",
+  "year": "2013"
+ },
+ "wolf2022": {
+  "pmid": "35623341",
+  "doi": "10.1016/j.ccell.2022.05.005",
+  "authors": [
+   [
+    "Wolf",
+    "DM"
+   ],
+   [
+    "Yau",
+    "C"
+   ],
+   [
+    "Wulfkuhle",
+    "J"
+   ],
+   [
+    "Brown-Swigart",
+    "L"
+   ],
+   [
+    "Gallagher",
+    "RI"
+   ],
+   [
+    "Lee",
+    "PRE"
+   ],
+   [
+    "Zhu",
+    "Z"
+   ],
+   [
+    "Magbanua",
+    "MJ"
+   ],
+   [
+    "Sayaman",
+    "R"
+   ],
+   [
+    "O'Grady",
+    "N"
+   ],
+   [
+    "Basu",
+    "A"
+   ],
+   [
+    "Delson",
+    "A"
+   ],
+   [
+    "Coppé",
+    "JP"
+   ],
+   [
+    "Lu",
+    "R"
+   ],
+   [
+    "Braun",
+    "J"
+   ],
+   [
+    "I-SPY2 Investigators",
+    ""
+   ],
+   [
+    "Asare",
+    "SM"
+   ],
+   [
+    "Sit",
+    "L"
+   ],
+   [
+    "Matthews",
+    "JB"
+   ],
+   [
+    "Perlmutter",
+    "J"
+   ],
+   [
+    "Hylton",
+    "N"
+   ],
+   [
+    "Liu",
+    "MC"
+   ],
+   [
+    "Pohlmann",
+    "P"
+   ],
+   [
+    "Symmans",
+    "WF"
+   ],
+   [
+    "Rugo",
+    "HS"
+   ],
+   [
+    "Isaacs",
+    "C"
+   ],
+   [
+    "DeMichele",
+    "AM"
+   ],
+   [
+    "Yee",
+    "D"
+   ],
+   [
+    "Berry",
+    "DA"
+   ],
+   [
+    "Pusztai",
+    "L"
+   ],
+   [
+    "Petricoin",
+    "EF"
+   ],
+   [
+    "Hirst",
+    "GL"
+   ],
+   [
+    "Esserman",
+    "LJ"
+   ],
+   [
+    "van 't Veer",
+    "LJ"
+   ]
+  ],
+  "title": "Redefining breast cancer subtypes to guide treatment prioritization and maximize response: Predictive biomarkers across 10 cancer therapies.",
+  "journal": "Cancer Cell",
+  "volume": "40",
+  "pages": "609-623.e6",
+  "year": "2022"
+ },
+ "loibl2018": {
+  "pmid": "29501363",
+  "doi": "10.1016/S1470-2045(18)30111-6",
+  "authors": [
+   [
+    "Loibl",
+    "S"
+   ],
+   [
+    "O'Shaughnessy",
+    "J"
+   ],
+   [
+    "Untch",
+    "M"
+   ],
+   [
+    "Sikov",
+    "WM"
+   ],
+   [
+    "Rugo",
+    "HS"
+   ],
+   [
+    "McKee",
+    "MD"
+   ],
+   [
+    "Huober",
+    "J"
+   ],
+   [
+    "Golshan",
+    "M"
+   ],
+   [
+    "von Minckwitz",
+    "G"
+   ],
+   [
+    "Maag",
+    "D"
+   ],
+   [
+    "Sullivan",
+    "D"
+   ],
+   [
+    "Wolmark",
+    "N"
+   ],
+   [
+    "McIntyre",
+    "K"
+   ],
+   [
+    "Ponce Lorenzo",
+    "JJ"
+   ],
+   [
+    "Metzger Filho",
+    "O"
+   ],
+   [
+    "Rastogi",
+    "P"
+   ],
+   [
+    "Symmans",
+    "WF"
+   ],
+   [
+    "Liu",
+    "X"
+   ],
+   [
+    "Geyer",
+    "CE"
+   ]
+  ],
+  "title": "Addition of the PARP inhibitor veliparib plus carboplatin or carboplatin alone to standard neoadjuvant chemotherapy in triple-negative breast cancer (BrighTNess): a randomised, phase 3 trial.",
+  "journal": "Lancet Oncol",
+  "volume": "19",
+  "pages": "497-509",
+  "year": "2018"
+ },
+ "horak2013": {
+  "pmid": "23340299",
+  "doi": "10.1158/1078-0432.CCR-12-1359",
+  "authors": [
+   [
+    "Horak",
+    "CE"
+   ],
+   [
+    "Pusztai",
+    "L"
+   ],
+   [
+    "Xing",
+    "G"
+   ],
+   [
+    "Trifan",
+    "OC"
+   ],
+   [
+    "Saura",
+    "C"
+   ],
+   [
+    "Tseng",
+    "LM"
+   ],
+   [
+    "Chan",
+    "S"
+   ],
+   [
+    "Welcher",
+    "R"
+   ],
+   [
+    "Liu",
+    "D"
+   ]
+  ],
+  "title": "Biomarker analysis of neoadjuvant doxorubicin/cyclophosphamide followed by ixabepilone or Paclitaxel in early-stage breast cancer.",
+  "journal": "Clin Cancer Res",
+  "volume": "19",
+  "pages": "1587-95",
+  "year": "2013"
+ },
+ "shi2010": {
+  "pmid": "20676074",
+  "doi": "10.1038/nbt.1665",
+  "authors": [
+   [
+    "Shi",
+    "L"
+   ],
+   [
+    "Campbell",
+    "G"
+   ],
+   [
+    "Jones",
+    "WD"
+   ],
+   [
+    "Campagne",
+    "F"
+   ],
+   [
+    "Wen",
+    "Z"
+   ],
+   [
+    "Walker",
+    "SJ"
+   ],
+   [
+    "Su",
+    "Z"
+   ],
+   [
+    "Chu",
+    "TM"
+   ],
+   [
+    "Goodsaid",
+    "FM"
+   ],
+   [
+    "Pusztai",
+    "L"
+   ],
+   [
+    "Shaughnessy",
+    "JD"
+   ],
+   [
+    "Oberthuer",
+    "A"
+   ],
+   [
+    "Thomas",
+    "RS"
+   ],
+   [
+    "Paules",
+    "RS"
+   ],
+   [
+    "Fielden",
+    "M"
+   ],
+   [
+    "Barlogie",
+    "B"
+   ],
+   [
+    "Chen",
+    "W"
+   ],
+   [
+    "Du",
+    "P"
+   ],
+   [
+    "Fischer",
+    "M"
+   ],
+   [
+    "Furlanello",
+    "C"
+   ],
+   [
+    "Gallas",
+    "BD"
+   ],
+   [
+    "Ge",
+    "X"
+   ],
+   [
+    "Megherbi",
+    "DB"
+   ],
+   [
+    "Symmans",
+    "WF"
+   ],
+   [
+    "Wang",
+    "MD"
+   ],
+   [
+    "Zhang",
+    "J"
+   ],
+   [
+    "Bitter",
+    "H"
+   ],
+   [
+    "Brors",
+    "B"
+   ],
+   [
+    "Bushel",
+    "PR"
+   ],
+   [
+    "Bylesjo",
+    "M"
+   ],
+   [
+    "Chen",
+    "M"
+   ],
+   [
+    "Cheng",
+    "J"
+   ],
+   [
+    "Cheng",
+    "J"
+   ],
+   [
+    "Chou",
+    "J"
+   ],
+   [
+    "Davison",
+    "TS"
+   ],
+   [
+    "Delorenzi",
+    "M"
+   ],
+   [
+    "Deng",
+    "Y"
+   ],
+   [
+    "Devanarayan",
+    "V"
+   ],
+   [
+    "Dix",
+    "DJ"
+   ],
+   [
+    "Dopazo",
+    "J"
+   ],
+   [
+    "Dorff",
+    "KC"
+   ],
+   [
+    "Elloumi",
+    "F"
+   ],
+   [
+    "Fan",
+    "J"
+   ],
+   [
+    "Fan",
+    "S"
+   ],
+   [
+    "Fan",
+    "X"
+   ],
+   [
+    "Fang",
+    "H"
+   ],
+   [
+    "Gonzaludo",
+    "N"
+   ],
+   [
+    "Hess",
+    "KR"
+   ],
+   [
+    "Hong",
+    "H"
+   ],
+   [
+    "Huan",
+    "J"
+   ],
+   [
+    "Irizarry",
+    "RA"
+   ],
+   [
+    "Judson",
+    "R"
+   ],
+   [
+    "Juraeva",
+    "D"
+   ],
+   [
+    "Lababidi",
+    "S"
+   ],
+   [
+    "Lambert",
+    "CG"
+   ],
+   [
+    "Li",
+    "L"
+   ],
+   [
+    "Li",
+    "Y"
+   ],
+   [
+    "Li",
+    "Z"
+   ],
+   [
+    "Lin",
+    "SM"
+   ],
+   [
+    "Liu",
+    "G"
+   ],
+   [
+    "Lobenhofer",
+    "EK"
+   ],
+   [
+    "Luo",
+    "J"
+   ],
+   [
+    "Luo",
+    "W"
+   ],
+   [
+    "McCall",
+    "MN"
+   ],
+   [
+    "Nikolsky",
+    "Y"
+   ],
+   [
+    "Pennello",
+    "GA"
+   ],
+   [
+    "Perkins",
+    "RG"
+   ],
+   [
+    "Philip",
+    "R"
+   ],
+   [
+    "Popovici",
+    "V"
+   ],
+   [
+    "Price",
+    "ND"
+   ],
+   [
+    "Qian",
+    "F"
+   ],
+   [
+    "Scherer",
+    "A"
+   ],
+   [
+    "Shi",
+    "T"
+   ],
+   [
+    "Shi",
+    "W"
+   ],
+   [
+    "Sung",
+    "J"
+   ],
+   [
+    "Thierry-Mieg",
+    "D"
+   ],
+   [
+    "Thierry-Mieg",
+    "J"
+   ],
+   [
+    "Thodima",
+    "V"
+   ],
+   [
+    "Trygg",
+    "J"
+   ],
+   [
+    "Vishnuvajjala",
+    "L"
+   ],
+   [
+    "Wang",
+    "SJ"
+   ],
+   [
+    "Wu",
+    "J"
+   ],
+   [
+    "Wu",
+    "Y"
+   ],
+   [
+    "Xie",
+    "Q"
+   ],
+   [
+    "Yousef",
+    "WA"
+   ],
+   [
+    "Zhang",
+    "L"
+   ],
+   [
+    "Zhang",
+    "X"
+   ],
+   [
+    "Zhong",
+    "S"
+   ],
+   [
+    "Zhou",
+    "Y"
+   ],
+   [
+    "Zhu",
+    "S"
+   ],
+   [
+    "Arasappan",
+    "D"
+   ],
+   [
+    "Bao",
+    "W"
+   ],
+   [
+    "Lucas",
+    "AB"
+   ],
+   [
+    "Berthold",
+    "F"
+   ],
+   [
+    "Brennan",
+    "RJ"
+   ],
+   [
+    "Buness",
+    "A"
+   ],
+   [
+    "Catalano",
+    "JG"
+   ],
+   [
+    "Chang",
+    "C"
+   ],
+   [
+    "Chen",
+    "R"
+   ],
+   [
+    "Cheng",
+    "Y"
+   ],
+   [
+    "Cui",
+    "J"
+   ],
+   [
+    "Czika",
+    "W"
+   ],
+   [
+    "Demichelis",
+    "F"
+   ],
+   [
+    "Deng",
+    "X"
+   ],
+   [
+    "Dosymbekov",
+    "D"
+   ],
+   [
+    "Eils",
+    "R"
+   ],
+   [
+    "Feng",
+    "Y"
+   ],
+   [
+    "Fostel",
+    "J"
+   ],
+   [
+    "Fulmer-Smentek",
+    "S"
+   ],
+   [
+    "Fuscoe",
+    "JC"
+   ],
+   [
+    "Gatto",
+    "L"
+   ],
+   [
+    "Ge",
+    "W"
+   ],
+   [
+    "Goldstein",
+    "DR"
+   ],
+   [
+    "Guo",
+    "L"
+   ],
+   [
+    "Halbert",
+    "DN"
+   ],
+   [
+    "Han",
+    "J"
+   ],
+   [
+    "Harris",
+    "SC"
+   ],
+   [
+    "Hatzis",
+    "C"
+   ],
+   [
+    "Herman",
+    "D"
+   ],
+   [
+    "Huang",
+    "J"
+   ],
+   [
+    "Jensen",
+    "RV"
+   ],
+   [
+    "Jiang",
+    "R"
+   ],
+   [
+    "Johnson",
+    "CD"
+   ],
+   [
+    "Jurman",
+    "G"
+   ],
+   [
+    "Kahlert",
+    "Y"
+   ],
+   [
+    "Khuder",
+    "SA"
+   ],
+   [
+    "Kohl",
+    "M"
+   ],
+   [
+    "Li",
+    "J"
+   ],
+   [
+    "Li",
+    "L"
+   ],
+   [
+    "Li",
+    "M"
+   ],
+   [
+    "Li",
+    "QZ"
+   ],
+   [
+    "Li",
+    "S"
+   ],
+   [
+    "Li",
+    "Z"
+   ],
+   [
+    "Liu",
+    "J"
+   ],
+   [
+    "Liu",
+    "Y"
+   ],
+   [
+    "Liu",
+    "Z"
+   ],
+   [
+    "Meng",
+    "L"
+   ],
+   [
+    "Madera",
+    "M"
+   ],
+   [
+    "Martinez-Murillo",
+    "F"
+   ],
+   [
+    "Medina",
+    "I"
+   ],
+   [
+    "Meehan",
+    "J"
+   ],
+   [
+    "Miclaus",
+    "K"
+   ],
+   [
+    "Moffitt",
+    "RA"
+   ],
+   [
+    "Montaner",
+    "D"
+   ],
+   [
+    "Mukherjee",
+    "P"
+   ],
+   [
+    "Mulligan",
+    "GJ"
+   ],
+   [
+    "Neville",
+    "P"
+   ],
+   [
+    "Nikolskaya",
+    "T"
+   ],
+   [
+    "Ning",
+    "B"
+   ],
+   [
+    "Page",
+    "GP"
+   ],
+   [
+    "Parker",
+    "J"
+   ],
+   [
+    "Parry",
+    "RM"
+   ],
+   [
+    "Peng",
+    "X"
+   ],
+   [
+    "Peterson",
+    "RL"
+   ],
+   [
+    "Phan",
+    "JH"
+   ],
+   [
+    "Quanz",
+    "B"
+   ],
+   [
+    "Ren",
+    "Y"
+   ],
+   [
+    "Riccadonna",
+    "S"
+   ],
+   [
+    "Roter",
+    "AH"
+   ],
+   [
+    "Samuelson",
+    "FW"
+   ],
+   [
+    "Schumacher",
+    "MM"
+   ],
+   [
+    "Shambaugh",
+    "JD"
+   ],
+   [
+    "Shi",
+    "Q"
+   ],
+   [
+    "Shippy",
+    "R"
+   ],
+   [
+    "Si",
+    "S"
+   ],
+   [
+    "Smalter",
+    "A"
+   ],
+   [
+    "Sotiriou",
+    "C"
+   ],
+   [
+    "Soukup",
+    "M"
+   ],
+   [
+    "Staedtler",
+    "F"
+   ],
+   [
+    "Steiner",
+    "G"
+   ],
+   [
+    "Stokes",
+    "TH"
+   ],
+   [
+    "Sun",
+    "Q"
+   ],
+   [
+    "Tan",
+    "PY"
+   ],
+   [
+    "Tang",
+    "R"
+   ],
+   [
+    "Tezak",
+    "Z"
+   ],
+   [
+    "Thorn",
+    "B"
+   ],
+   [
+    "Tsyganova",
+    "M"
+   ],
+   [
+    "Turpaz",
+    "Y"
+   ],
+   [
+    "Vega",
+    "SC"
+   ],
+   [
+    "Visintainer",
+    "R"
+   ],
+   [
+    "von Frese",
+    "J"
+   ],
+   [
+    "Wang",
+    "C"
+   ],
+   [
+    "Wang",
+    "E"
+   ],
+   [
+    "Wang",
+    "J"
+   ],
+   [
+    "Wang",
+    "W"
+   ],
+   [
+    "Westermann",
+    "F"
+   ],
+   [
+    "Willey",
+    "JC"
+   ],
+   [
+    "Woods",
+    "M"
+   ],
+   [
+    "Wu",
+    "S"
+   ],
+   [
+    "Xiao",
+    "N"
+   ],
+   [
+    "Xu",
+    "J"
+   ],
+   [
+    "Xu",
+    "L"
+   ],
+   [
+    "Yang",
+    "L"
+   ],
+   [
+    "Zeng",
+    "X"
+   ],
+   [
+    "Zhang",
+    "J"
+   ],
+   [
+    "Zhang",
+    "L"
+   ],
+   [
+    "Zhang",
+    "M"
+   ],
+   [
+    "Zhao",
+    "C"
+   ],
+   [
+    "Puri",
+    "RK"
+   ],
+   [
+    "Scherf",
+    "U"
+   ],
+   [
+    "Tong",
+    "W"
+   ],
+   [
+    "Wolfinger",
+    "RD"
+   ],
+   [
+    "MAQC Consortium",
+    ""
+   ]
+  ],
+  "title": "The MicroArray Quality Control (MAQC)-II study of common practices for the development and validation of microarray-based predictive models.",
+  "journal": "Nat Biotechnol",
+  "volume": "28",
+  "pages": "827-38",
+  "year": "2010"
+ },
+ "tabchy2010": {
+  "pmid": "20829329",
+  "doi": "10.1158/1078-0432.CCR-10-1265",
+  "authors": [
+   [
+    "Tabchy",
+    "A"
+   ],
+   [
+    "Valero",
+    "V"
+   ],
+   [
+    "Vidaurre",
+    "T"
+   ],
+   [
+    "Lluch",
+    "A"
+   ],
+   [
+    "Gomez",
+    "H"
+   ],
+   [
+    "Martin",
+    "M"
+   ],
+   [
+    "Qi",
+    "Y"
+   ],
+   [
+    "Barajas-Figueroa",
+    "LJ"
+   ],
+   [
+    "Souchon",
+    "E"
+   ],
+   [
+    "Coutant",
+    "C"
+   ],
+   [
+    "Doimi",
+    "FD"
+   ],
+   [
+    "Ibrahim",
+    "NK"
+   ],
+   [
+    "Gong",
+    "Y"
+   ],
+   [
+    "Hortobagyi",
+    "GN"
+   ],
+   [
+    "Hess",
+    "KR"
+   ],
+   [
+    "Symmans",
+    "WF"
+   ],
+   [
+    "Pusztai",
+    "L"
+   ]
+  ],
+  "title": "Evaluation of a 30-gene paclitaxel, fluorouracil, doxorubicin, and cyclophosphamide chemotherapy response predictor in a multicenter randomized trial in breast cancer.",
+  "journal": "Clin Cancer Res",
+  "volume": "16",
+  "pages": "5351-61",
+  "year": "2010"
+ },
+ "iwamoto2011": {
+  "pmid": "21191116",
+  "doi": "10.1093/jnci/djq524",
+  "authors": [
+   [
+    "Iwamoto",
+    "T"
+   ],
+   [
+    "Bianchini",
+    "G"
+   ],
+   [
+    "Booser",
+    "D"
+   ],
+   [
+    "Qi",
+    "Y"
+   ],
+   [
+    "Coutant",
+    "C"
+   ],
+   [
+    "Shiang",
+    "CY"
+   ],
+   [
+    "Santarpia",
+    "L"
+   ],
+   [
+    "Matsuoka",
+    "J"
+   ],
+   [
+    "Hortobagyi",
+    "GN"
+   ],
+   [
+    "Symmans",
+    "WF"
+   ],
+   [
+    "Holmes",
+    "FA"
+   ],
+   [
+    "O'Shaughnessy",
+    "J"
+   ],
+   [
+    "Hellerstedt",
+    "B"
+   ],
+   [
+    "Pippen",
+    "J"
+   ],
+   [
+    "Andre",
+    "F"
+   ],
+   [
+    "Simon",
+    "R"
+   ],
+   [
+    "Pusztai",
+    "L"
+   ]
+  ],
+  "title": "Gene pathways associated with prognosis and chemotherapy sensitivity in molecular subtypes of breast cancer.",
+  "journal": "J Natl Cancer Inst",
+  "volume": "103",
+  "pages": "264-72",
+  "year": "2011"
+ },
+ "desmedt2011": {
+  "pmid": "21422418",
+  "doi": "10.1200/JCO.2010.31.2231",
+  "authors": [
+   [
+    "Desmedt",
+    "C"
+   ],
+   [
+    "Di Leo",
+    "A"
+   ],
+   [
+    "de Azambuja",
+    "E"
+   ],
+   [
+    "Larsimont",
+    "D"
+   ],
+   [
+    "Haibe-Kains",
+    "B"
+   ],
+   [
+    "Selleslags",
+    "J"
+   ],
+   [
+    "Delaloge",
+    "S"
+   ],
+   [
+    "Duhem",
+    "C"
+   ],
+   [
+    "Kains",
+    "JP"
+   ],
+   [
+    "Carly",
+    "B"
+   ],
+   [
+    "Maerevoet",
+    "M"
+   ],
+   [
+    "Vindevoghel",
+    "A"
+   ],
+   [
+    "Rouas",
+    "G"
+   ],
+   [
+    "Lallemand",
+    "F"
+   ],
+   [
+    "Durbecq",
+    "V"
+   ],
+   [
+    "Cardoso",
+    "F"
+   ],
+   [
+    "Salgado",
+    "R"
+   ],
+   [
+    "Rovere",
+    "R"
+   ],
+   [
+    "Bontempi",
+    "G"
+   ],
+   [
+    "Michiels",
+    "S"
+   ],
+   [
+    "Buyse",
+    "M"
+   ],
+   [
+    "Nogaret",
+    "JM"
+   ],
+   [
+    "Qi",
+    "Y"
+   ],
+   [
+    "Symmans",
+    "F"
+   ],
+   [
+    "Pusztai",
+    "L"
+   ],
+   [
+    "D'Hondt",
+    "V"
+   ],
+   [
+    "Piccart-Gebhart",
+    "M"
+   ],
+   [
+    "Sotiriou",
+    "C"
+   ]
+  ],
+  "title": "Multifactorial approach to predicting resistance to anthracyclines.",
+  "journal": "J Clin Oncol",
+  "volume": "29",
+  "pages": "1578-86",
+  "year": "2011"
+ },
+ "miyake2012": {
+  "pmid": "22320227",
+  "doi": "10.1111/j.1349-7006.2012.02231.x",
+  "authors": [
+   [
+    "Miyake",
+    "T"
+   ],
+   [
+    "Nakayama",
+    "T"
+   ],
+   [
+    "Naoi",
+    "Y"
+   ],
+   [
+    "Yamamoto",
+    "N"
+   ],
+   [
+    "Otani",
+    "Y"
+   ],
+   [
+    "Kim",
+    "SJ"
+   ],
+   [
+    "Shimazu",
+    "K"
+   ],
+   [
+    "Shimomura",
+    "A"
+   ],
+   [
+    "Maruyama",
+    "N"
+   ],
+   [
+    "Tamaki",
+    "Y"
+   ],
+   [
+    "Noguchi",
+    "S"
+   ]
+  ],
+  "title": "GSTP1 expression predicts poor pathological complete response to neoadjuvant chemotherapy in ER-negative breast cancer.",
+  "journal": "Cancer Sci",
+  "volume": "103",
+  "pages": "913-20",
+  "year": "2012"
+ },
+ "deronde2013b": {
+  "pmid": "23203637",
+  "doi": "10.1007/s10549-012-2340-x",
+  "authors": [
+   [
+    "de Ronde",
+    "JJ"
+   ],
+   [
+    "Lips",
+    "EH"
+   ],
+   [
+    "Mulder",
+    "L"
+   ],
+   [
+    "Vincent",
+    "AD"
+   ],
+   [
+    "Wesseling",
+    "J"
+   ],
+   [
+    "Nieuwland",
+    "M"
+   ],
+   [
+    "Kerkhoven",
+    "R"
+   ],
+   [
+    "Vrancken Peeters",
+    "MJ"
+   ],
+   [
+    "Sonke",
+    "GS"
+   ],
+   [
+    "Rodenhuis",
+    "S"
+   ],
+   [
+    "Wessels",
+    "LF"
+   ]
+  ],
+  "title": "SERPINA6, BEX1, AGTR1, SLC26A3, and LAPTM4B are markers of resistance to neoadjuvant chemotherapy in HER2-negative breast cancer.",
+  "journal": "Breast Cancer Res Treat",
+  "volume": "137",
+  "pages": "213-23",
+  "year": "2013"
+ },
+ "prat2014": {
+  "pmid": "24443618",
+  "doi": "10.1158/1078-0432.CCR-13-0239",
+  "authors": [
+   [
+    "Prat",
+    "A"
+   ],
+   [
+    "Bianchini",
+    "G"
+   ],
+   [
+    "Thomas",
+    "M"
+   ],
+   [
+    "Belousov",
+    "A"
+   ],
+   [
+    "Cheang",
+    "MC"
+   ],
+   [
+    "Koehler",
+    "A"
+   ],
+   [
+    "Gómez",
+    "P"
+   ],
+   [
+    "Semiglazov",
+    "V"
+   ],
+   [
+    "Eiermann",
+    "W"
+   ],
+   [
+    "Tjulandin",
+    "S"
+   ],
+   [
+    "Byakhow",
+    "M"
+   ],
+   [
+    "Bermejo",
+    "B"
+   ],
+   [
+    "Zambetti",
+    "M"
+   ],
+   [
+    "Vazquez",
+    "F"
+   ],
+   [
+    "Gianni",
+    "L"
+   ],
+   [
+    "Baselga",
+    "J"
+   ]
+  ],
+  "title": "Research-based PAM50 subtype predictor identifies higher responses and improved survival outcomes in HER2-positive breast cancer in the NOAH study.",
+  "journal": "Clin Cancer Res",
+  "volume": "20",
+  "pages": "511-21",
+  "year": "2014"
+ },
+ "guarneri2015": {
+  "pmid": "26245675",
+  "doi": "10.1634/theoncologist.2015-0138",
+  "authors": [
+   [
+    "Guarneri",
+    "V"
+   ],
+   [
+    "Dieci",
+    "MV"
+   ],
+   [
+    "Frassoldati",
+    "A"
+   ],
+   [
+    "Maiorana",
+    "A"
+   ],
+   [
+    "Ficarra",
+    "G"
+   ],
+   [
+    "Bettelli",
+    "S"
+   ],
+   [
+    "Tagliafico",
+    "E"
+   ],
+   [
+    "Bicciato",
+    "S"
+   ],
+   [
+    "Generali",
+    "DG"
+   ],
+   [
+    "Cagossi",
+    "K"
+   ],
+   [
+    "Bisagni",
+    "G"
+   ],
+   [
+    "Sarti",
+    "S"
+   ],
+   [
+    "Musolino",
+    "A"
+   ],
+   [
+    "Ellis",
+    "C"
+   ],
+   [
+    "Crescenzo",
+    "R"
+   ],
+   [
+    "Conte",
+    "P"
+   ]
+  ],
+  "title": "Prospective Biomarker Analysis of the Randomized CHER-LOB Study Evaluating the Dual Anti-HER2 Treatment With Trastuzumab and Lapatinib Plus Chemotherapy as Neoadjuvant Therapy for HER2-Positive Breast Cancer.",
+  "journal": "Oncologist",
+  "volume": "20",
+  "pages": "1001-10",
+  "year": "2015"
+ },
+ "park2020": {
+  "pmid": "33268821",
+  "doi": "10.1038/s41467-020-19933-0",
+  "authors": [
+   [
+    "Park",
+    "YH"
+   ],
+   [
+    "Lal",
+    "S"
+   ],
+   [
+    "Lee",
+    "JE"
+   ],
+   [
+    "Choi",
+    "YL"
+   ],
+   [
+    "Wen",
+    "J"
+   ],
+   [
+    "Ram",
+    "S"
+   ],
+   [
+    "Ding",
+    "Y"
+   ],
+   [
+    "Lee",
+    "SH"
+   ],
+   [
+    "Powell",
+    "E"
+   ],
+   [
+    "Lee",
+    "SK"
+   ],
+   [
+    "Yu",
+    "JH"
+   ],
+   [
+    "Ching",
+    "KA"
+   ],
+   [
+    "Nam",
+    "JY"
+   ],
+   [
+    "Kim",
+    "SW"
+   ],
+   [
+    "Nam",
+    "SJ"
+   ],
+   [
+    "Kim",
+    "JY"
+   ],
+   [
+    "Cho",
+    "SY"
+   ],
+   [
+    "Park",
+    "S"
+   ],
+   [
+    "Kim",
+    "J"
+   ],
+   [
+    "Hwang",
+    "S"
+   ],
+   [
+    "Kim",
+    "YJ"
+   ],
+   [
+    "Bonato",
+    "V"
+   ],
+   [
+    "Fernandez",
+    "D"
+   ],
+   [
+    "Deng",
+    "S"
+   ],
+   [
+    "Wang",
+    "S"
+   ],
+   [
+    "Shin",
+    "H"
+   ],
+   [
+    "Kang",
+    "ES"
+   ],
+   [
+    "Park",
+    "WY"
+   ],
+   [
+    "Rejto",
+    "PA"
+   ],
+   [
+    "Bienkowska",
+    "J"
+   ],
+   [
+    "Kan",
+    "Z"
+   ]
+  ],
+  "title": "Chemotherapy induces dynamic immune responses in breast cancers that impact treatment outcome.",
+  "journal": "Nat Commun",
+  "volume": "11",
+  "pages": "6175",
+  "year": "2020"
+ },
+ "chen2022": {
+  "pmid": "35935976",
+  "doi": "10.3389/fimmu.2022.948601",
+  "authors": [
+   [
+    "Chen",
+    "J"
+   ],
+   [
+    "Hao",
+    "L"
+   ],
+   [
+    "Qian",
+    "X"
+   ],
+   [
+    "Lin",
+    "L"
+   ],
+   [
+    "Pan",
+    "Y"
+   ],
+   [
+    "Han",
+    "X"
+   ]
+  ],
+  "title": "Machine learning models based on immunological genes to predict the response to neoadjuvant therapy in breast cancer patients.",
+  "journal": "Front Immunol",
+  "volume": "13",
+  "pages": "948601",
+  "year": "2022"
+ },
+ "hoogstraat2022": {
+  "pmid": "35523804",
+  "doi": "10.1038/s41523-022-00428-8",
+  "authors": [
+   [
+    "Hoogstraat",
+    "M"
+   ],
+   [
+    "Lips",
+    "EH"
+   ],
+   [
+    "Mayayo-Peralta",
+    "I"
+   ],
+   [
+    "Mulder",
+    "L"
+   ],
+   [
+    "Kristel",
+    "P"
+   ],
+   [
+    "van der Heijden",
+    "I"
+   ],
+   [
+    "Annunziato",
+    "S"
+   ],
+   [
+    "van Seijen",
+    "M"
+   ],
+   [
+    "Nederlof",
+    "PM"
+   ],
+   [
+    "Sonke",
+    "GS"
+   ],
+   [
+    "Zwart",
+    "W"
+   ],
+   [
+    "Wesseling",
+    "J"
+   ],
+   [
+    "Wessels",
+    "LFA"
+   ]
+  ],
+  "title": "Comprehensive characterization of pre- and post-treatment samples of breast cancer reveal potential mechanisms of chemotherapy resistance.",
+  "journal": "NPJ Breast Cancer",
+  "volume": "8",
+  "pages": "60",
+  "year": "2022"
+ },
+ "jensen2023": {
+  "pmid": "37258527",
+  "doi": "10.1038/s41523-023-00551-0",
+  "authors": [
+   [
+    "Jensen",
+    "MB"
+   ],
+   [
+    "Pedersen",
+    "CB"
+   ],
+   [
+    "Misiakou",
+    "MA"
+   ],
+   [
+    "Talman",
+    "MM"
+   ],
+   [
+    "Gibson",
+    "L"
+   ],
+   [
+    "Tange",
+    "UB"
+   ],
+   [
+    "Kledal",
+    "H"
+   ],
+   [
+    "Vejborg",
+    "I"
+   ],
+   [
+    "Kroman",
+    "N"
+   ],
+   [
+    "Nielsen",
+    "FC"
+   ],
+   [
+    "Ejlertsen",
+    "B"
+   ],
+   [
+    "Rossing",
+    "M"
+   ]
+  ],
+  "title": "Multigene profiles to guide the use of neoadjuvant chemotherapy for breast cancer: a Copenhagen Breast Cancer Genomics Study.",
+  "journal": "NPJ Breast Cancer",
+  "volume": "9",
+  "pages": "47",
+  "year": "2023"
+ },
+ "derouane2024": {
+  "pmid": "38374113",
+  "doi": "10.1186/s13058-024-01788-8",
+  "authors": [
+   [
+    "Derouane",
+    "F"
+   ],
+   [
+    "Desgres",
+    "M"
+   ],
+   [
+    "Moroni",
+    "C"
+   ],
+   [
+    "Ambroise",
+    "J"
+   ],
+   [
+    "Berlière",
+    "M"
+   ],
+   [
+    "Van Bockstal",
+    "MR"
+   ],
+   [
+    "Galant",
+    "C"
+   ],
+   [
+    "van Marcke",
+    "C"
+   ],
+   [
+    "Vara-Messler",
+    "M"
+   ],
+   [
+    "Hutten",
+    "SJ"
+   ],
+   [
+    "Jonkers",
+    "J"
+   ],
+   [
+    "Mourao",
+    "L"
+   ],
+   [
+    "Scheele",
+    "CLGJ"
+   ],
+   [
+    "Duhoux",
+    "FP"
+   ],
+   [
+    "Corbet",
+    "C"
+   ]
+  ],
+  "title": "Metabolic adaptation towards glycolysis supports resistance to neoadjuvant chemotherapy in early triple negative breast cancers.",
+  "journal": "Breast Cancer Res",
+  "volume": "26",
+  "pages": "29",
+  "year": "2024"
+ },
+ "li2024": {
+  "pmid": "38300710",
+  "doi": "10.1172/JCI176454",
+  "authors": [
+   [
+    "Li",
+    "Z"
+   ],
+   [
+    "Metzger Filho",
+    "O"
+   ],
+   [
+    "Viale",
+    "G"
+   ],
+   [
+    "dell'Orto",
+    "P"
+   ],
+   [
+    "Russo",
+    "L"
+   ],
+   [
+    "Goyette",
+    "MA"
+   ],
+   [
+    "Kamat",
+    "A"
+   ],
+   [
+    "Yardley",
+    "DA"
+   ],
+   [
+    "Gupta Abramson",
+    "V"
+   ],
+   [
+    "Arteaga",
+    "CL"
+   ],
+   [
+    "Spring",
+    "LM"
+   ],
+   [
+    "Chiotti",
+    "K"
+   ],
+   [
+    "Halsey",
+    "C"
+   ],
+   [
+    "Waks",
+    "AG"
+   ],
+   [
+    "King",
+    "TA"
+   ],
+   [
+    "Lester",
+    "SC"
+   ],
+   [
+    "Bellon",
+    "JR"
+   ],
+   [
+    "Winer",
+    "EP"
+   ],
+   [
+    "Spellman",
+    "PT"
+   ],
+   [
+    "Krop",
+    "IE"
+   ],
+   [
+    "Polyak",
+    "K"
+   ]
+  ],
+  "title": "HER2 heterogeneity and treatment response-associated profiles in HER2-positive breast cancer in the NCT02326974 clinical trial.",
+  "journal": "J Clin Invest",
+  "volume": "134",
+  "pages": "e176454",
+  "year": "2024"
+ },
+ "guevaranieto2025": {
+  "pmid": "41366282",
+  "doi": "10.1186/s10020-025-01338-8",
+  "authors": [
+   [
+    "Guevara-Nieto",
+    "HM"
+   ],
+   [
+    "Parra-Medina",
+    "R"
+   ],
+   [
+    "Orozco",
+    "CA"
+   ],
+   [
+    "Diaz-Casas",
+    "S"
+   ],
+   [
+    "Garai",
+    "J"
+   ],
+   [
+    "Zabaleta",
+    "J"
+   ],
+   [
+    "López-Kleine",
+    "L"
+   ],
+   [
+    "Combita",
+    "AL"
+   ]
+  ],
+  "title": "Identification of predictive pretreatment biomarkers for neoadjuvant chemotherapy response in Latino invasive breast cancer patients.",
+  "journal": "Mol Med",
+  "volume": "31",
+  "pages": "335",
+  "year": "2025"
+ },
+ "deronde2013a": {
+  "pmid": "24062158",
+  "doi": "10.1093/nar/gkt845",
+  "authors": [
+   [
+    "de Ronde",
+    "JJ"
+   ],
+   [
+    "Rigaill",
+    "G"
+   ],
+   [
+    "Rottenberg",
+    "S"
+   ],
+   [
+    "Rodenhuis",
+    "S"
+   ],
+   [
+    "Wessels",
+    "LF"
+   ]
+  ],
+  "title": "Identifying subgroup markers in heterogeneous populations.",
+  "journal": "Nucleic Acids Res",
+  "volume": "41",
+  "pages": "e200",
+  "year": "2013"
+ },
+ "shen2012": {
+  "pmid": "23158478",
+  "doi": "10.1186/1755-8794-5-51",
+  "authors": [
+   [
+    "Shen",
+    "K"
+   ],
+   [
+    "Qi",
+    "Y"
+   ],
+   [
+    "Song",
+    "N"
+   ],
+   [
+    "Tian",
+    "C"
+   ],
+   [
+    "Rice",
+    "SD"
+   ],
+   [
+    "Gabrin",
+    "MJ"
+   ],
+   [
+    "Brower",
+    "SL"
+   ],
+   [
+    "Symmans",
+    "WF"
+   ],
+   [
+    "O'Shaughnessy",
+    "JA"
+   ],
+   [
+    "Holmes",
+    "FA"
+   ],
+   [
+    "Asmar",
+    "L"
+   ],
+   [
+    "Pusztai",
+    "L"
+   ]
+  ],
+  "title": "Cell line derived multi-gene predictor of pathologic response to neoadjuvant chemotherapy in breast cancer: a validation study on US Oncology 02-103 clinical trial.",
+  "journal": "BMC Med Genomics",
+  "volume": "5",
+  "pages": "51",
+  "year": "2012"
+ },
+ "farmer2009": {
+  "pmid": "19122658",
+  "doi": "10.1038/nm.1908",
+  "authors": [
+   [
+    "Farmer",
+    "P"
+   ],
+   [
+    "Bonnefoi",
+    "H"
+   ],
+   [
+    "Anderle",
+    "P"
+   ],
+   [
+    "Cameron",
+    "D"
+   ],
+   [
+    "Wirapati",
+    "P"
+   ],
+   [
+    "Becette",
+    "V"
+   ],
+   [
+    "André",
+    "S"
+   ],
+   [
+    "Piccart",
+    "M"
+   ],
+   [
+    "Campone",
+    "M"
+   ],
+   [
+    "Brain",
+    "E"
+   ],
+   [
+    "Macgrogan",
+    "G"
+   ],
+   [
+    "Petit",
+    "T"
+   ],
+   [
+    "Jassem",
+    "J"
+   ],
+   [
+    "Bibeau",
+    "F"
+   ],
+   [
+    "Blot",
+    "E"
+   ],
+   [
+    "Bogaerts",
+    "J"
+   ],
+   [
+    "Aguet",
+    "M"
+   ],
+   [
+    "Bergh",
+    "J"
+   ],
+   [
+    "Iggo",
+    "R"
+   ],
+   [
+    "Delorenzi",
+    "M"
+   ]
+  ],
+  "title": "A stroma-related gene signature predicts resistance to neoadjuvant chemotherapy in breast cancer.",
+  "journal": "Nat Med",
+  "volume": "15",
+  "pages": "68-74",
+  "year": "2009"
+ }
+}
