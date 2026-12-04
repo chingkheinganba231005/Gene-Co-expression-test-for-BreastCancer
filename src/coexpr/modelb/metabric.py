@@ -79,7 +79,8 @@ def main() -> None:
     for cond, why in [(C.sex.ne("Female"), "male"), (C.stage.eq(4), "stage 4"),
                       (~C.index.isin(F.index), "no expression profile"), (C.subtype.eq("unknown"), "subtype unknown"),
                       (C.time.isna() | C.event.isna(), "endpoint missing"), (C.time <= 0, "no follow-up")]:
-        reason = reason.where(reason.ne("") | ~cond.fillna(False), why)
+        cond = pd.Series(cond, index=C.index).fillna(False).astype(bool)
+        reason = reason.where(reason.ne("") | ~cond, why)
     C["reason"] = reason
     excl = C[reason.ne("")].reason.value_counts()
     S = C[reason.eq("")].copy()
@@ -143,6 +144,22 @@ def main() -> None:
           U.to_markdown(index=False, floatfmt=".3f"), "",
           f"5-year AUC: B0 {a0:.3f}, B1 {a1:.3f}. Nottingham Prognostic Index alone: C {c_npi:.3f} "
           "(NPI uses size, nodes and grade; reference only).", ""]
+    hr = U.set_index("subtype")
+    md += ["## Reading", "",
+           f"- **The signatures added to clinical factors in an independent cohort with long follow-up** "
+           f"(ΔC {c1 - c0:+.3f}). The gain sits mainly in HR+/HER2− "
+           f"({hr.loc['HR+/HER2-', 'dC']:+.3f} [{hr.loc['HR+/HER2-', 'lo']:+.3f}, {hr.loc['HR+/HER2-', 'hi']:+.3f}]); "
+           "in HER2+ and TNBC the intervals include 0. This matches the size reported for commercial "
+           "prognostic signatures over clinical factors (about +0.02 to +0.03), mainly in ER+ disease.",
+           "- **It does not undo the development result.** B1 failed its pre-declared development rule; this "
+           "is one positive independent test run by a later decision. Both facts are reported together.",
+           f"- **B0 is a weak baseline here.** The frozen models are heavily penalised (λ at the edge of the "
+           f"grid), and treatment is given by indication. The Nottingham Prognostic Index alone (C {c_npi:.3f}) "
+           f"ranks better than B0 ({c0:.3f}); B1 ({c1:.3f}) ranks better than both, but the B1 − NPI difference "
+           "is descriptive, not a tested hypothesis.",
+           "- **What this is not.** Not a clinical tool and not a comparison with PREDICT, Oncotype DX or "
+           "MammaPrint (those need data this project does not have). It shows that the same single-sample "
+           "scores used by Model A carry prognostic information beyond stage, nodes, grade and age.", ""]
     (REP / "MB_metabric_test.md").write_text("\n".join(md))
     print("\n".join(md))
 
