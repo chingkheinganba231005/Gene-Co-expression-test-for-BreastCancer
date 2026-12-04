@@ -14,7 +14,7 @@
 | 74–82 s | End card with links note and disclaimer |
 
 The dissolving-tumour, DNA and dataset-card scenes are illustrations. The numbers come from the paper.
-The music is synthesised from scratch by `music.py` (one steady groove, no build-ups or drops), so there are no licensing issues.
+The music is synthesised from scratch by `music.py` (pad, soft arpeggio and bass; no drums, build-ups or drops; kept quiet under the captions), so there are no licensing issues.
 
 ## Rebuild
 

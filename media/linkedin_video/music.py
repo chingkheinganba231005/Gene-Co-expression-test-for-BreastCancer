@@ -1,5 +1,5 @@
 """Original soundtrack for the project video, synthesised from scratch (no samples, no third-party music).
-100 BPM, one bar = 2.4 s, chords Am F C G. One steady groove throughout (no risers or drops). Writes music.wav (44.1 kHz stereo), 81.6 s.
+100 BPM, one bar = 2.4 s, chords Am F C G. Pad, soft arpeggio and bass only: no drums, risers or drops, kept quiet under the captions. Writes music.wav (44.1 kHz stereo), 81.6 s.
 """
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
@@ -96,25 +96,6 @@ for k, g in enumerate([0.3, 0.15], 1):
     arp += sh[:, ::-1] * g if k % 2 else sh * g
 send += arp * 0.5
 
-# ---------- light drums: kick on 1 and 3, soft off-beat hats ----------
-def kick(d=0.5):
-    t = tt(d)
-    f = 45 + 80 * np.exp(-t * 30)
-    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 8)
-
-
-def hat(d=0.04):
-    return hp(rng.standard_normal(int(d * SR)) * np.exp(-tt(d) / 0.01), 7500) * 0.06
-
-
-for b in range(NBARS):
-    t0 = b * BAR
-    for q in (0, 2):
-        place(drums, kick(), t0 + q * BEAT, 0.55)
-        kick_times.append(t0 + q * BEAT)
-    for q in range(4):
-        place(drums, hat(), t0 + q * BEAT + BEAT / 2, 0.8, 0.3)
-
 # ---------- bass: one held root note per half bar ----------
 for b in range(NBARS):
     f = midi(ROOTS[b % 4])
@@ -141,7 +122,7 @@ ir = lp(ir, 5000)
 wet = np.stack([fftconvolve(send[:, c], ir[:, c])[:N] for c in range(2)], axis=1)
 wet /= np.max(np.abs(wet)) + 1e-9
 
-mix = pad + arp + bass + drums * 0.9 + fx + wet * 0.12
+mix = pad + arp + bass + fx + wet * 0.12
 mix = hp(mix, 30)
 mix = mix[: int(DUR * SR)]
 fade = np.ones(len(mix))
@@ -150,7 +131,7 @@ fade[: int(0.8 * SR)] = np.linspace(0, 1, int(0.8 * SR))
 mix *= fade[:, None]
 mix = np.tanh(mix * 1.1) / np.tanh(1.1)
 rms = np.sqrt(np.mean(mix[int(5 * SR):int(75 * SR)] ** 2))
-mix *= 10 ** (-17 / 20) / rms
+mix *= 10 ** (-24 / 20) / rms
 peak = np.max(np.abs(mix))
 if peak > 0.94:
     mix *= 0.94 / peak
