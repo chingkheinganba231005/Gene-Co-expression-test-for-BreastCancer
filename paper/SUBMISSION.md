@@ -16,9 +16,9 @@ Treatment** (Springer). Rebuild the PDFs with `sh paper/build.sh` after any chan
 ## Before either submission
 
 1. Read the whole paper once more. You must be able to explain every number and every method.
-2. Check the affiliation line. It says "Faculty of Engineering, The University of Hong Kong". Change it
-   if your department should be named instead. Keep "University of Hong Kong" in it (see the fee note
-   below).
+2. The affiliation line reads "School of Computing and Data Science, The University of Hong Kong". Keep
+   "University of Hong Kong" in it (see the fee note below). Your degree programme, BEng (AI and Data
+   Science), is in the cover-letter signature; journals do not normally print it on the title page.
 3. Ethics. The paper says no approval was needed because all data are public and de-identified. Most
    universities agree, but ask the HKU Human Research Ethics Committee office if you are unsure, and
    change the sentence if they say otherwise.

@@ -24,6 +24,7 @@ an AI coding assistant is described in the Methods. I have no competing interest
 Yours sincerely,
 
 Chingkheinganba Raj Kumar
-Faculty of Engineering, The University of Hong Kong
+Undergraduate student, BEng (AI and Data Science)
+School of Computing and Data Science, The University of Hong Kong
 chingkheinganbaofficial@gmail.com
 ORCID 0009-0002-2620-0281
