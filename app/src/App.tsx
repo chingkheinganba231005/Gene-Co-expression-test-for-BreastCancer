@@ -67,8 +67,7 @@ export default function App({ layout }: { layout: Layout }) {
   const analyse = (s: Setup) => {
     if (!engine || !table) return;
     const result = engine.run(table.t.values(s.sample), {
-      inputType: s.inputType, subtype: s.subtype, platform: s.platform, noTaxane: !s.taxane,
-      her2NoAntiHer2: s.subtype === "HER2+" && !s.antiHer2,
+      inputType: s.inputType, subtype: s.subtype, platform: s.platform, regimen: s.regimen,
     }, table.t.inputMin(s.sample));
     result.genesMatched = table.t.matched;
     const many = table.t.samples.length > 1;

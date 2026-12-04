@@ -400,6 +400,20 @@ or change course rather than move on.
   pre-declared filter: only modules with median Jaccard ≥ 0.5 are kept and shown; unstable ones
   leave the app. Expect better explanations, not a higher AUROC (modules added nothing in three
   tests).
+- **Status after P3.3–P3.5 and the v2 locked test (2026-12-03).**
+  - P3.2: HER2+ "likely residual disease" adopted (owner asked to proceed; TNBC second).
+  - P3.3 panel in silico: **pass** (r = 0.96 with the transcriptome score; AUROC −0.007).
+  - P3.5 network v2 (`docs/reports/P3_network.md`): 8 modules, **3 stable** (immune, cell cycle,
+    interferon); 5 dropped. Stable modules added nothing to Model A (V3 +0.003 [−0.001, +0.009]).
+  - P3.4 Model A v2 frozen (`docs/model_card_A_v2.md`): proliferation + immune, HER2-amplicon and
+    ER terms in HER2+, regimen terms. LOCO AUROC 0.679 (HER2+ 0.660); HER2+ top fifth 77% vs 54%.
+  - **v2 locked test (`docs/reports/P3_locked_test.md`): primary criterion NOT met.** Target group
+    (141 HER2+ anti-HER2-treated): AUROC 0.667 [0.574, 0.758], p = 0.0015 (met), but top fifth
+    64% vs 52%, +13 [−4, +30] (not met; 28 patients in the top fifth). v2 beat v1 there by +0.089
+    [+0.013, +0.160]. Panel model on TRYPHAENA (NanoString, 173): AUROC 0.650, top fifth +22
+    [+8, +36]. Percentiles did not transfer to a platform without its own reference.
+  - Consequence: ranking is real and transfers; the top-fifth claim needs a larger HER2+ cohort
+    (≈ 400+) on one fixed assay — that is P3.6, with a clinical partner.
 - **P3.6 Local retrospective validation (needs a clinical partner).** Archived pre-treatment
   FFPE biopsies from patients treated with neoadjuvant therapy in Hong Kong, with known pCR,
   measured on the P3.3 assay; ethics approval (HKU/HA Hong Kong West Cluster IRB) and a protocol
@@ -422,10 +436,17 @@ Not in Phase 3: changing Model A v1, or calling anything here clinical before P3
 
 - **Cell-line module–drug associations** (DepMap / GDSC / PRISM), deferred from O11.
 
-- **Model B (relapse):** SCAN-B (GSE96058 / GSE202203 — overlapping patients, deduplicate;
-  relapse-free interval present in GSE202203), TCGA-BRCA, smaller cohorts.
-- **GSE163882 re-processing** if no uniformly processed counts exist (GEO NCBI counts → ARCHS4 → salmon).
-- **Blood phase:** a separate model on blood (e.g. PBMC, cfRNA) combined with the tissue
-  model by late fusion, evaluated only on cohorts with paired tissue and blood.
-  GSE201085 (PBMC, NAC response) is the first candidate.
+- **Model B (relapse) — development done, not accepted** (`docs/MB_protocol.md`,
+  `docs/reports/MB_development.md`). SCAN-B (2,893 patients, 155 relapses) and TCGA-BRCA (903,
+  91 events), Cox model stratified by cohort × subtype. Signatures over clinical factors (B1 − B0,
+  C within subtype): +0.017 [−0.023, +0.057] trained on SCAN-B, −0.008 [−0.031, +0.016] trained on
+  TCGA. The rule needs a CI above 0 in both directions, so B1 is not accepted and **METABRIC stays
+  locked**. Limits: median follow-up about 2 years among event-free patients; too few events to
+  rule a +0.02 gain in or out. Next: a longer-follow-up development cohort (e.g. GSE96058 OS, or
+  public Affymetrix cohorts with DMFS) before METABRIC is spent.
+  Network-v2 modules (B2) made it worse in both directions (−0.017, −0.010; CIs below 0).
+- **Blood phase — screen done** (`docs/reports/MB_blood.md`). No public blood transcriptome
+  cohort with outcomes is large enough. GSE201085's blood was drawn at surgery (after NAC), so
+  the declared pre-treatment test could not be run. A paired tumour + blood design for a
+  clinical partner is written down there.
 - Other cancer types reuse the same pipeline with their own registries.

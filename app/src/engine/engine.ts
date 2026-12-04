@@ -1,9 +1,23 @@
-// Single-patient Model A v1 engine: a faithful port of coexpr.app.reference (Python).
+// Single-patient Model A v2 engine: a faithful port of coexpr.app.reference (Python).
+// Quality gate = frozen v1 gate; score = Model A v2; module view = stable network-v2 programmes.
 // Everything runs on the user's device; nothing is pooled across patients.
 import { expit, interp, median, rankAverage, searchsortedRight } from "./stats";
-import type { Bundle, MarkerResult, PatientOptions, Result } from "./types";
+import type { Bundle, MarkerResult, PatientOptions, Regimen, Result, Subtype } from "./types";
 
 const Z = 1.96;
+
+/** coexpr.phase3.scorer.covariates */
+export function covariates(subtype: Subtype, r: Regimen): Record<string, number> {
+  const h = subtype === "HER2+";
+  return {
+    no_taxane: r.taxane ? 0 : 1,
+    her2_no_antiher2: h && r.antiHer2 === "none" ? 1 : 0,
+    platinum: r.platinum ? 1 : 0,
+    immunotherapy: r.immunotherapy ? 1 : 0,
+    her2_dual: h && r.antiHer2 === "dual" ? 1 : 0,
+    her2_tdm1: h && r.antiHer2 === "tdm1" ? 1 : 0,
+  };
+}
 
 export class Engine {
   readonly n: number;
@@ -64,31 +78,40 @@ export class Engine {
     else if (d2 > g.ood_threshold) withheld = "unlike the training samples";
     else if (cohMed < cohThr) withheld = "module structure lost";
 
-    // score
-    const m1 = this.b.model.c1;
-    const cent1 = m1.centres[plat]?.[opt.subtype] ?? m1.subtype_centres[opt.subtype];
+    // score (Model A v2)
+    const m = this.b.model.score;
+    const cent = m.centres[plat]?.[opt.subtype] ?? m.subtype_centres[opt.subtype];
     const drivers: Record<string, number> = {};
     let core = 0;
-    for (const k of m1.features) {
-      drivers[k] = m1.coef[k] * (F[k] - cent1[k]);
-      core += drivers[k];
+    for (const [name, w] of Object.entries(m.coef)) {
+      const [base, only] = name.split("|");
+      if (only && opt.subtype !== only) continue;
+      drivers[base] = w * (F[base] - cent[base]);
+      core += drivers[base];
     }
-    core += m1.cov_coef.no_taxane * (opt.noTaxane ? 1 : 0) + m1.cov_coef.her2_no_antiher2 * (opt.her2NoAntiHer2 ? 1 : 0);
-    const lp = m1.subtype_intercepts[opt.subtype] + core;
-    const ref = m1.training_core[opt.subtype];
+    const cov = covariates(opt.subtype, opt.regimen);
+    const covParts: Record<string, number> = {};
+    let covSum = 0;
+    for (const [k, w] of Object.entries(m.cov_coef)) {
+      covSum += w * (cov[k] ?? 0);
+      if (cov[k]) covParts[k] = w * cov[k];
+    }
+    core += covSum;
+    const lp = m.subtype_intercepts[opt.subtype] + core;
+    const ref = m.training_core[opt.subtype];
     const score = {
       lp,
       p_resistance: expit(lp),
-      p_site_low: expit(lp - Z * m1.tau),
-      p_site_high: expit(lp + Z * m1.tau),
+      p_site_low: expit(lp - Z * m.tau),
+      p_site_high: expit(lp + Z * m.tau),
       percentile_in_subtype: searchsortedRight(ref, core) / ref.length,
-      platform_centre: m1.centres[plat]?.[opt.subtype] ? "platform" : "subtype (platform not in training)",
+      platform_centre: m.centres[plat]?.[opt.subtype] ? "platform" : "subtype (platform not in training)",
     };
-    // module view
-    const m2 = this.b.model.c2;
-    const cent2 = m2.centres[plat]?.[opt.subtype] ?? m2.subtype_centres[opt.subtype];
+    // module view (network v2, background)
+    const mv = this.b.model.modules;
+    const centM = mv.centres[plat]?.[opt.subtype] ?? mv.subtype_centres[opt.subtype];
     const modules: Record<string, number> = {};
-    for (const k of m2.features) modules[k] = (F[k] - cent2[k]) / this.b.model.module_sd[k];
+    for (const k of Object.keys(mv.gene_sets)) modules[k] = (F[k] - centM[k]) / mv.sd[k];
 
     return {
       withheld,
@@ -100,6 +123,7 @@ export class Engine {
       ood_d2: d2,
       score,
       drivers,
+      covariates: covParts,
       modules,
       markers: this.markerReport(R, opt.subtype, plat),
       hubRanks: Float64Array.from(this.b.network.nodes, (nd) => R[this.idx(nd.id)]),
@@ -144,7 +168,7 @@ export class Engine {
   rnaseqFeatures(R: Float64Array): Record<string, number> {
     const F: Record<string, number> = {};
     const N = this.n;
-    for (const [name, genes] of Object.entries(this.b.model.c2.gene_sets)) {
+    for (const [name, genes] of Object.entries(this.b.model.gene_sets)) {
       const k = genes.length;
       let s = 0;
       for (const g of genes) s += R[this.idx(g)] * N;
@@ -172,7 +196,7 @@ export class Engine {
   arrayFeatures(values: Float64Array): Record<string, number> {
     const { raw, N } = this.arrayRawRanks(values);
     const F: Record<string, number> = {};
-    for (const [name, genes] of Object.entries(this.b.model.c2.gene_sets)) {
+    for (const [name, genes] of Object.entries(this.b.model.gene_sets)) {
       const rs = genes.map((g) => raw[this.idx(g)]).filter((v) => !Number.isNaN(v));
       if (rs.length < 0.5 * genes.length) throw new Error(`${name}: only ${rs.length}/${genes.length} genes present`);
       const k = rs.length;

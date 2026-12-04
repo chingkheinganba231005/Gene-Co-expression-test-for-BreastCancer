@@ -8,7 +8,7 @@ Outputs: data/processed/<net>/annotation_all_tests.tsv.gz   every module x set t
          docs/reports/O6_annotation.md
 
 Usage:
-    python -m coexpr.annotation.annotate [o5_centered]
+    python -m coexpr.annotation.annotate [o5_centered] [tag]
 """
 from __future__ import annotations
 
@@ -180,6 +180,7 @@ def enrich(modules: pd.Series, background: set[str], sets: dict, names: dict, so
 
 def main() -> None:
     net = sys.argv[1] if len(sys.argv) > 1 else "o5_centered"
+    tag = sys.argv[2] if len(sys.argv) > 2 else ""   # e.g. "_v2": keeps the v1 outputs untouched
     net_dir = ROOT / "data" / "processed" / net / "all"
     background = set(pd.read_csv(net_dir / "genes.tsv", sep="\t").ensembl_gene_id)
     mods = pd.read_csv(net_dir / "result" / "modules.tsv", sep="\t").set_index("ensembl_gene_id").module
@@ -201,7 +202,7 @@ def main() -> None:
     allres.sort_values(["module", "source", "p"]).to_csv(
         ROOT / "data" / "processed" / net / "annotation_all_tests.tsv.gz", sep="\t", index=False)
     mapping = pd.DataFrame(map_rows)
-    mapping.to_csv(CUR / "annotation_geneset_mapping.tsv", sep="\t", index=False)
+    mapping.to_csv(CUR / f"annotation_geneset_mapping{tag}.tsv", sep="\t", index=False)
 
     # label + top 5 per source
     out, lines = [], []
@@ -230,15 +231,15 @@ def main() -> None:
                       "top_hubs": ", ".join(top_hubs)})
     top = pd.DataFrame(out)
     labels = pd.DataFrame(lines)
-    top.to_csv(CUR / "module_annotation_A_top5.tsv", sep="\t", index=False)
-    labels.to_csv(CUR / "module_annotation_A.tsv", sep="\t", index=False)
-    write_report(net, labels, top, mapping, len(background))
+    top.to_csv(CUR / f"module_annotation_A{tag}_top5.tsv", sep="\t", index=False)
+    labels.to_csv(CUR / f"module_annotation_A{tag}.tsv", sep="\t", index=False)
+    write_report(net, labels, top, mapping, len(background), tag)
     print(labels.to_string(index=False))
     print(mapping.to_string(index=False))
 
 
 def write_report(net: str, labels: pd.DataFrame, top: pd.DataFrame, mapping: pd.DataFrame,
-                 n_bg: int) -> None:
+                 n_bg: int, tag: str = "") -> None:
     man = pd.read_csv(CUR / "annotation_manifest.tsv", sep="\t")
     md = [f"# O6 — module annotation (`{net}/all`, final network)", "",
           "Protocol: `docs/O6_annotation_protocol.md` (pre-declared). Labels are for interpretation "
@@ -270,7 +271,7 @@ def write_report(net: str, labels: pd.DataFrame, top: pd.DataFrame, mapping: pd.
         t = t.assign(p=t.p.map(lambda v: f"{v:.1e}"), q=t.q.map(lambda v: f"{v:.1e}"))
         md += [t[["source", "set_name", "overlap", "set_size_in_background", "fold_enrichment", "p", "q"]]
                .to_markdown(index=False), ""]
-    (ROOT / "docs" / "reports" / "O6_annotation.md").write_text("\n".join(md) + "\n")
+    (ROOT / "docs" / "reports" / f"O6_annotation{tag}.md").write_text("\n".join(md) + "\n")
 
 
 if __name__ == "__main__":

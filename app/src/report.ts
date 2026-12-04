@@ -3,8 +3,8 @@ import { jsPDF } from "jspdf";
 import type { Analysis } from "./App";
 import type { Engine } from "./engine/engine";
 import { PLATFORM_LABEL } from "./engine/types";
-import { baseline, comparePhrase, drivers, levelWord, modulePercentile, pointsLabel, qualityChecks, type ReferenceSpec } from "./insight";
-import { APP, APP_VERSION, DATA_LABEL, MARKERS, MODULES, RESEARCH_NAME, SIGNATURES, SUBTYPE_PLURAL, SUBTYPE_SHORT, drugStatement } from "./text";
+import { baseline, comparePhrase, drivers, levelWord, modulePercentile, pointsLabel, qualityChecks, signaturesFor, type ReferenceSpec } from "./insight";
+import { APP, APP_VERSION, DATA_LABEL, MARKERS, MODULES, RESEARCH_NAME, SIGNATURES, SUBTYPE_PLURAL, SUBTYPE_SHORT, drugStatement, regimenRows } from "./text";
 import { markerPhrase } from "./ui/MarkersView";
 
 // The built-in PDF fonts only cover Western European characters.
@@ -65,8 +65,7 @@ export async function downloadReport(a: Analysis, engine: Engine, ref?: Referenc
     ...(a.sample ? [["Sample", a.samples > 1 ? `${a.sample} (1 of ${a.samples} in the file)` : a.sample]] : []),
     ["Subtype", SUBTYPE_SHORT[sub]],
     ["Data", `${DATA_LABEL[s.inputType]}${s.inputType === "microarray_log2" ? `, ${PLATFORM_LABEL[s.platform] ?? s.platform}` : ""}`],
-    ["Taxane in the plan", s.taxane ? "Yes" : "No"],
-    ...(sub === "HER2+" ? [["Anti-HER2 drug in the plan", s.antiHer2 ? "Yes" : "No"]] : []),
+    ...regimenRows(sub, s.regimen).map(([k, v]) => [`${k} in the plan`, v]),
     ["Genes found", `${a.matched.toLocaleString()} of the 18,030 the model uses (${a.idKind === "ensembl" ? "Ensembl IDs" : "gene symbols"})`],
   ], [150, TW - 150]);
 
@@ -107,15 +106,14 @@ export async function downloadReport(a: Analysis, engine: Engine, ref?: Referenc
   // ---- programmes
   if (r.features) {
     heading("Gene programmes");
-    para(`Where the sample sits compared with ${SUBTYPE_PLURAL[sub]} in the training data. Only the first two are used to calculate the chance; the rest are background.`, 9.5, 90, 6);
+    para(`Where the sample sits compared with ${SUBTYPE_PLURAL[sub]} in the training data. The signatures are used to calculate the chance; the programmes are background.`, 9.5, 90, 6);
     const rows = [["Programme", "Level", "Compared with others"]];
     const add = (name: string, f: string) => {
       const p = modulePercentile(a, engine, ref, f);
       rows.push([name, p === null ? "-" : levelWord(p), p === null ? "-" : comparePhrase(p, sub)]);
     };
-    add(`${SIGNATURES.prolif.title} signature (used)`, "prolif");
-    add(`${SIGNATURES.immune.title} signature (used)`, "immune");
-    engine.b.network.modules.filter((m) => m.id !== "M5").forEach((m) => add(MODULES[m.id].title, `hub_${m.id}`));
+    signaturesFor(sub).forEach((k) => add(`${SIGNATURES[k].title} signature (used)`, k));
+    engine.b.network.modules.forEach((m) => add(`${MODULES[m.id].title} programme`, `net_${m.id}`));
     table(rows, [TW * 0.42, TW * 0.18, TW * 0.4]);
   }
 
@@ -139,7 +137,7 @@ export async function downloadReport(a: Analysis, engine: Engine, ref?: Referenc
 
   // ---- about
   heading("About this test");
-  para(`${APP} ${APP_VERSION} uses ${RESEARCH_NAME}, which was built on 2,849 patients from 16 studies and frozen before testing. In a single test on 732 patients from studies it had never seen, the AUROC was 0.64: given one patient with residual disease and one without, it gave the higher number to the first 64% of the time. That is useful for research but too weak for decisions about one person.`, 9.5, 40);
+  para(`${APP} ${APP_VERSION} uses ${RESEARCH_NAME}, which was built on 4,305 patients from 24 studies and frozen before testing. In a single test on 141 HER2+ patients treated with anti-HER2 drugs, from studies it had never seen, the AUROC was 0.67: given one patient with residual disease and one without, it gave the higher number to the first 67% of the time. Whether the top fifth of scores marks a group with clearly more residual disease was not confirmed in that test (64% vs 52%; too few patients). That is useful for research but too weak for decisions about one person.`, 9.5, 40);
   para("The calculation ran on the user's device. The expression file was not uploaded anywhere.", 9.5, 40);
 
   // ---- page numbers

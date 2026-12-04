@@ -1,10 +1,10 @@
 // Everything the app says in words lives here, so the wording stays consistent between the screens,
 // the Help tab and the PDF report.
-import type { Subtype } from "./engine/types";
+import type { AntiHer2, Regimen, Subtype } from "./engine/types";
 
 export const APP = "Genesis";
-export const APP_VERSION = "1.0";
-export const RESEARCH_NAME = "Model A v1";
+export const APP_VERSION = "2.0";
+export const RESEARCH_NAME = "Model A v2";
 
 export const SUBTYPE_SHORT: Record<Subtype, string> = { "HR+/HER2-": "HR+ / HER2−", "HER2+": "HER2+", TNBC: "Triple-negative" };
 /** "of triple-negative tumours" style wording */
@@ -25,10 +25,14 @@ export const DATA_LABEL: Record<string, string> = {
   microarray_log2: "Microarray, log2 values",
 };
 
-// ------------------------------------------------------------------ the two signatures in the score
+// ------------------------------------------------------------------ the signatures in the score
 export interface Explainer { title: string; what: string; high: string; low: string; genes?: string }
 
-export const SIGNATURES: Record<"prolif" | "immune", Explainer> = {
+export type Signature = "prolif" | "immune" | "her2amp" | "er";
+/** her2amp and er are used for HER2+ tumours only */
+export const HER2_ONLY: Signature[] = ["her2amp", "er"];
+
+export const SIGNATURES: Record<Signature, Explainer> = {
   prolif: {
     title: "Cell division",
     what: "11 genes that go up when cells divide, including MKI67 (the gene behind the Ki-67 test), CCNB1 and BIRC5.",
@@ -41,76 +45,72 @@ export const SIGNATURES: Record<"prolif" | "immune", Explainer> = {
     high: "Tumours with many immune cells respond better to chemotherapy. Once the drugs damage the cancer cells, the immune system seems to help clear them.",
     low: "Tumours with few immune cells respond less well to chemotherapy on average.",
   },
+  her2amp: {
+    title: "HER2 amplification",
+    what: "5 genes that sit next to each other on chromosome 17 and are copied together when the HER2 gene is amplified: ERBB2 (HER2 itself), GRB7, STARD3, PGAP3 and MIEN1. Used for HER2+ tumours only.",
+    high: "A strongly amplified HER2 region means the tumour depends on HER2, so anti-HER2 drugs such as trastuzumab work better and complete response is more likely.",
+    low: "A weaker HER2 signal means the tumour depends less on HER2, so anti-HER2 drugs have less to act on.",
+  },
+  er: {
+    title: "Estrogen signalling",
+    what: "10 genes switched on by the estrogen receptor, such as ESR1, PGR, GATA3 and FOXA1. Used for HER2+ tumours only.",
+    high: "HER2+ tumours that also run on estrogen respond less completely to chemotherapy and anti-HER2 drugs, so some cancer is more likely to be left at surgery.",
+    low: "Little estrogen signalling. HER2+ tumours like this respond completely more often.",
+  },
 };
+
+// ------------------------------------------------------------------ treatment
+export const ANTI_HER2_LABEL: Record<AntiHer2, string> = {
+  none: "None", single: "Trastuzumab", dual: "Trastuzumab + pertuzumab", tdm1: "T-DM1",
+};
+
+/** The treatment terms of the model, in plain words (shown when they apply). */
+export const TREATMENT: Record<string, { title: string; detail: string }> = {
+  no_taxane: { title: "No taxane planned", detail: "In the training data, patients whose chemotherapy didn't include a taxane (paclitaxel or docetaxel) more often had cancer left at surgery." },
+  her2_no_antiher2: { title: "No anti-HER2 drug planned", detail: "HER2+ patients who didn't get an anti-HER2 drug such as trastuzumab more often had cancer left at surgery in the training data." },
+  platinum: { title: "Platinum drug planned", detail: "Adding carboplatin or cisplatin raised the complete response rate in randomised studies in the training data." },
+  immunotherapy: { title: "Immunotherapy planned", detail: "Adding an immune checkpoint drug such as pembrolizumab raised the complete response rate in the training data." },
+  her2_dual: { title: "Two anti-HER2 drugs", detail: "Trastuzumab together with pertuzumab (or lapatinib) gave more complete responses than trastuzumab alone in the training data." },
+  her2_tdm1: { title: "T-DM1 planned", detail: "T-DM1 (trastuzumab emtansine) carries chemotherapy into HER2+ cells. In the training data it went with more complete responses than trastuzumab alone." },
+};
+
+export function regimenRows(subtype: Subtype, r: Regimen): [string, string][] {
+  return [
+    ["Taxane", r.taxane ? "Yes" : "No"],
+    ["Platinum", r.platinum ? "Yes" : "No"],
+    ["Immunotherapy", r.immunotherapy ? "Yes" : "No"],
+    ...(subtype === "HER2+" ? [["Anti-HER2", ANTI_HER2_LABEL[r.antiHer2]] as [string, string]] : []),
+  ];
+}
 
 // ------------------------------------------------------------------ co-expression modules
 export interface ModuleText extends Explainer { short: string; label: string; reliable?: "high" | "medium" | "low" }
 
 export const RELIABILITY = {
-  high: "Reliable. This group came back almost unchanged when we rebuilt the map from resampled patients and with one study left out.",
-  medium: "Fairly reliable. Most of this group came back when we rebuilt the map from resampled patients.",
-  low: "Less reliable. When we rebuilt the map from resampled patients, this group often came back quite different, so read it with care.",
+  high: "Reliable. This programme came back almost unchanged when we rebuilt the map 20 times from resampled studies and patients.",
+  medium: "Fairly reliable. Most of this programme came back when we rebuilt the map from resampled studies and patients.",
+  low: "Borderline. When this programme forms it is clear, but in about a quarter of rebuilt maps it didn't form at all, so read it with care.",
 };
 
+/** The three programmes of network v2 that passed the stability check (5 others were dropped). */
 export const MODULES: Record<string, ModuleText> = {
   M1: {
     title: "Immune cells", short: "Immune", label: "allograft rejection (Hallmark)", reliable: "high",
-    what: "Genes that are switched on in white blood cells, mostly T cells and B cells, and genes that respond to interferon, an alarm signal of the immune system.",
+    what: "Genes switched on in white blood cells, such as CD48, CD53 and IL10RA. It overlaps the immune activity signature used in the score.",
     high: "Many immune cells have moved into the tumour. In triple-negative and HER2+ breast cancer this usually goes with a better response to chemotherapy.",
     low: "Few immune cells in the tumour. Doctors sometimes call these tumours immune-cold.",
   },
-  M2: {
-    title: "Cell cycle", short: "Cell cycle", label: "G2/M checkpoint (Hallmark)", reliable: "high",
-    what: "Genes a cell needs to copy its DNA and split in two.",
+  M3: {
+    title: "Cell cycle", short: "Cell cycle", label: "E2F targets (Hallmark)", reliable: "medium",
+    what: "Genes a cell needs to copy its DNA and split in two, such as CDK1, CCNA2 and ASPM. It overlaps the cell division signature used in the score.",
     high: "A large share of the cancer cells are dividing. These tumours shrink completely more often with chemotherapy.",
     low: "Few cells are dividing. Slow-growing tumours are less likely to disappear completely with chemotherapy.",
   },
-  M3: {
-    title: "Vessels and tissue remodelling", short: "Remodelling", label: "KRAS signalling up (Hallmark)", reliable: "low",
-    what: "Genes used to build blood vessels and to help cells move through tissue. The research label says KRAS signalling because these genes overlap a standard list of genes that KRAS switches on, but the closer match is blood vessel and tissue development.",
-    high: "More vessel building and tissue remodelling in the biopsy. We didn't see a clear link with chemotherapy response.",
-    low: "Less vessel building and remodelling than usual. We didn't see a clear link with chemotherapy response.",
-  },
-  M4: {
-    title: "Estrogen-driven duct cells", short: "Estrogen", label: "estrogen response early (Hallmark)", reliable: "low",
-    what: "Genes that respond to estrogen, together with genes for cilia, the tiny hairs on some of the cells that line the milk ducts. Hormone receptor-positive cancers keep many features of these cells.",
-    high: "The tumour looks more like hormone-sensitive breast tissue. These tumours tend to grow slowly and respond less to chemotherapy, but often respond well to hormone therapy.",
-    low: "Little sign of estrogen-driven activity.",
-  },
-  M5: {
-    title: "Telomere maintenance", short: "Telomeres", label: "Extension of Telomeres (Reactome)", reliable: "low",
-    what: "Genes linked to copying and protecting the ends of chromosomes. It isn't listed with the others: fewer than half of its genes are measured on older Affymetrix arrays, and its level depended mostly on which study a sample came from.",
-    high: "", low: "",
-  },
-  M6: {
-    title: "Support tissue (stroma)", short: "Stroma", label: "epithelial-mesenchymal transition (Hallmark)", reliable: "low",
-    what: "Genes from fibroblasts, the cells that make collagen and the other support tissue around a tumour.",
-    high: "The biopsy holds a lot of support tissue, which can also mean fewer cancer cells in the sample. Some studies link dense stroma with a poorer response to chemotherapy.",
-    low: "Little support tissue in the sample.",
-  },
-  M7: {
-    title: "Developmental genes in stroma", short: "Developmental", label: "negative regulation of developmental process (GO)", reliable: "low",
-    what: "A second group of support-tissue genes, many of them active while tissues form in the embryo. Only a few standard gene lists matched it, so its label is weak.",
-    high: "More of this support tissue in the sample. Its link with chemotherapy response is unclear.",
-    low: "Less of this support tissue in the sample. Its link with chemotherapy response is unclear.",
-  },
   M8: {
-    title: "TGF-β signalling", short: "TGF-β", label: "TGF-beta signalling (Hallmark)", reliable: "low",
-    what: "Genes partly controlled by TGF-β, a signal involved in wound healing and scarring that can also hold back immune attack. The match to the TGF-β gene list is weak.",
-    high: "More TGF-β activity than usual. Its link with chemotherapy response is unclear.",
-    low: "Less TGF-β activity than usual. Its link with chemotherapy response is unclear.",
-  },
-  M9: {
-    title: "Blood vessel lining", short: "Vessel lining", label: "adipogenesis (Hallmark)", reliable: "low",
-    what: "Its strongest genes belong to the cells that line blood and lymph vessels. The research label is adipogenesis (fat-cell formation), from a smaller overlap. The breast is fatty tissue, so vessels and fat both come along in a biopsy.",
-    high: "More vessel and fatty tissue in the sample. This says more about where the needle went than about the cancer.",
-    low: "Less vessel and fatty tissue in the sample than usual.",
-  },
-  M10: {
-    title: "Inflammation", short: "Inflammation", label: "IL-6 / JAK-STAT3 signalling (Hallmark)", reliable: "low",
-    what: "Genes switched on during inflammation, made mostly by macrophages and other immune cells.",
-    high: "Signs of inflammation in or around the tumour.",
-    low: "Little inflammation.",
+    title: "Interferon response", short: "Interferon", label: "interferon alpha response (Hallmark)", reliable: "low",
+    what: "Genes switched on by interferon, an alarm signal cells send when they sense a virus or damaged DNA, such as MX1, OAS1, IFIT1 and ISG15.",
+    high: "A strong interferon alarm in the tumour. It often goes with immune activity, but adding it to the score didn't improve the predictions.",
+    low: "Little interferon signalling.",
   },
 };
 
@@ -200,7 +200,7 @@ export const HELP: HelpSection[] = [
       [
         "RNA-seq counts: raw read counts per gene, before any normalisation. Output from featureCounts, HTSeq or STAR works, and so do gene-level estimated counts from Salmon or RSEM.",
         "RNA-seq log2: log2 of counts or of counts per million, for example log2(count + 1).",
-        "Microarray: normalised log2 values with probes already combined into genes, for example RMA output. Supported arrays are Affymetrix U133A, U133A 2.0 and U133 Plus 2.0, Illumina HT-12 and the Agilent design used in I-SPY2.",
+        "Microarray: normalised log2 values with probes already combined into genes, for example RMA output. Supported arrays are Affymetrix U133A, U133A 2.0 and U133 Plus 2.0, Illumina HT-12 and the Agilent design used in I-SPY2. Other arrays still work, but the comparison with other patients is less exact.",
       ],
       "Please don't use TPM, FPKM or RPKM. The app corrects for gene length itself, so these values would be corrected twice.",
       "The sample should be a profile of the whole transcriptome from a primary breast tumour, taken before any treatment. RNA-seq samples need at least 13,186 genes with a count above zero. Small gene panels don't have enough genes to work.",
@@ -212,17 +212,17 @@ export const HELP: HelpSection[] = [
       "The big number is the chance of residual disease after neoadjuvant chemotherapy. 30% means that, out of 100 patients with similar tumours and treatment, about 30 would still have some cancer at surgery and about 70 would have none.",
       "The shaded band around it is the hospital range. The share of patients who reach pCR differs from hospital to hospital, so the same tumour could get a somewhat different number in a different place. The ranking within the subtype is steadier than the exact number.",
       "The line under the dial compares this tumour with patients of the same subtype in the training data. A lower number means a better expected response to chemotherapy.",
-      "What moved it shows the two gene measurements the calculation uses, cell division and immune activity, plus the treatment. Each line says how many percentage points it moved the chance compared with a typical tumour of the same subtype.",
+      "What moved it shows the gene measurements the calculation uses (cell division and immune activity for every tumour; HER2 amplification and estrogen signalling for HER2+ tumours), plus the planned treatment. Each line says how many percentage points it moved the chance compared with a typical tumour of the same subtype.",
       "Sometimes no number is shown. That happens when the sample doesn't look like the samples the model was built on, when too few genes were detected or when the usual gene patterns are broken, as happens with degraded RNA. About 1 in 10 samples from a new hospital is held back like this. That's on purpose: a number for a sample like that wouldn't be trustworthy.",
     ],
   },
   {
     id: "modules", title: "Gene programmes and the 3D map",
     body: [
-      "Genes that go up and down together across many tumours form groups. Each group usually reflects one kind of cell or one activity, such as immune cells or cell division. We call these groups programmes. They were found in RNA-seq data from four breast cancer studies, without looking at outcomes.",
-      "The 3D map shows the 222 genes that best represent the programmes. Lines join genes that move together. Before you analyse a sample it shows the reference map. After that, each dot grows and brightens with how active that gene is in your sample. Point at or tap a dot to see the gene's name.",
-      "The list next to the map says where your sample sits for each programme, compared with tumours of the same subtype. Tap a programme to read what it means.",
-      "Only the cell division and immune signatures are used to calculate the chance. We tested whether adding the other programmes improved the predictions, and they didn't, so they are shown as background only.",
+      "Genes that go up and down together across many tumours form groups. Each group usually reflects one kind of cell or one activity, such as immune cells or cell division. We call these groups programmes. They were found in 20 breast cancer studies (about 4,000 tumours), without looking at outcomes.",
+      "We then rebuilt the map 20 times from resampled studies and patients. Eight programmes were found, but only three came back reliably: immune cells, cell cycle and interferon response. Only those three are shown. The other five changed too much to be trusted.",
+      "The 3D map shows the 75 genes that best represent the three programmes. Lines join genes that move together. After you analyse a sample, each dot grows and brightens with how active that gene is in your sample. Point at or tap a dot to see the gene's name.",
+      "The programmes are background only. Adding them to the calculation didn't improve the predictions.",
     ],
   },
   {
@@ -236,19 +236,21 @@ export const HELP: HelpSection[] = [
   {
     id: "performance", title: "How well it works",
     body: [
-      "The model was built on 2,849 patients from 16 studies measured on 5 kinds of platform. It was then tested once on 732 patients from studies it had never seen.",
-      "In that test the AUROC was 0.64. Put simply: take one patient who still had cancer after chemotherapy and one who didn't, and the app gives the higher number to the first patient 64% of the time. A coin toss would get 50% and a perfect test 100%.",
+      "The model was built on 4,305 patients from 24 studies measured on 8 kinds of platform, then frozen. It was then tested once on patients from three studies it had never seen.",
+      "In HER2+ patients treated with anti-HER2 drugs, the group the test is aimed at, the AUROC was 0.67 (141 patients). Put simply: take one patient who still had cancer after treatment and one who didn't, and the app gives the higher number to the first 67% of the time. A coin toss would get 50% and a perfect test 100%. The earlier version (v1) reached 0.58 in the same patients.",
+      "The test also asked whether the top fifth of scores picks out a group with clearly more residual disease. It pointed that way (64% against 52% on average) but the study was too small to confirm it. On a separate trial measured with a gene panel, the top fifth had 63% against 41%.",
       "That's useful for research but too weak to decide treatment for one person.",
     ],
   },
   {
     id: "limits", title: "Limitations",
     body: [[
-      "The ability to tell patients apart is modest (AUROC 0.64).",
+      "The ability to tell patients apart is modest (AUROC about 0.67).",
       "The exact chance can differ between hospitals. The ranking within the subtype is steadier.",
-      "Adding platinum drugs lowers residual disease more than the model expects.",
-      "The training patients came from public studies, mostly from North America and Europe.",
-      "The gene programmes help explain the tumour but didn't improve the predictions in three separate tests.",
+      "The comparison with other patients depends on the platform. On an array the model wasn't built on, it can be off.",
+      "The treatment effects come from the studies in the training data, mostly randomised trials. They describe those patients and aren't a guide to choosing drugs.",
+      "The training patients came from public studies, mostly from North America and Europe, with few from Asia.",
+      "The gene programmes help explain the tumour but didn't improve the predictions.",
     ]],
   },
   {

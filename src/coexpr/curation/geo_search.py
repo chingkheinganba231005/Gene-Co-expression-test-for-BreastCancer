@@ -67,9 +67,13 @@ def esearch(query: str, retmax: int = 5000) -> list[str]:
 def esummary(ids: list[str]) -> list[dict]:
     out = []
     for i in range(0, len(ids), 200):
-        r = requests.post(f"{EUTILS}/esummary.fcgi",
-                          data={"db": "gds", "id": ",".join(ids[i:i + 200]), "retmode": "json"},
-                          timeout=120)
+        for wait in (2, 5, 15, 30, 0):
+            r = requests.post(f"{EUTILS}/esummary.fcgi",
+                              data={"db": "gds", "id": ",".join(ids[i:i + 200]), "retmode": "json"},
+                              timeout=120)
+            if r.status_code != 429 or not wait:
+                break
+            time.sleep(wait)
         r.raise_for_status()
         res = r.json()["result"]
         out += [res[u] for u in res["uids"]]

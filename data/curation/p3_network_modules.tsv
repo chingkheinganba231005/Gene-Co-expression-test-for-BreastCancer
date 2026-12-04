@@ -1,0 +1,9 @@
+module	genes	hubs	median Jaccard	q25	kept	label	top hubs
+M1	543	25	0.8	0.72	yes	allograft rejection	CD48, ARHGAP25, IL10RA, CD53, SLA, HCLS1, PLEK, SASH3
+M2	456	25	0.48	0.42	no	epithelial mesenchymal transition	FBN1, ANGPTL2, ADGRA2, ECM2, PDGFRB, CAVIN1, GLT8D2, DCN
+M3	407	25	0.63	0.57	yes	e2f targets	NCAPG, CEP55, DLGAP5, ASPM, CDK1, CCNA2, NEK2, TTK
+M4	255	15	0.31	0.04	no	myc targets v2	FARSA, GPS1, EXOSC4, SLC52A2, MLST8, SLC25A10, RECQL4, NR2F6
+M5	232	12	0.31	0.13	no	fatty acid metabolism	TMEM106B, DMXL1, ANKRA2, DYNC2LI1, CETN3, ZFYVE16, SCAMP1, POLI
+M6	143	14	0.17	0.06	no	g2m checkpoint	POLQ, TROAP, CENPA, RAD54L, AUNIP, E2F1, BLM, PKMYT1
+M7	73	14	0.16	0.11	no	epithelial mesenchymal transition	PLAU, SULF1, MMP11, MMP13, CEMIP, GREM1, TNFAIP6, COL11A1
+M8	44	25	0.52	0.06	yes	interferon alpha response	OAS2, IFI44L, MX1, OAS1, RSAD2, IFIT3, IFIT1, ISG15

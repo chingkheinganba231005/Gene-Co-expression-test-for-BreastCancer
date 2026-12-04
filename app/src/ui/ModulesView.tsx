@@ -2,8 +2,8 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useMemo, useState } from "react";
 import type { Analysis } from "../App";
 import type { Engine } from "../engine/engine";
-import { comparePhrase, levelWord, modulePercentile, type ReferenceSpec } from "../insight";
-import { MODULES, RELIABILITY, SIGNATURES, SUBTYPE_PLURAL, type Explainer } from "../text";
+import { comparePhrase, levelWord, modulePercentile, signaturesFor, type ReferenceSpec } from "../insight";
+import { HER2_ONLY, MODULES, RELIABILITY, SIGNATURES, SUBTYPE_PLURAL, type Explainer, type Signature } from "../text";
 import { Disclosure, Info, spring } from "./controls";
 import Network3D from "./Network3D";
 
@@ -22,14 +22,18 @@ export default function ModulesView({ engine, a, reference }: { engine: Engine; 
   const hubs = (mod: string) => net.nodes.filter((n) => n.module === mod).sort((x, y) => y.kME - x.kME).slice(0, 6).map((n) => n.symbol);
   const color = (mod: string) => net.modules.find((m) => m.id === mod)?.color ?? "#999";
 
-  const inScore: Row[] = [
-    { id: "prolif", feature: "prolif", color: color("M2"), text: SIGNATURES.prolif, focus: "M2", genes: engine.b.model.c1.gene_sets.prolif.map((g) => sym.get(g) ?? g) },
-    { id: "immune", feature: "immune", color: color("M1"), text: SIGNATURES.immune, focus: "M1", genes: engine.b.model.c1.gene_sets.immune.map((g) => sym.get(g) ?? g) },
-  ];
-  const context: Row[] = net.modules.filter((m) => m.id !== "M5").map((m) => ({
-    id: m.id, feature: `hub_${m.id}`, color: m.color, text: MODULES[m.id], focus: m.id, genes: hubs(m.id), label: MODULES[m.id].label, reliable: MODULES[m.id].reliable,
+  // signatures in the score; the 3D map focuses on the programme each one overlaps
+  const FOCUS: Record<Signature, string> = { prolif: "M3", immune: "M1", her2amp: "", er: "" };
+  const SIG_COLOR: Record<Signature, string> = { prolif: color("M3"), immune: color("M1"), her2amp: "#FF9F0A", er: "#FF2D92" };
+  const shown = a ? signaturesFor(a.setup.subtype) : (Object.keys(SIGNATURES) as Signature[]);
+  const inScore: Row[] = shown.map((k) => ({
+    id: k, feature: k, color: SIG_COLOR[k], text: SIGNATURES[k], focus: FOCUS[k],
+    genes: engine.b.model.gene_sets[k].map((g) => sym.get(g) ?? g),
   }));
-  const focus = hover ?? (open ? [...inScore, ...context].find((r) => r.id === open)?.focus ?? null : null);
+  const context: Row[] = net.modules.map((m) => ({
+    id: m.id, feature: `net_${m.id}`, color: m.color, text: MODULES[m.id], focus: m.id, genes: hubs(m.id), label: MODULES[m.id].label, reliable: MODULES[m.id].reliable,
+  }));
+  const focus = (hover ?? (open ? [...inScore, ...context].find((r) => r.id === open)?.focus ?? null : null)) || null;
   const shortNames = useMemo(() => Object.fromEntries(net.modules.map((m) => [m.id, MODULES[m.id]?.short ?? m.name])), [net]);
   const sub = a?.setup.subtype;
 
@@ -80,8 +84,8 @@ export default function ModulesView({ engine, a, reference }: { engine: Engine; 
       <div className="mod-side">
         <h2 style={{ display: "flex", alignItems: "center", gap: 8 }}>Gene programmes <Info label="What are gene programmes?">
           <p>Genes that go up and down together across many tumours form groups. Each group usually reflects one kind of cell or one activity, such as immune cells or cell division.</p>
-          <p>The 3D map shows the 222 genes that represent each group best. Lines join genes that move together.</p>
-          <p>Only the two signatures at the top are used to calculate the chance. The other programmes were tested and didn't improve the predictions, so they're here as background.</p>
+          <p>The 3D map shows the 75 genes that represent each group best. Lines join genes that move together. Only the three programmes that came back reliably when the map was rebuilt from resampled data are shown.</p>
+          <p>The signatures at the top are used to calculate the chance ({HER2_ONLY.map((k) => SIGNATURES[k].title.toLowerCase()).join(" and ")} for HER2+ tumours only). The programmes were tested and didn't improve the predictions, so they're here as background.</p>
         </Info></h2>
         <p className="small" style={{ marginTop: -4 }}>
           {a ? `Where this sample sits compared with ${SUBTYPE_PLURAL[a.setup.subtype]} in the training data. Tap a row to read what it means.`
@@ -95,7 +99,7 @@ export default function ModulesView({ engine, a, reference }: { engine: Engine; 
           <section className="group">
             <h3>Background only</h3>
             <div className="list">{context.map(row)}</div>
-            <p className="foot">One more group, telomere maintenance (grey in the map), isn't listed. Fewer than half of its genes are on older arrays, and its level mostly reflected which study a sample came from.</p>
+            <p className="foot">Five more programmes (support tissue, MYC, estrogen-like duct cells, DNA repair and an invasion programme) were found but changed too much when the map was rebuilt, so they aren't shown.</p>
           </section>
         </motion.div>
       </div>
