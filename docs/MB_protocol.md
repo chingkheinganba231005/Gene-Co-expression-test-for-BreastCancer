@@ -62,3 +62,41 @@ Outputs: `docs/reports/MB_*.md`, `data/curation/mb_*.tsv`.
 > nothing (declared before any model was fitted). The 5-year time-dependent AUC is computed only if
 > the cohort's follow-up allows it (more than half of event-free patients followed ≥ 5 years);
 > otherwise it is reported as not estimable.
+
+> *Amendment 2 (2026-12-04, before any new relapse data was downloaded).* **A second development
+> attempt with longer follow-up.** The first development (SCAN-B ↔ TCGA) did not accept B1, mainly
+> for lack of power (median follow-up ≈ 2 years among event-free patients; 246 events). METABRIC
+> stays locked. This amendment adds public Affymetrix cohorts with long follow-up and declares a
+> new development rule. It is a second attempt, and the report must say so.
+>
+> **A2.1 Cohorts.** Public GEO series on GPL96 or GPL570, primary operable breast cancer, tumour
+> taken at surgery before any systemic treatment (no neoadjuvant therapy), ≥ 100 patients, a
+> relapse-type endpoint (distant metastasis-free, relapse-free, disease-free, or breast-cancer-
+> specific survival) with time, and **at least two of T (or size), N, grade recorded**. Candidates,
+> to be confirmed from series annotations only (field names and value sets, no endpoint values):
+> GSE7390 (TRANSBIG), GSE11121 (Mainz), GSE21653 (Marseille), GSE20685 (Taiwan), GSE42568 (Dublin),
+> GSE45255, GSE3494 (Uppsala), GSE6532 (tamoxifen-treated, three centres), GSE17705, GSE12093,
+> GSE1456 (Stockholm), GSE58812 (TNBC). Excluded in advance: GSE2034 (no T or grade), GSE96058
+> (SCAN-B, overlaps GSE202203), GSE25066 and every other neoadjuvant series (Model A), and
+> anything from METABRIC. Duplicated patients between series (expression rank r > 0.99 on the same
+> platform) are kept once.
+>
+> **A2.2 Variables.** Endpoint as given, in the order DMFS > RFS/DFS > disease-specific survival
+> when a series has several (closest to distant relapse first); censored at 10 years. Subtype: ER
+> (and PR) as recorded; HER2 from IHC/FISH where recorded, otherwise from ERBB2 RNA by the P2 rule
+> (two-component mixture within the cohort). T from size (≤ 2 cm 1, ≤ 5 cm 2, > 5 cm 3) when only
+> size is given; N 0 / 1 (1–3 nodes or "positive") / 2 (≥ 4); grade 1–3; age in decades.
+> Treatment: series descriptions give it per cohort (e.g. untreated, tamoxifen only); recorded per
+> patient where available. Missing clinical values → stratum mean (0 after centring), as before.
+> Features: prolif, immune, er, her2amp by singscore on within-sample ranks (the frozen sets).
+>
+> **A2.3 Development rule.** Leave-one-cohort-out over all development cohorts (SCAN-B, TCGA and
+> the array cohorts): each cohort is predicted by B0 and B1 fitted on all the others (Cox, baseline
+> stratified by cohort × subtype, L2 tuned by 5-fold CV inside the training data, as before).
+> Metric: Harrell's C within cohort × subtype, patient-weighted, pooled over held-out cohorts.
+> **B1 is accepted if the pooled ΔC (B1 − B0) has a bootstrap 95% CI above 0** (2,000 resamples
+> within cohort × subtype × event) **and ΔC > 0 in at least half of the held-out cohorts.** B2 is
+> not re-tested (it lowered C in both directions of the first development). If B1 is accepted it
+> is refitted on all development cohorts, frozen with B0, and only then is METABRIC opened, with
+> the B4 primary hypothesis unchanged. The 5-year time-dependent AUC is reported where Amendment 1
+> allows it.

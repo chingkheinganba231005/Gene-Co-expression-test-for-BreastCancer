@@ -21,6 +21,26 @@ plasma, PBMC or circulating RNA and that record an outcome-like field:
 to build or validate a blood model. Paired tumour + blood cohorts with outcomes do not exist
 publicly.
 
+### B5.1b ArrayExpress / BioStudies (extension)
+`python -m coexpr.blood.screen_ae` searched ArrayExpress with 12 queries (breast cancer with blood,
+PBMC, whole blood, plasma, serum, circulating RNA, vesicles, platelets, leukocytes, neoadjuvant):
+1,573 unique studies (`data/curation/mb_blood_screen_arrayexpress.tsv`). Most are GEO mirrors
+(E-GEOD-*, already covered above). Native ArrayExpress studies naming breast cancer and a blood
+compartment: 9, none usable:
+
+| study | what it is | why not |
+|---|---|---|
+| E-MEXP-136, E-MEXP-476 | circulating tumour / endothelial cells, breast and other cancers | tiny, mostly metastatic, no outcome |
+| E-MTAB-6652 | serum miRNA, patients vs healthy | detection, miRNA, no outcome |
+| E-MTAB-12014 | plasma vesicle RNA at diagnosis and after surgery | no treatment-response or relapse label |
+| E-MTAB-10555 | circulating miRNA and distant recurrence, ER+ | miRNA, not a transcriptome |
+| E-MTAB-12362, E-MTAB-9750, E-MTAB-15809, E-MTAB-7905 | cell lines, mouse or cattle | not patients |
+
+Controlled-access archives (EGA, dbGaP) may hold trial blood data, but access needs an
+institutional data-access application, so they are left for a clinical/academic partner.
+
+**Conclusion unchanged:** no public pre-treatment blood cohort with outcomes exists.
+
 ## B5.2 GSE201085: the pre-declared test cannot be run
 The amendment requires **pre-treatment** blood. The metadata (`GSE201085_metadata_4571MA.csv`)
 give the dates of treatment start, end, surgery and blood collection. For all 32 NAC patients with
