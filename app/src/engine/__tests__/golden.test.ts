@@ -7,7 +7,7 @@ import type { Bundle } from "../types";
 const dir = resolve(__dirname, "../../../public/bundle");
 const load = (f: string) => JSON.parse(readFileSync(resolve(dir, f), "utf8"));
 const bundle: Bundle = {
-  model: load("model.json"), gate: load("gate.json"), markers: load("markers.json"),
+  model: load("model.json"), modelB: load("model_b.json"), gate: load("gate.json"), markers: load("markers.json"),
   coherence: load("coherence.json"), universe: load("universe.json"), network: load("network.json"),
 };
 const golden = JSON.parse(readFileSync(resolve(__dirname, "../../../test-fixtures/golden.json"), "utf8"));
@@ -41,6 +41,12 @@ describe("TypeScript engine reproduces the Python reference", () => {
       expect(Object.keys(r.covariates!).sort()).toEqual(Object.keys(e.covariates).sort());
       for (const k of Object.keys(e.covariates)) close(r.covariates![k], e.covariates[k], `covariate ${k}`);
       for (const k of Object.keys(e.modules)) close(r.modules![k], e.modules[k], `module ${k}`);
+      if (e.relapse) {
+        const rb = engine.relapse(r.features!, c.subtype, c.platform, c.clinical);
+        for (const k of ["lp_B0", "lp_B1", "percentile_B0", "percentile_B1"] as const) close(rb[k], e.relapse[k], `relapse ${k}`);
+        for (const k of Object.keys(e.relapse.parts)) close(rb.parts[k], e.relapse.parts[k], `relapse part ${k}`);
+        expect(rb.platform_centre).toBe(e.relapse.platform_centre);
+      }
       for (const [m, x] of Object.entries<any>(e.markers)) {
         close(r.markers![m].level, x.level, `${m} level`);
         close(r.markers![m].percentile_on_platform, x.percentile_on_platform, `${m} percentile`);

@@ -458,7 +458,8 @@ Not in Phase 3: changing Model A v1, or calling anything here clinical before P3
   Frozen B0/B1 (`frozen/model_B_v1/`), 1,965 patients, 664 relapses: C 0.642 vs 0.619, ΔC +0.023
   [+0.014, +0.031], **primary hypothesis met**; HR+/HER2− +0.028 [+0.018, +0.038], HER2+ and TNBC
   intervals include 0. Reported together with the failed development rule. METABRIC is now spent.
-  Next (needs partner data): comparison with PREDICT / commercial signatures; Model B is not in the app.
+  In the app (Genesis 2.1) as a research-only Relapse tab: rank within subtype, no absolute risk.
+  Next (needs partner data): comparison with PREDICT / commercial signatures.
 - **Blood phase — screen done** (`docs/reports/MB_blood.md`; GEO and ArrayExpress). No public
   blood transcriptome cohort with outcomes is large enough. GSE201085's blood was drawn at surgery (after NAC), so
   the declared pre-treatment test could not be run. A paired tumour + blood design for a

@@ -130,7 +130,7 @@ locked cohorts.
 | App: Genesis (on-device scoring, gate, 3D modules, markers, report) | done; live on GitHub Pages |
 | Phase 3: Model A v2 (4,305 patients, 24 cohorts), network v2, panel version | frozen ([model card](docs/model_card_A_v2.md)) |
 | v2 locked test (HER2+ anti-HER2, 141 patients) | done: AUROC 0.667 [0.574, 0.758]; top-fifth criterion not met |
-| App on Model A v2 (Genesis 2.0) | done; live on GitHub Pages |
+| App on Model A v2 + Model B v1 relapse tab (Genesis 2.1) | done; live on GitHub Pages |
 
 Development performance (leave-one-cohort-out, 2,117 patients): AUROC ≈ 0.68 within
 cohort × subtype, comparable to published expression predictors of chemotherapy response.
@@ -161,10 +161,10 @@ fixed assay, which requires a clinical partner ([ROADMAP.md](ROADMAP.md), P3.6 o
 
 ## App: Genesis
 
-**Genesis 2.0** runs the frozen Model A v2 (score) behind the frozen v1 quality gate. **All scoring runs on the user's device**:
+**Genesis 2.1** runs the frozen Model A v2 (score) behind the frozen v1 quality gate, plus the frozen Model B v1 (relapse, research) on its own tab. **All scoring runs on the user's device**:
 the frozen model is exported as static files and re-implemented in TypeScript, and a golden test
 checks that it reproduces the Python reference to 1e-9 on 22 patients across every platform,
-including withheld ones.
+including withheld ones (Model B too).
 
 Open a gene-level file, set the subtype, data type and planned treatment (taxane, platinum,
 immunotherapy and, for HER2+, the anti-HER2 drug), and Genesis shows:
@@ -175,6 +175,11 @@ immunotherapy and, for HER2+, the anti-HER2 drug), and Genesis shows:
   treatment term, in percentage points with a plain explanation). Below that
   are the sample's details and the three quality checks. If a check fails, no number is shown
   and the reason is given instead.
+- **Relapse (research, Model B v1):** after entering age, tumour size, nodes, grade and the
+  treatment after surgery (any can be left unknown), the risk of relapse after surgery-first
+  treatment as a rank among development patients of the same subtype, the rank from the clinical
+  details alone, and what moved it. No absolute percentage is shown. The tab states that Model B
+  missed its development rule and was then confirmed once on METABRIC.
 - **Modules:** a 3D map of the 75 hub genes of the three network-v2 programmes that passed the
   bootstrap stability filter (immune cells, cell cycle, interferon response), sized and lit by the
   sample's own expression (tap a dot for the gene), and a list saying where the sample sits for

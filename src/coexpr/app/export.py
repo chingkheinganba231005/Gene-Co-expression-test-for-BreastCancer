@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from coexpr.app import relapse as mb
 from coexpr.app.reference import ANTI_HER2, FROZEN, FROZEN_V1, MODULE_NAMES, Reference, regimen
 from coexpr.curation.gene_mapping import GeneMapper
 from coexpr.drugs.o11 import development_clinical, iter_expression
@@ -129,6 +130,11 @@ def network(mv: dict) -> dict:
             "nodes": nodes, "edges": [[idx[a], idx[b], r] for a, b, r in sorted(edges)]}
 
 
+CLINICAL = [mb.clinical(age=52, T=2, N=1, grade=3, chemo=1, endocrine=1, anti_her2=1),
+            mb.clinical(age=67, T=1, N=0, grade=2, chemo=0, endocrine=1, anti_her2=0),
+            mb.clinical(),
+            mb.clinical(age=44, N=2, grade=3)]
+
 REGIMENS = {"HER2+": [regimen(anti_her2="dual"), regimen(anti_her2="tdm1"), regimen(anti_her2="none", platinum=True),
                       regimen(taxane=False)],
             "other": [regimen(), regimen(taxane=False), regimen(platinum=True, immunotherapy=True), regimen(platinum=True)]}
@@ -158,9 +164,10 @@ def cases(ref: Reference) -> tuple[list, list]:
             sub, plat = G.loc[s, "subtype"], G.loc[s, "platform"]
             pool = REGIMENS["HER2+" if sub == "HER2+" else "other"]
             reg = pool[sum(x["subtype"] == sub for x in golden) % len(pool)]
-            res = ref.run(x, kind, sub, plat, reg)
+            clin = CLINICAL[len(golden) % len(CLINICAL)]
+            res = ref.run(x, kind, sub, plat, reg, clin)
             golden.append({"id": f"{cohort}:{s}", "input_type": kind, "subtype": sub, "platform": plat,
-                           "regimen": reg, "genes": x.index.tolist(), "values": x.tolist(), "expected": res})
+                           "regimen": reg, "clinical": clin, "genes": x.index.tolist(), "values": x.tolist(), "expected": res})
         if cohort in demo_ids:
             col = G.loc[sel, "withheld_deployed"]
             s = col.index[col.notna()][0] if cohort == "GSE240671" else col.index[col.isna()][0]
@@ -205,6 +212,7 @@ def main() -> None:
     (OUT / "demos").mkdir(parents=True, exist_ok=True)
     FIX.mkdir(parents=True, exist_ok=True)
     mv = module_view()
+    (OUT / "model_b.json").write_text(json.dumps(mb.build_spec()))
     ref = Reference()
     spec = ref.v2.spec
     model = {"version": "A_v2", "created": spec["created"],

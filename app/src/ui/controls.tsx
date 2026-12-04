@@ -176,6 +176,7 @@ const P = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLineca
 export const Icon = {
   analyse: <svg viewBox="0 0 24 24" {...P}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M8.5 15.5l2-3 2 2 3-4.5" /></svg>,
   result: <svg viewBox="0 0 24 24" {...P}><path d="M4.5 16a8 8 0 1 1 15 0" /><path d="M12 16l4-5" /><circle cx="12" cy="16" r="1.2" fill="currentColor" /></svg>,
+  relapse: <svg viewBox="0 0 24 24" {...P}><path d="M4 19h16" /><path d="M5 15c3-.2 4.5-6 7-6s3 3.5 7-1" /><path d="M16.5 6.5L19 8l-1.2 2.7" /></svg>,
   modules: <svg viewBox="0 0 24 24" {...P}><circle cx="6" cy="7" r="2.3" /><circle cx="18" cy="6" r="2.3" /><circle cx="12" cy="17" r="2.3" /><circle cx="19" cy="16" r="1.6" /><path d="M8 8.2l2.8 6.8M16 7.6l-3 7.3M8.3 6.8l7.4-.6M14.2 17l3.2-.6" /></svg>,
   markers: <svg viewBox="0 0 24 24" {...P}><rect x="3.5" y="9" width="17" height="7" rx="3.5" transform="rotate(-35 12 12.5)" /><path d="M10 8.5l4.2 6" /></svg>,
   model: <svg viewBox="0 0 24 24" {...P}><circle cx="12" cy="12" r="9" /><path d="M12 11v6" /><circle cx="12" cy="7.6" r=".9" fill="currentColor" /></svg>,

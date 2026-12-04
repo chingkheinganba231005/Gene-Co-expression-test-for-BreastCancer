@@ -2,7 +2,7 @@
 // Quality gate = frozen v1 gate; score = Model A v2; module view = stable network-v2 programmes.
 // Everything runs on the user's device; nothing is pooled across patients.
 import { expit, interp, median, rankAverage, searchsortedRight } from "./stats";
-import type { Bundle, MarkerResult, PatientOptions, Regimen, Result, Subtype } from "./types";
+import type { Bundle, Clinical, MarkerResult, PatientOptions, Regimen, RelapseResult, Result, Subtype } from "./types";
 
 const Z = 1.96;
 
@@ -127,6 +127,35 @@ export class Engine {
       modules,
       markers: this.markerReport(R, opt.subtype, plat),
       hubRanks: Float64Array.from(this.b.network.nodes, (nd) => R[this.idx(nd.id)]),
+    };
+  }
+
+  /** Model B v1 (coexpr.app.relapse.score). F = the features of run(); research only. */
+  relapse(F: Record<string, number>, subtype: Subtype, platform: string, clin: Clinical): RelapseResult {
+    const b = this.b.modelB;
+    const plat = this.platformKey(platform);
+    const has = !!b.centres[plat]?.[subtype];
+    const fc = has ? b.centres[plat][subtype] : b.subtype_centres[subtype];
+    const cc = b.clinical_centres[subtype];
+    const sig = new Set(Object.keys(b.subtype_centres[subtype]));
+    const parts: Record<"B0" | "B1", Record<string, number>> = { B0: {}, B1: {} };
+    for (const m of ["B0", "B1"] as const) {
+      for (const [k, w] of Object.entries(b.models[m].coef)) {
+        if (sig.has(k)) parts[m][k] = w * (F[k] - fc[k]);
+        else {
+          const v = clin[k as keyof Clinical];
+          parts[m][k] = v == null || Number.isNaN(v) ? 0 : w * (v - cc[k]);
+        }
+      }
+    }
+    const sum = (o: Record<string, number>) => Object.values(o).reduce((a, x) => a + x, 0);
+    const lp_B0 = sum(parts.B0), lp_B1 = sum(parts.B1);
+    const pct = (q: number[], v: number) => interp(v, q, q.map((_, i) => i / (q.length - 1)));
+    return {
+      lp_B0, lp_B1, parts: parts.B1,
+      platform_centre: has ? "platform" : "subtype (platform not in Model B development)",
+      percentile_B1: pct(b.reference.B1[subtype], lp_B1),
+      percentile_B0: pct(b.reference.B0[subtype], lp_B0),
     };
   }
 
