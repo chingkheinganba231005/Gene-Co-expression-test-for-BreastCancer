@@ -29,7 +29,8 @@ Upload one tumour expression profile (plus its clinical subtype and planned trea
 | **Resistance score** | The patient's percentile among training patients of the same subtype, plus a probability. |
 | **Uncertainty** | How far the probability can move between hospitals (sites differ in their base rates). |
 | **Withheld, with a reason** | No score when the sample is unlike anything the model was trained on, or when its modules lose their usual structure (degraded or failed sample). |
-| **Module view** | Which programmes (proliferation, immune, estrogen response, stroma …) push the score up or down. |
+| **What moved the number** | Cell division and immune activity (all subtypes), HER2 amplification and estrogen signalling (HER2+), and each planned treatment, in percentage points. |
+| **Module view** | Where the tumour sits on the three co-expression programmes that passed the stability filter (immune cells, cell cycle, interferon). Background only. |
 | **Marker and drug context** | RNA levels of six treatment markers (HER2, ER, PR, AR, PD-L1, TROP-2), a check against the stated subtype, and the drugs whose US label refers to them, with Hong Kong registration. Context only: never a recommendation. |
 
 ## Architecture
@@ -129,7 +130,7 @@ locked cohorts.
 | App: Genesis (on-device scoring, gate, 3D modules, markers, report) | done; live on GitHub Pages |
 | Phase 3: Model A v2 (4,305 patients, 24 cohorts), network v2, panel version | frozen ([model card](docs/model_card_A_v2.md)) |
 | v2 locked test (HER2+ anti-HER2, 141 patients) | done: AUROC 0.667 [0.574, 0.758]; top-fifth criterion not met |
-| App on Model A v2 | done on the development branch |
+| App on Model A v2 (Genesis 2.0) | done; live on GitHub Pages |
 
 Development performance (leave-one-cohort-out, 2,117 patients): AUROC ≈ 0.68 within
 cohort × subtype, comparable to published expression predictors of chemotherapy response.
@@ -137,6 +138,25 @@ The module hub scores do not add discrimination beyond proliferation + immune
 (Δ = 0.000 [−0.012, +0.012]), so the scoring model uses subtype, treatment, proliferation and
 immune; the modules power the quality gate and the explanation view.
 Full results are in [`docs/reports/`](docs/reports); the plan is in [ROADMAP.md](ROADMAP.md).
+
+### Phase 3: towards a clinical test (current)
+
+Each step was declared in a protocol before its data were analysed.
+
+| Step | Result |
+|---|---|
+| Target decision | HER2+ patients on chemotherapy + anti-HER2 therapy: flag the top fifth of the score as *likely residual disease* (TNBC second). |
+| Development data | 4,305 patients, 24 cohorts, 8 platforms (incl. I-SPY2 arms with platinum, pembrolizumab, T-DM1, pertuzumab). |
+| **Model A v2** ([model card](docs/model_card_A_v2.md)) | Proliferation + immune, plus HER2-amplicon and ER signatures in HER2+, plus regimen terms. Leave-one-cohort-out AUROC 0.679 (HER2+ 0.660, up from 0.621); HER2+ top fifth 77% residual disease vs 54% average. |
+| Network v2 ([report](docs/reports/P3_network.md)) | 20-cohort consensus network; 8 modules, **3 survive** a 20-resample bootstrap stability filter (immune cells, cell cycle, interferon). They add nothing to prediction (+0.003). |
+| Panel version | The score recomputed on a 758-gene NanoString panel correlates r = 0.96 with the full-transcriptome score. |
+| **v2 locked test**, run once ([report](docs/reports/P3_locked_test.md)) | Target group (141 HER2+ patients, 2 new cohorts): **AUROC 0.667** [0.574, 0.758], p = 0.0015, and v2 beat v1 by +0.089 [+0.013, +0.160]. Top fifth 64% vs 52% residual disease: +13 points [−4, +30], **not confirmed** (28 patients in the top fifth), so the pre-declared primary criterion was **not met**. Panel model on TRYPHAENA (173 patients, real NanoString data): AUROC 0.650, top fifth +22 points [+8, +36]. |
+| Model B: relapse after standard treatment ([report](docs/reports/MB_development.md)) | SCAN-B ↔ TCGA development: expression signatures did not add to clinical factors reproducibly; METABRIC kept locked. |
+| Blood ([report](docs/reports/MB_blood.md)) | No public pre-treatment blood cohort with outcomes exists; a paired tumour + blood study design is written. |
+
+**In short:** the score's ranking is real and transfers to new hospitals, platforms and a
+clinical-style gene panel; the specific "top fifth" claim needs a larger HER2+ cohort on one
+fixed assay, which requires a clinical partner ([ROADMAP.md](ROADMAP.md), P3.6 onwards).
 
 ## App: Genesis
 
@@ -196,10 +216,13 @@ src/coexpr/
   models/       training, nested tuning, uncertainty layer (Venn–Abers, gate)
   evaluate/     benchmarks, microarray validation, uncertainty evaluation
   phase2/       pooled multi-cohort curation, development, frozen scorer, locked test
+  phase3/       v2 cohorts, decision analysis, panel, network v2, model v2, freeze, v2 locked test
+  modelb/       Model B (relapse): SCAN-B / TCGA curation, Cox development
+  blood/        screen for blood transcriptome cohorts
   drugs/        treatment markers and drug-label context
   app/          frozen gate, single-patient reference, app bundle export
 app/            the application (React + TypeScript; on-device engine in app/src/engine)
-frozen/        frozen Model A v1 (model, gate, marker reference)
+frozen/         frozen Model A v1 (model, gate, marker reference) and Model A v2 (model, panel version, clinical comparator)
 config/         study registry and curation configuration
 docs/           pre-declared protocols; docs/reports/ holds the generated results
 data/curation/  small curated tables and result tables (tracked)
@@ -229,7 +252,12 @@ python -m coexpr.phase2.develop           # leave-one-cohort-out development
 python -m coexpr.phase2.freeze            # freeze Model A v1 + model card
 python -m coexpr.drugs.o11                # treatment markers and drug context
 python -m coexpr.app.gate                 # frozen withheld gate
-python -m coexpr.app.export               # app bundle + golden test vectors
+python -m coexpr.phase3.develop           # Model A v2 candidates, leave-one-cohort-out
+python -m coexpr.phase3.network_v2        # network v2 stability filter and hub scores
+python -m coexpr.phase3.freeze            # freeze Model A v2 + panel version
+python -m coexpr.phase3.locked_test --curate / --evaluate   # v2 locked test (run once)
+python -m coexpr.modelb.develop           # Model B development (relapse)
+python -m coexpr.app.export               # app bundle (Model A v2) + golden test vectors
 ```
 
 Raw data are public (GEO) and downloaded by the curation scripts; nothing patient-identifying
