@@ -1,0 +1,85 @@
+\documentclass[10pt,a4paper]{article}
+\input{common}
+\begin{document}
+
+{\LARGE\bfseries Proposal: independent validation of a gene-expression score for residual disease in HER2-positive breast cancer\par}
+\vspace{2pt}
+{\small\color{grey} Retrospective, archived-tissue study \textperiodcentered{} frozen model, blinded analysis \textperiodcentered{} December 2026 \textperiodcentered{} draft for discussion with a clinical partner}
+
+\section*{1. Why this study}
+Our score (Model A v2) ranks HER2+ patients treated with anti-HER2 drugs by their chance of residual disease after neoadjuvant therapy (AUROC \ci{0.667}{0.574}{0.758} in 141 patients on independent public cohorts). Its practical claim, that the \emph{top fifth} of scores marks a group with clearly more residual disease (candidates for escalation trials or against de-escalation), was \textbf{not confirmed}: 64\% vs 52\% overall, difference \ci{+13}{\mbox{$-$}4}{+30} points, with only 28 patients in the top fifth. Public data cannot settle it. A single-assay cohort from a clinical centre can.
+
+\section*{2. Question and pre-declared success criterion}
+The model is \textbf{frozen} (nothing is refitted or recalibrated on your data). In HER2+ patients given neoadjuvant chemotherapy with anti-HER2 therapy:
+\begin{itemize}
+\item \textbf{Primary:} the residual-disease rate in the top fifth of scores minus the cohort's overall rate has a bootstrap 95\% confidence interval above 0. Fifths are formed within the cohort.
+\item \textbf{Secondary:} AUROC (residual disease vs pCR) with 95\% CI; AUROC versus clinical factors alone (cT, cN, grade, age) where recorded; calibration slope; performance by assay (if both are run).
+\end{itemize}
+A statistical analysis plan with these definitions is lodged in the project repository \emph{before} any outcome is unblinded. If the result is negative, it is reported as such.
+
+\section*{3. Population}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{3.1cm}X@{}}
+Include & Women with HER2-positive invasive breast cancer (IHC 3+ or FISH/ISH amplified) who received neoadjuvant chemotherapy with trastuzumab $\pm$ pertuzumab (or T-DM1); a pre-treatment core biopsy with enough invasive tumour kept as FFPE (or fresh-frozen); a recorded pCR / residual-disease result at surgery. \\
+Exclude & Metastatic disease at diagnosis; no surgery after treatment; biopsy taken after treatment started; insufficient tumour or RNA quality (the failure rate is itself reported). \\
+\end{tabularx}
+
+\section*{4. Sample size}
+Simulated power of the primary criterion (residual disease 54\%; 500 simulated trials per cell, 300 bootstrap resamples per trial), by true AUROC of the model in your population:
+
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+True AUROC & 0.60 & 0.62 & 0.64 & 0.667 (observed) \\
+\midrule
+250 patients & 45\% & 66\% & 78\% & 90\% \\
+\textbf{400 patients} & 70\% & \textbf{84\%} & \textbf{95\%} & \textbf{99\%} \\
+600 patients & 88\% & 96\% & 99\% & 100\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Target $\geq$\,400 HER2+ patients; 250 is the smallest cohort worth running.} If your centre has fewer, two or three centres can be pooled with one assay.
+
+\section*{5. Assay}
+The model has been frozen in two forms: the full transcriptome (RNA-seq) and a \textbf{panel version} defined on the 758 endogenous genes of the NanoString codeset used in the TRYPHAENA trial (median correlation 0.96 with the transcriptome score; AUROC 0.650 on real TRYPHAENA data, 173 patients). We propose the panel on FFPE RNA, with RNA-seq on a subset if feasible. The final choice is made with the partner laboratory before any sample is run.
+
+\Needspace{16\baselineskip}
+\section*{6. Data requested (coded, no names or dates of birth)}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}X@{}}
+Identifiers & Study code only; the key stays at your site. \\
+Tumour & Age at diagnosis; cT, cN; grade; histology; ER, PR (IHC, \% positive); HER2 (IHC score, FISH ratio); Ki-67 if available. \\
+Treatment & Chemotherapy agents (anthracycline, taxane, platinum), anti-HER2 agent(s), number of cycles, any immunotherapy; surgery date. \\
+Outcome & pCR (ypT0/Tis ypN0) \emph{and} breast-only pCR if recorded; residual cancer burden if available; relapse and survival with dates, if available. \\
+Sample & Biopsy date, block age, tumour content (\%), RNA yield and quality (e.g.\ DV200). \\
+\end{tabularx}
+
+\section*{7. Blinding and data flow}
+Your site (or the laboratory) measures the samples and returns the expression file with study codes only. We compute the frozen scores and return them. \textbf{Outcomes are released to us only after the scores are returned and logged.} The app computes a score entirely on the user's own device, so expression files need not be uploaded anywhere.
+
+\section*{8. Ethics and data protection}
+Retrospective use of archived tissue and routine clinical data, under ethics approval and a consent waiver where your IRB allows it (for example the HKU/HA Hong Kong West Cluster IRB, or the equivalent body of your cluster or institution). Only coded, de-identified data leave your site; a data-sharing agreement is signed before transfer. We will adapt to your institution's requirements.
+
+\section*{9. What each side provides}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.1cm}X@{}}
+We provide & The frozen model and code (public); the analysis plan; scoring and analysis at no cost; a full report; authorship per ICMJE criteria; the data and samples stay yours. \\
+We ask & Cohort identification and clinical data; access to archived blocks and a laboratory (or a referral to one); IRB submission support; a clinical co-investigator. \\
+\end{tabularx}
+
+\section*{10. Indicative timeline}
+\begin{tabular}{@{}ll@{}}
+Months 0--2 & Agreement on scope; ethics submission; analysis plan lodged \\
+Months 2--4 & Case identification, data abstraction, block retrieval, RNA extraction \\
+Months 4--6 & Assay run; scores returned \\
+Months 6--8 & Outcome release, blinded analysis, report and manuscript \\
+\end{tabular}
+
+\section*{11. Optional extensions}
+\begin{itemize}
+\item \textbf{Paired blood.} Pre-treatment whole blood or PBMC from the same patients ($\approx$300; about 75--100 residual-disease events) plus routine blood counts, to test once whether blood adds to the tumour score. No public cohort allows this today.
+\item \textbf{Analytical validation} (a laboratory): repeatability across runs, operators and days; RNA input limits; tumour-content limits; FFPE block age.
+\item \textbf{Relapse follow-up.} If outcome follow-up exists, a relapse analysis with the separate research Model B.
+\end{itemize}
+
+\vspace{3pt}
+{\small Project, protocols and reports: \repo{} \quad App: \appurl{}}
+
+\end{document}
