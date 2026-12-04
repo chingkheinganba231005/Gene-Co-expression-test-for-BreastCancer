@@ -28,8 +28,13 @@ more than once (several screening IDs) uses the screening with the most breast l
 ## Scores
 Fixed gene sets from `frozen/model_A_v2`: prolif, immune, er, her2amp, and net_M1 (immune cells),
 net_M3 (cell cycle), net_M8 (interferon). Each is a singscore on within-sample ranks over the frozen
-18,030-gene universe (the RNA-seq path of the app, applied to TPM; ranks only, so the scale does not
-matter). No refitting.
+18,030-gene universe. No refitting.
+
+> *Clarification (2026-12-04, after download, before any score or drug value was computed).* The
+> app's RNA-seq path normalises counts by gene length; TPM is already length-normalised, so applying
+> it would normalise twice. Primary: within-sample ranks of log2(TPM + 1) over the universe genes
+> present (the app's microarray path, which uses ranks only). Sensitivity: the app's RNA-seq path
+> applied anyway; the primary table is repeated with it.
 
 ## Primary hypotheses (GDSC2, breast lines; Spearman ρ between score and AUC, one-sided, expected ρ < 0)
 | | score | drug | rationale |
