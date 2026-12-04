@@ -1,0 +1,70 @@
+\documentclass[10pt,a4paper]{article}
+\input{common}
+\begin{document}
+
+{\LARGE\bfseries Genesis: predicting chemotherapy response and relapse\par}
+{\large\bfseries Gene-expression models for breast cancer, tested on independent cohorts\par}
+\vspace{2pt}
+{\small\color{grey} Research summary for prospective collaborators \textperiodcentered{} December 2026 \textperiodcentered{} all analyses were declared in written protocols before the data were analysed}
+
+\begin{callout}
+\textbf{In short.} From the gene expression of one pre-treatment breast biopsy, we estimate (A) the chance of residual disease after neoadjuvant chemotherapy and (B) the chance of relapse after surgery. Model A ranks patients reliably in new hospitals and platforms (AUROC \,0.67 in HER2+ patients treated with anti-HER2 drugs, tested once on cohorts never seen before). One pre-declared claim, that the top fifth of scores has clearly more residual disease, \textbf{was not confirmed} because only 28 patients fell in that group. Confirming it needs a larger HER2+ cohort measured on one assay, which is what we are asking for.
+\end{callout}
+
+\section*{What was built}
+\begin{itemize}
+\item \textbf{Data.} 4{,}305 patients from 24 public neoadjuvant cohorts on 8 platforms (RNA-seq, Affymetrix, Agilent, Illumina) for Model A; 4{,}809 patients from 8 cohorts for Model B; exclusions have logged reasons.
+\item \textbf{Single-sample scoring.} Four gene signatures (proliferation, immune activity, HER2 amplicon, ER signalling) are computed from within-sample gene ranks on a fixed 18{,}030-gene list. A patient is scored on their own sample, with no batch correction against other patients, as a clinical test would need.
+\item \textbf{Discipline.} Hypotheses, metrics and model-choice rules were committed before analysis; development used leave-one-cohort-out; independent test sets were opened once with the model frozen. Negative results are reported.
+\item \textbf{App.} A browser app (no upload; the scoring runs on the user's device) withholds a result when a sample is unlike the training data, and explains what moved the number.
+\end{itemize}
+
+\section*{Results}
+\subsection*{Model A v2: residual disease after neoadjuvant chemotherapy}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.2cm}X@{}}
+\toprule
+\textbf{Test} & \textbf{Result} \\
+\midrule
+Development, leave-one-cohort-out (4{,}305 patients) & AUROC 0.679 overall; HER2+ 0.660 (earlier version 0.621) \\
+Locked independent test, HER2+ treated with anti-HER2 (141 patients, 2 new cohorts) & AUROC \ci{0.667}{0.574}{0.758}, $p=0.0015$ --- \textbf{met}. Top fifth of scores: 64\% residual disease vs 52\% overall, difference \ci{+13}{\mbox{$-$}4}{+30} points --- \textbf{not met} (28 patients in the top fifth). \textbf{Primary criterion not met.} \\
+New model vs the earlier one, same patients & AUROC difference \ci{+0.089}{+0.013}{+0.160} \\
+Panel version on a clinical-style assay (NanoString, TRYPHAENA trial, 173 patients) & AUROC \ci{0.650}{0.563}{0.732}; top fifth 63\% vs 41\%, difference \ci{+22}{+8}{+36} points \\
+Panel (758 genes) vs full-transcriptome score & median correlation 0.96 across cohorts (in silico) \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Model B: relapse after surgery (research)}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.2cm}X@{}}
+\toprule
+\textbf{Test} & \textbf{Result (Harrell's C-index, within subtype)} \\
+\midrule
+Development, 8 cohorts (4{,}809 patients, 540 relapses) & Genes beat clinical factors alone in all 8 held-out cohorts, but the pooled gain \ci{+0.013}{\mbox{$-$}0.004}{+0.030} \textbf{missed the rule set in advance}. \\
+Independent test, METABRIC (1{,}965 patients, 664 relapses, 10-year follow-up), run once by a later, written decision & C-index 0.642 vs 0.619 for clinical factors alone; gain \ci{+0.023}{+0.014}{+0.031} --- \textbf{primary hypothesis met}, mainly in HR+/HER2$-$ disease (\ci{+0.028}{+0.018}{+0.038}). \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Other findings, including negative ones}
+\begin{itemize}
+\item Gene co-expression modules (consensus network over 20 cohorts; 3 of 8 modules survived a stability filter) did \textbf{not} improve prediction (AUROC \ci{+0.003}{\mbox{$-$}0.001}{+0.009}); they are used to explain, not to predict.
+\item In 61 breast cancer cell lines, the HER2-amplicon score tracks lapatinib sensitivity ($\rho=-0.57$, 50 lines; one public screen, not replicated in the second). Taxane, palbociclib and anthracycline hypotheses were not supported.
+\item Screening GEO and ArrayExpress found \textbf{no} public cohort with pre-treatment blood and treatment outcome, so a blood-based extension cannot be built or tested from public data.
+\end{itemize}
+
+\section*{Limits, stated plainly}
+\begin{itemize}
+\item Discrimination is modest (AUROC about 0.67). The score sorts patients into groups with different response rates; it is not accurate enough to decide one patient's treatment.
+\item Absolute probabilities differ between hospitals (between-site SD 0.67 on the log-odds scale); the rank within a subtype is steadier.
+\item Public, retrospective data, mostly North American and European; few Asian patients. No analytical validation on FFPE biopsies. Our public independent test sets are now used up.
+\end{itemize}
+
+\section*{What we are asking for}
+\begin{enumerate}[leftmargin=15pt]
+\item \textbf{A HER2+ validation cohort} ($\geq$\,400 patients; at least 250): archived pre-treatment biopsies, neoadjuvant chemotherapy with anti-HER2 therapy, known pCR. The frozen model is scored blind to outcome, with a statistical analysis plan lodged first. See the attached proposal.
+\item \textbf{Optionally, paired pre-treatment blood} from the same patients ($\approx$300), to test whether blood adds to the tumour score.
+\item \textbf{A laboratory partner} for repeatability and reproducibility of the assay on FFPE material.
+\end{enumerate}
+
+\vspace{4pt}
+{\small\textbf{Try it:} \appurl{} (a demo sample is built in). \textbf{Protocols, code, every report:} \repo{}}
+
+\end{document}
