@@ -1,5 +1,5 @@
 """Original soundtrack for the project video, synthesised from scratch (no samples, no third-party music).
-100 BPM, one bar = 2.4 s, chords Am F C G. Writes music.wav (44.1 kHz stereo), 81.6 s.
+100 BPM, one bar = 2.4 s, chords Am F C G. One steady groove throughout (no risers or drops). Writes music.wav (44.1 kHz stereo), 81.6 s.
 """
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
@@ -63,7 +63,7 @@ pad, arp, bass, drums, fx, send = buf(), buf(), buf(), buf(), buf(), buf()
 kick_times = []
 
 # section helpers (bar index ranges)
-HOOK, DNA, NET, GROOVE, BREAK, END = range(0, 4), range(4, 7), range(7, 12), range(12, 27), range(27, 31), range(31, 34)
+# One steady arrangement for the whole track: no build-ups, drops, risers or impacts.
 
 # ---------- pad ----------
 for b in range(NBARS):
@@ -73,152 +73,63 @@ for b in range(NBARS):
     for m in ch + [ch[0] + 12]:
         for det in (-0.08, 0.0, 0.08):
             x += saw(midi(m + det), d, rng.random())
-    env = np.minimum(1, tt(d) / 0.5) * np.minimum(1, (d - tt(d)) / 0.8)
-    bright = 900 if b in HOOK else 1600 if b in DNA or b in BREAK else 2400
-    x = lp(x * env, bright, 2) * 0.045
-    g = 0.7 if b in HOOK else 1.0
-    place(pad, x, b * BAR, g, -0.25)
-    place(pad, np.roll(x, 300), b * BAR, g, 0.25)
+    env = np.minimum(1, tt(d) / 0.6) * np.minimum(1, (d - tt(d)) / 0.8)
+    x = lp(x * env, 1300, 2) * 0.05
+    place(pad, x, b * BAR, 1.0, -0.25)
+    place(pad, np.roll(x, 300), b * BAR, 1.0, 0.25)
 
-# ---------- arp ----------
-PATTERN = [0, 1, 2, 3, 2, 1, 2, 3, 0, 1, 2, 3, 2, 3, 1, 2]
+# ---------- soft arpeggio (eighth notes) ----------
+PATTERN = [0, 1, 2, 3, 2, 1, 2, 3]
 for b in range(NBARS):
-    if b in HOOK:
-        continue
     ch = CHORDS[b % 4]
     tones = [ch[0] + 12, ch[1] + 12, ch[2] + 12, ch[0] + 24]
-    vol = 0.55 if b in DNA else 0.4 if b in BREAK else 0.8
-    for s in range(16):
-        if b in BREAK and s % 2:
-            continue
+    for s in range(8):
         f = midi(tones[PATTERN[s]])
-        d = 0.3
-        x = np.sign(np.sin(2 * np.pi * f * tt(d))) * 0.5 + np.sin(2 * np.pi * f * tt(d))
-        x = lp(x * np.exp(-tt(d) / 0.07), 2600) * 0.09 * vol
-        place(arp, x, b * BAR + s * BEAT / 4, 1.0, 0.35 if s % 2 else -0.35)
-# ping-pong delay (dotted eighth)
+        d = 0.5
+        x = np.sin(2 * np.pi * f * tt(d)) + 0.15 * np.sin(2 * np.pi * 2 * f * tt(d))
+        x = lp(x * np.minimum(1, tt(d) / 0.004) * np.exp(-tt(d) / 0.12), 2200) * 0.07
+        place(arp, x, b * BAR + s * BEAT / 2, 1.0, 0.3 if s % 2 else -0.3)
 dl = int(0.45 * SR)
-for k, g in enumerate([0.38, 0.2, 0.1], 1):
+for k, g in enumerate([0.3, 0.15], 1):
     sh = np.zeros_like(arp)
     sh[dl * k:] = arp[:-dl * k]
     arp += sh[:, ::-1] * g if k % 2 else sh * g
 send += arp * 0.5
 
-# ---------- drums ----------
-def kick(d=0.5, pitch=1.0):
+# ---------- light drums: kick on 1 and 3, soft off-beat hats ----------
+def kick(d=0.5):
     t = tt(d)
-    f = (45 + 110 * np.exp(-t * 28)) * pitch
-    ph = 2 * np.pi * np.cumsum(f) / SR
-    return np.sin(ph) * np.exp(-t * 7) + 0.3 * np.exp(-t * 300) * rng.standard_normal(len(t))
+    f = 45 + 80 * np.exp(-t * 30)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 8)
 
 
-def clap():
-    d = 0.35
-    n = rng.standard_normal(int(d * SR))
-    env = np.zeros(len(n))
-    for o in (0, 0.012, 0.024):
-        i = int(o * SR)
-        env[i:] += np.exp(-tt(d - o) / (0.09 if o == 0.024 else 0.01))[: len(env) - i]
-    return bp(n * env, 900, 3200) * 0.35
-
-
-def hat(d=0.05):
-    return hp(rng.standard_normal(int(d * SR)) * np.exp(-tt(d) / 0.012), 7000) * 0.12
+def hat(d=0.04):
+    return hp(rng.standard_normal(int(d * SR)) * np.exp(-tt(d) / 0.01), 7500) * 0.06
 
 
 for b in range(NBARS):
     t0 = b * BAR
-    if b in HOOK:  # heartbeat
-        for o in (0, 0.28):
-            place(drums, kick(0.4, 0.8), t0 + o, 0.5 if o else 0.75)
-        continue
-    if b in NET or b in GROOVE or b in END:
-        beats = (0, 2) if b in NET else (0, 1, 2, 3)
-        for q in beats:
-            place(drums, kick(), t0 + q * BEAT, 0.9)
-            kick_times.append(t0 + q * BEAT)
-    if b in GROOVE or b in END:
-        for q in (1, 3):
-            c = clap()
-            place(drums, c, t0 + q * BEAT, 0.8)
-            place(send, c, t0 + q * BEAT, 0.6)
-    if b in DNA or b in NET or b in GROOVE or b in END:
-        steps = 8 if b in DNA or b in NET else 16
-        for s in range(steps):
-            g = (0.6 if s % 2 else 1.0) * (0.6 if b in DNA else 1.0)
-            place(drums, hat(0.08 if s % 4 == 2 else 0.04), t0 + s * BAR / steps, g, 0.3)
+    for q in (0, 2):
+        place(drums, kick(), t0 + q * BEAT, 0.55)
+        kick_times.append(t0 + q * BEAT)
+    for q in range(4):
+        place(drums, hat(), t0 + q * BEAT + BEAT / 2, 0.8, 0.3)
 
-# ---------- bass ----------
+# ---------- bass: one held root note per half bar ----------
 for b in range(NBARS):
-    if b in HOOK or b in DNA or b in BREAK:
-        continue
     f = midi(ROOTS[b % 4])
-    for e in range(8):
-        d = 0.28
-        x = np.sin(2 * np.pi * f * tt(d)) + 0.25 * saw(f * 2, d)
-        x = lp(x * np.minimum(1, tt(d) / 0.005) * np.exp(-tt(d) / 0.2), 400) * 0.32
-        place(bass, x, b * BAR + e * BEAT / 2, 1.0 if b not in NET else 0.7)
-
-# ---------- fx: risers, impacts, whooshes ----------
-def riser(d):
-    t = tt(d)
-    n = rng.standard_normal(len(t))
-    out = np.zeros(len(t))
-    seg = int(0.05 * SR)
-    for i in range(0, len(t), seg):  # stepped band sweep
-        k = i / len(t)
-        lo = 300 + 3500 * k ** 2
-        out[i:i + seg] = bp(n[i:i + seg + 2000], lo, lo * 1.8)[: len(out[i:i + seg])]
-    sweep = np.sin(2 * np.pi * np.cumsum(200 + 1400 * (t / d) ** 2) / SR) * 0.15
-    return (out * 0.5 + sweep) * (t / d) ** 2
-
-
-def impact():
-    d = 2.5
-    t = tt(d)
-    low = np.sin(2 * np.pi * np.cumsum(38 + 40 * np.exp(-t * 6)) / SR) * np.exp(-t * 1.6)
-    noise = lp(rng.standard_normal(len(t)), 2500) * np.exp(-t * 5) * 0.5
-    return (low + noise) * 0.9
-
-
-def whoosh(d=0.7):
-    t = tt(d)
-    n = bp(rng.standard_normal(len(t)), 500, 4000)
-    return n * np.sin(np.pi * t / d) ** 2 * 0.35
-
-
-for start, end in [(7.2, 9.6), (26.4, 28.8), (62.4, 64.8), (72.0, 74.4)]:
-    r = riser(end - start)
-    place(fx, r, start, 0.5)
-    place(send, r, start, 0.3)
-for t in (3.4, 9.6, 28.8, 74.4):
-    place(fx, impact(), t, 0.8)
-    place(send, impact(), t, 0.4)
-for t in (16.8, 36.0, 45.6, 64.8):
-    place(fx, whoosh(), t - 0.35, 0.9, -0.5)
-    place(send, whoosh(), t - 0.35, 0.3)
-# soft bell notes in the breakdown
-for b in BREAK:
-    ch = CHORDS[b % 4]
-    for i, m in enumerate([ch[2] + 12, ch[1] + 12, ch[0] + 24]):
-        f = midi(m)
-        d = 1.6
-        x = (np.sin(2 * np.pi * f * tt(d)) + 0.3 * np.sin(2 * np.pi * 2.01 * f * tt(d))) * np.exp(-tt(d) / 0.5) * 0.12
-        place(fx, x, b * BAR + i * BEAT, 1.0, [-0.4, 0.4, 0][i])
-        place(send, x, b * BAR + i * BEAT, 0.8)
-# final chord ring
-fin = np.zeros(int(3 * SR))
-for m in CHORDS[0] + [69, 76]:
-    fin += np.sin(2 * np.pi * midi(m) * tt(3)) * np.exp(-tt(3) / 1.2)
-place(fx, fin * 0.08, 79.2, 1.0)
-place(send, fin * 0.08, 79.2, 1.0)
+    for h in range(2):
+        d = BAR / 2
+        x = np.sin(2 * np.pi * f * tt(d)) + 0.12 * np.sin(2 * np.pi * 2 * f * tt(d))
+        x = lp(x * np.minimum(1, tt(d) / 0.02) * np.minimum(1, (d - tt(d)) / 0.08) * np.exp(-tt(d) / 1.2), 300) * 0.22
+        place(bass, x, b * BAR + h * BAR / 2, 1.0)
 
 # ---------- sidechain ----------
 sc = np.ones(N)
 for k in kick_times:
     i = int(k * SR)
     d = int(0.35 * SR)
-    sc[i:i + d] = np.minimum(sc[i:i + d], 1 - 0.55 * np.exp(-tt(0.35)[: len(sc[i:i + d])] / 0.1))
+    sc[i:i + d] = np.minimum(sc[i:i + d], 1 - 0.3 * np.exp(-tt(0.35)[: len(sc[i:i + d])] / 0.1))
 pad *= sc[:, None]
 bass *= sc[:, None]
 arp *= (0.5 + 0.5 * sc)[:, None]
@@ -235,11 +146,11 @@ mix = hp(mix, 30)
 mix = mix[: int(DUR * SR)]
 fade = np.ones(len(mix))
 fade[-int(1.6 * SR):] = np.linspace(1, 0, int(1.6 * SR)) ** 1.5
-fade[: int(0.05 * SR)] = np.linspace(0, 1, int(0.05 * SR))
+fade[: int(0.8 * SR)] = np.linspace(0, 1, int(0.8 * SR))
 mix *= fade[:, None]
-mix = np.tanh(mix * 1.4) / np.tanh(1.4)
-rms = np.sqrt(np.mean(mix[int(30 * SR):int(60 * SR)] ** 2))
-mix *= 10 ** (-15 / 20) / rms
+mix = np.tanh(mix * 1.1) / np.tanh(1.1)
+rms = np.sqrt(np.mean(mix[int(5 * SR):int(75 * SR)] ** 2))
+mix *= 10 ** (-17 / 20) / rms
 peak = np.max(np.abs(mix))
 if peak > 0.94:
     mix *= 0.94 / peak
