@@ -1,362 +1,405 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Project video</title>
-<style>html,body{margin:0;background:#f9f9f9}canvas{display:block}</style></head>
-<body><canvas id="c" width="1080" height="1080"></canvas>
-<script>
-// Deterministic animation: drawFrame(t) paints the frame at time t (seconds).
-const W = 1080, H = 1080;
-const C = {bg:'#f9f9f9', ink:'#191919', muted:'#666666', grid:'#d9d9d9', light:'#c9c9c9',
-  blue:'#257de0', orange:'#f47230', aqua:'#00b894', yellow:'#f2a600', red:'#dc3c3d', green:'#0aac23',
-  panel:'#191919', panelInk:'#efefef', panelMuted:'#9c9c9c'};
-const F = 'Inter, sans-serif', FD = '"Inter Display", Inter, sans-serif', FM = '"DejaVu Sans Mono", monospace';
-const ctx = document.getElementById('c').getContext('2d');
-const hero = new Image(); hero.src = 'hero.jpg';
+<html><head><meta charset="utf-8"><title>Genesis video</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}#gl{position:absolute;left:-9999px}</style>
+<script type="importmap">{"imports":{"three":"http://video.local/three/build/three.module.js"}}</script>
+</head><body>
+<canvas id="gl" width="1080" height="1080"></canvas>
+<canvas id="out" width="1080" height="1080"></canvas>
+<script type="module">
+import * as THREE from 'three';
+const W = 1080, H = 1080, BAR = 2.4;
+const out = document.getElementById('out'), ctx = out.getContext('2d');
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false); renderer.setClearColor(0x03050a, 1);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 200);
+const F = 'Inter, sans-serif', FD = '"Inter Display", Inter, sans-serif';
 
-// ---------- timeline (seconds) ----------
-const S = {
-  hook:[0,7.5], question:[7.5,16], data:[16,24.5], single:[24.5,33.5], rules:[33.5,43.5],
-  result:[43.5,56], learned:[56,65.5], app:[65.5,70.5], end:[70.5,79]
-};
-const DURATION = 79;
-
-// Captions: [start, end, text], absolute times. Hook and end card are drawn separately.
+// ---------------- timeline ----------------
+const T = { hook: [0, 9.6], dna: [9.6, 16.8], net: [16.8, 28.8], data: [28.8, 36], model: [36, 45.6],
+  demo: [45.6, 64.8], test: [64.8, 74.4], end: [74.4, 81.6] };
+const DURATION = 81.6;
+const APP_MAIN = 445, DEMO_SPLIT = T.demo[0] + APP_MAIN / 30; // main recording, then the withheld clip
+// Captions. *word* = highlighted. [start, end, text]
 const CAPS = [
-  [7.8, 10.6, 'Many people with breast cancer get chemo before surgery.'],
-  [10.6, 13.3, 'In these datasets, about 1 in 3 had no cancer left by the time of surgery.'],
-  [13.3, 16, 'Could the tumour’s genes tell us who, before treatment even starts?'],
-  [16.2, 19, 'I used 24 public datasets from GEO.'],
-  [19, 21.8, '4,305 patients, measured on 8 different gene-expression platforms.'],
-  [21.8, 24.5, 'Before that, I threw out 491 samples. Most were duplicates.'],
-  [24.7, 27.6, 'A hospital test gets one sample at a time. It never sees the whole dataset.'],
-  [27.6, 30.6, 'So each score uses only that patient’s own gene ranks. Nothing borrowed from other patients.'],
-  [30.6, 33.5, 'Four scores: proliferation, immune, HER2 and ER. A small regression model combines them.'],
-  [33.7, 37, 'Before I opened the test data, I wrote every rule down and committed it to GitHub.'],
-  [37, 40.2, 'Which cohorts to test on. Which model wins. What counts as a pass.'],
-  [40.2, 43.5, 'The timestamps are public. Then the test ran once. No second tries.'],
-  [43.7, 46.5, 'In 141 new patients, the AUROC was 0.667.'],
-  [46.5, 49.5, '0.5 is a coin flip. So the model does rank patients better than chance.'],
-  [49.5, 52.5, 'But my rule also said the top fifth had to stand out clearly from the average.'],
-  [52.5, 56, '64% against 52%. The 95% interval for that gap ran from −4 to +30 points.'],
-  [56.2, 59.3, '141 patients was too few to settle it. About 400 would give a fair chance.'],
-  [59.3, 62.4, 'Rankings held up across hospitals and platforms. The raw probabilities did not.'],
-  [62.4, 65.5, 'And because the rules came first, I couldn’t move the goalposts after seeing the result.'],
-  [65.7, 70.5, 'There’s also a small web app that runs the frozen model on one sample. Research use only.'],
+  [9.8, 13.2, 'Every biopsy carries a readout of about *20,000* genes.'],
+  [13.2, 16.7, 'Some are switched *on*. Some are switched *off*.'],
+  [17.0, 20.4, 'Genes that rise and fall *together* usually work together.'],
+  [20.4, 24.4, 'So I used *WGCNA* to map those teams across thousands of tumours.'],
+  [24.4, 28.7, 'Immune cells. Cell division. Interferon. Each *colour* is one team.'],
+  [29.0, 32.4, 'I trained it on *4,305 patients* from 24 public studies.'],
+  [32.4, 35.9, 'Each study was *held out* once and predicted by a model that never saw it.'],
+  [36.2, 39.6, 'A *machine learning* model weighs four gene signals...'],
+  [39.6, 42.0, '...and turns them into *one number*.'],
+  [42.0, 45.5, 'Then it shows its working: what pushed the number *up*, and what pulled it *down*.'],
+  [45.8, 48.9, 'I built all of it into a free web app called *Genesis*.'],
+  [48.9, 51.6, 'Load one sample. Everything runs *in your browser*.'],
+  [51.6, 54.7, 'It gives a score, then shows *which signals* moved it.'],
+  [54.7, 58.6, 'You can spin the *co-expression network* in 3D.'],
+  [58.6, 60.4, 'It checks six *treatment markers* too.'],
+  [60.6, 64.7, 'And if a sample looks unlike anything it trained on, it ~refuses~ to guess.'],
+  [65.0, 68.0, 'Before the final test, I *locked* the model and wrote down what counts as a pass.'],
+  [68.0, 70.6, 'Then I tested it *once*, on 141 patients it had never seen.'],
+  [70.6, 72.9, 'It *beat chance*. It ~missed~ the stricter target I set myself.'],
+  [72.9, 74.4, 'That part is in the paper too.'],
 ];
-const HOOK = [[0.3,'I locked my model before I tested it.',C.ink],[2.5,'Then it missed its own target.',C.orange],[4.6,'I’m publishing it anyway.',C.ink]];
-const KICK = {question:'The question', data:'The data', single:'One patient at a time', rules:'Rules first',
-  result:'The result', learned:'What I took from it', app:'Also in the repo'};
+const HOOK = [[0.35, 'Same cancer.', 200, 84, 3.5], [1.55, 'Same chemo.', 300, 84, 3.5], [3.9, 'Completely *different* ending.', 940, 66, 5.9],
+  [6.3, 'What if the tumour’s genes', 500, 70, 9.2], [6.85, 'could tell us *first*?', 590, 70, 9.2]];
 
-// ---------- helpers ----------
-const clamp = (x,a=0,b=1)=>Math.min(b,Math.max(a,x));
-const eo = x=>1-Math.pow(1-clamp(x),3);
-const eio = x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;};
-const p = (t,a,d)=>eo((t-a)/d);
-function rng(seed){return ()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
-function wrap(text, maxW){
-  const words = text.split(' '); const lines=[]; let cur='';
-  for(const w of words){const tryL = cur?cur+' '+w:w; if(ctx.measureText(tryL).width>maxW && cur){lines.push(cur);cur=w;} else cur=tryL;}
-  if(cur) lines.push(cur); return lines;
-}
-function rrect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
-function topRounded(x,y,w,h,r){ // bar with rounded top, square base
-  r=Math.min(r,h,w/2); ctx.beginPath(); ctx.moveTo(x,y+h); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
-  ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h); ctx.closePath();
-}
-function text(s,x,y,font,color,align='left',alpha=1){ctx.save();ctx.globalAlpha*=alpha;ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(s,x,y);ctx.restore();}
-function sceneAlpha(t,[a,b]){return clamp((t-a)/0.35)*clamp((b-t)/0.35);}
-function fmt(n){return Math.round(n).toLocaleString('en-US');}
+// ---------------- helpers ----------------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const eo = x => 1 - Math.pow(1 - clamp(x), 3);
+const eio = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const lerp = (a, b, k) => a + (b - a) * k;
+const p = (t, a, d) => eo((t - a) / d);
+const win = (t, [a, b], f = 0.4) => clamp((t - a) / f) * clamp((b - t) / f);
+function rng(seed) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+const R = rng(42);
+const gauss = r => { let u = 0, v = 0; while (u === 0) u = r(); v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 
-// ---------- persistent chrome ----------
-function chrome(t){
-  // progress bar
-  ctx.fillStyle = C.grid; ctx.fillRect(0,H-6,W,6);
-  ctx.fillStyle = C.blue; ctx.fillRect(0,H-6,W*clamp(t/DURATION),6);
+// glow sprite texture
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,.75)');
+  gr.addColorStop(0.55, 'rgba(255,255,255,.18)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c); })();
+// point cloud with per-point size, colour, alpha
+function cloud(n) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  geo.setAttribute('size', new THREE.BufferAttribute(new Float32Array(n), 1));
+  geo.setAttribute('alpha', new THREE.BufferAttribute(new Float32Array(n), 1));
+  const mat = new THREE.ShaderMaterial({ uniforms: { map: { value: glowTex } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute float size; attribute float alpha; attribute vec3 color; varying vec3 vC; varying float vA;
+      void main(){ vC=color; vA=alpha; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize=min(size*(540.0/-mv.z), 70.0); vA*=smoothstep(0.4,2.0,-mv.z); gl_Position=projectionMatrix*mv; }`,
+    fragmentShader: `uniform sampler2D map; varying vec3 vC; varying float vA; void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC*t.rgb, t.a*vA); }` });
+  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false;
+  pts.set = (i, x, y, z, c, s, a) => { const P = geo.attributes.position.array, C = geo.attributes.color.array;
+    P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z; C[i * 3] = c.r; C[i * 3 + 1] = c.g; C[i * 3 + 2] = c.b; geo.attributes.size.array[i] = s; geo.attributes.alpha.array[i] = a; };
+  pts.commit = () => { for (const k of ['position', 'color', 'size', 'alpha']) geo.attributes[k].needsUpdate = true; };
+  return pts;
 }
-function kicker(t,key){
-  const [a,b]=S[key]; const al=sceneAlpha(t,[a,b]);
-  const keys=Object.keys(KICK); const num=String(keys.indexOf(key)+1).padStart(2,'0');
-  ctx.save(); ctx.globalAlpha=al;
-  ctx.fillStyle=C.blue; ctx.fillRect(80,84,36*p(t,a,0.5),4);
-  ctx.font=`600 24px ${F}`; ctx.fillStyle=C.muted; ctx.letterSpacing='3px';
-  ctx.fillText(num+'   '+KICK[key].toUpperCase(),80,126);
-  ctx.restore();
+const col = h => new THREE.Color(h);
+const CYAN = col('#5AC8FA'), RED = col('#FF453A'), PURPLE = col('#BF5AF2'), ORANGE = col('#ff7a3d'), PINK = col('#ff3d7f'),
+  AQUA = col('#2ee6b6'), WHITE = col('#ffffff'), BLUE = col('#2f7dff'), DIM = col('#3a4a66');
+const tmpC = new THREE.Color();
+const mixC = (a, b, k) => tmpC.copy(a).lerp(b, clamp(k)).clone();
+
+// background star dust, used by every scene
+const DUST_N = 900, dust = cloud(DUST_N); scene.add(dust);
+const dustP = [...Array(DUST_N)].map(() => [(R() - .5) * 80, (R() - .5) * 80, (R() - .5) * 80, R()]);
+
+// ---------- scene 1: two tumours ----------
+const TUM_N = 2200, tumA = cloud(TUM_N), tumB = cloud(TUM_N); scene.add(tumA, tumB);
+const tumP = [...Array(TUM_N)].map(() => { const v = new THREE.Vector3(gauss(R), gauss(R), gauss(R)).normalize();
+  const r = 1.45 * Math.cbrt(R()) * (1 + 0.12 * Math.sin(v.x * 5) * Math.cos(v.y * 4)); return { v: v.multiplyScalar(r), d: R(), dir: new THREE.Vector3(gauss(R), gauss(R), gauss(R)).normalize(), s: 0.14 + R() * 0.2 }; });
+const wave = cloud(500); scene.add(wave);
+const waveP = [...Array(500)].map(() => ({ a: R() * Math.PI * 2, y: (R() - .5) * 3.6, r: R() }));
+
+// ---------- scene 2: DNA ----------
+const DNA_N = 2600, dna = cloud(DNA_N); scene.add(dna);
+const dnaP = [...Array(DNA_N)].map((_, i) => { const kind = i < 700 ? 0 : i < 1400 ? 1 : 2; return { kind, u: R(), w: R(), e: R(), f: R() * 6 }; });
+
+// ---------- scene 3: network ----------
+const NET = await (await fetch('http://video.local/network.json')).json();
+const MODC = { M1: CYAN, M3: RED, M8: PURPLE };
+const centroid = id => { const ns = NET.nodes.filter(n => n.module === id); const c = new THREE.Vector3(); ns.forEach(n => c.add(new THREE.Vector3(...n.pos))); return c.divideScalar(ns.length); };
+const MODS = [ // three real modules from the app, plus seven others drawn dimmer
+  { c: centroid('M1'), col: CYAN, name: 'Immune cells' }, { c: centroid('M3'), col: RED, name: 'Cell division' }, { c: centroid('M8'), col: PURPLE, name: 'Interferon' },
+  ...[[-6, -5, -3, '#ffb340'], [3, 7, 5, '#30d158'], [-3, 6, -6, '#ff9f0a'], [7, -3, 4, '#64d2ff'], [-7, 2, -4, '#ff6ac1'], [1, -7, 4, '#ffd60a'], [-1, 1, 8, '#7d7aff']]
+    .map(([x, y, z, h]) => ({ c: new THREE.Vector3(x, y, z), col: col(h).multiplyScalar(0.55), name: '' }))];
+const GN = 3000, genes = cloud(GN); scene.add(genes);
+const geneP = [...Array(GN)].map(() => { const m = Math.floor(R() * MODS.length); return { start: new THREE.Vector3((R() - .5) * 17, (R() - .5) * 17, (R() - .5) * 17),
+  off: new THREE.Vector3(gauss(R), gauss(R), gauss(R)).multiplyScalar(1.05), m, d: R() }; });
+const hubs = cloud(NET.nodes.length); scene.add(hubs);
+const edgeGeo = new THREE.BufferGeometry(); const ePos = new Float32Array(NET.edges.length * 6), eCol = new Float32Array(NET.edges.length * 6);
+NET.edges.forEach(([a, b], i) => { const A = NET.nodes[a], B = NET.nodes[b]; ePos.set([...A.pos, ...B.pos], i * 6); const c = MODC[A.module] || WHITE; eCol.set([c.r, c.g, c.b, c.r, c.g, c.b], i * 6); });
+edgeGeo.setAttribute('position', new THREE.BufferAttribute(ePos, 3)); edgeGeo.setAttribute('color', new THREE.BufferAttribute(eCol, 3));
+const edges = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+edges.frustumCulled = false; scene.add(edges);
+const netGroup = [genes, hubs, edges];
+
+// ---------- scene 4: dataset cards ----------
+const COHORTS = ['GSE16446', 'GSE243375', 'GSE41998', 'GSE4779', 'GSE42822', 'GSE280902', 'GSE25066', 'GSE123845', 'GSE66305', 'GSE341672', 'GSE50948', 'GSE37946',
+  'GSE22093', 'GSE164458', 'GSE41656', 'GSE192341', 'GSE34138', 'GSE240671', 'I-SPY2', 'GSE163882', 'GSE20194', 'GSE20271', 'GSE32646', 'GSE231629'];
+const cardTex = name => { const c = document.createElement('canvas'); c.width = 512; c.height = 300; const g = c.getContext('2d');
+  g.fillStyle = 'rgba(20,32,58,0.92)'; g.beginPath(); g.roundRect(4, 4, 504, 292, 28); g.fill(); g.strokeStyle = 'rgba(90,200,250,0.9)'; g.lineWidth = 4; g.stroke();
+  g.fillStyle = '#5AC8FA'; g.font = `600 30px ${F}`; g.fillText('DATASET', 40, 80);
+  g.fillStyle = '#fff'; g.font = `800 64px ${FD}`; g.fillText(name, 40, 160);
+  for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(90,200,250,${0.25 + 0.6 * ((i * 37) % 11) / 11})`; const h = 20 + ((i * 53) % 40); g.fillRect(40 + i * 16, 270 - h, 10, h); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const cards = COHORTS.map((n, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.56, 1.5), new THREE.MeshBasicMaterial({ map: cardTex(n), transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  const a = i * 2.4; m.userData = { a, z: -i * 3.2 }; scene.add(m); return m; });
+
+// ---------- scene 5: model core ----------
+const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4, 1), new THREE.MeshBasicMaterial({ color: 0x5AC8FA, wireframe: true, transparent: true, blending: THREE.AdditiveBlending }));
+const core2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.9, 0), new THREE.MeshBasicMaterial({ color: 0xBF5AF2, wireframe: true, transparent: true, blending: THREE.AdditiveBlending }));
+scene.add(core, core2);
+const SIG = [{ name: 'Cell division', c: RED }, { name: 'Immune activity', c: CYAN }, { name: 'HER2', c: ORANGE }, { name: 'Estrogen', c: col('#ffd60a') }];
+const streams = cloud(800); scene.add(streams);
+const streamP = [...Array(800)].map((_, i) => ({ s: i % 4, ph: R(), j: new THREE.Vector3(gauss(R), gauss(R), gauss(R)).multiplyScalar(0.12) }));
+
+// ---------- scene 6: app window ----------
+const appTex = new THREE.Texture(); appTex.colorSpace = THREE.SRGBColorSpace; appTex.minFilter = THREE.LinearFilter; appTex.generateMipmaps = false;
+const APP_W = 8, APP_H = 5;
+const appMesh = new THREE.Mesh(new THREE.PlaneGeometry(APP_W, APP_H), new THREE.MeshBasicMaterial({ map: appTex, toneMapped: false }));
+const appGlow = cloud(3); scene.add(appMesh, appGlow);
+let appFrame = { key: null, img: null };
+async function loadApp(key) { if (appFrame.key === key) return; const img = new Image(); img.src = 'http://video.local/' + key; await img.decode();
+  appTex.image = img; appTex.needsUpdate = true; appFrame = { key, img }; }
+
+// ---------- scene 7: target ----------
+const ringMeshes = [2.4, 1.8, 1.2, 0.6].map((r, i) => { const m = new THREE.Mesh(new THREE.RingGeometry(r - 0.05, r, 96), new THREE.MeshBasicMaterial({ color: i === 3 ? 0x2ee6b6 : 0x5AC8FA, transparent: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+  scene.add(m); return m; });
+const bull = new THREE.Mesh(new THREE.CircleGeometry(0.6, 64), new THREE.MeshBasicMaterial({ color: 0x2ee6b6, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending }));
+scene.add(bull);
+const dart = cloud(60); scene.add(dart);
+
+const ALL = [tumA, tumB, wave, dna, ...netGroup, ...cards, core, core2, streams, appMesh, appGlow, ...ringMeshes, bull, dart];
+
+// ---------------- 3D per-scene updates ----------------
+function updDust(t, a = 1) {
+  for (let i = 0; i < DUST_N; i++) { const [x, y, z, s] = dustP[i]; dust.set(i, x, y, z, mixC(BLUE, WHITE, s), 0.08 + s * 0.12, a * (0.25 + 0.5 * s) * (0.6 + 0.4 * Math.sin(t * 2 + i))); }
+  dust.commit(); dust.rotation.y = t * 0.01;
 }
-function captions(t){
-  for(const [a,b,s] of CAPS){
-    if(t<a||t>b) continue;
-    const fin=clamp((t-a)/0.3), fout=clamp((b-t)/0.22); const al=Math.min(fin,fout);
-    ctx.save(); ctx.globalAlpha=al; ctx.font=`600 46px ${F}`; ctx.fillStyle=C.ink;
-    const lines=wrap(s,920); const lh=60; const y0=1010-lh*(lines.length-1);
-    lines.forEach((l,i)=>ctx.fillText(l,80,y0+i*lh+(1-eo(fin))*14));
-    ctx.restore();
+function sHook(t) {
+  const k = p(t, 0, 1.2);
+  const hit = 3.4, dis = clamp((t - 3.6) / 3.2);
+  [tumA, tumB].forEach((m, w) => {
+    m.visible = true; m.position.set(w ? 2.3 : -2.3, 0, 0); m.rotation.set(t * 0.2, t * (w ? -0.3 : 0.3), 0);
+    for (let i = 0; i < TUM_N; i++) { const q = tumP[i]; let { x, y, z } = q.v; let a = k * (0.55 + 0.45 * Math.sin(t * 3 + q.d * 20)); let c = mixC(ORANGE, PINK, q.d);
+      const pulse = 1 + 0.04 * Math.sin(t * 4);
+      if (w === 0) { const dk = eo(clamp(dis * 1.5 - q.d * 0.5)); x += q.dir.x * dk * 6; y += q.dir.y * dk * 6 + dk * 1.5; z += q.dir.z * dk * 6; a *= 1 - dk; c = mixC(c, AQUA, clamp(dis * 2)); }
+      else { x *= pulse; y *= pulse; z *= pulse; c = mixC(c, ORANGE, p(t, hit + 0.6, 1)); }
+      m.set(i, x, y, z, c, q.s * (1 + 0.4 * clamp(p(t, hit, 0.3) - p(t, hit + 0.6, 0.6))), a); }
+    m.commit(); });
+  // chemo wave: a ring of light sweeping down over both tumours
+  wave.visible = true; const wk = (t - 2.9) / 1.4;
+  for (let i = 0; i < 500; i++) { const q = waveP[i]; const r = 4.8 + q.r * 0.6; const y = lerp(4, -4, clamp(wk)) + q.y * 0.08;
+    wave.set(i, Math.cos(q.a) * r, y, Math.sin(q.a) * r * 0.4, mixC(AQUA, WHITE, q.r), 0.12, wk > 0 && wk < 1 ? 0.9 * Math.sin(Math.PI * clamp(wk)) : 0); }
+  wave.commit();
+  // camera: steady, then dives into the surviving tumour
+  const dive = eio((t - 6.2) / 3.4);
+  camera.position.set(lerp(0, 2.3, dive), lerp(0.3, 0, dive), lerp(9, 0.6, dive)); camera.lookAt(lerp(0, 2.3, dive), 0, 0);
+}
+function sDNA(t) {
+  const lt = t - T.dna[0]; dna.visible = true;
+  const L = 26, turns = 6, r = 1.2;
+  for (let i = 0; i < DNA_N; i++) { const q = dnaP[i]; const s = (q.u - .5) * L; const th = q.u * turns * Math.PI * 2 + lt * 0.8;
+    let x, y, z, c, sz, a;
+    if (q.kind < 2) { const ph = q.kind ? Math.PI : 0; x = s; y = Math.cos(th + ph) * r; z = Math.sin(th + ph) * r; c = q.kind ? BLUE : PURPLE; sz = 0.3; a = 0.9; }
+    else { // base pairs, brightness = expression level that flickers
+      const rung = Math.floor(q.u * 140) / 140; const s2 = (rung - .5) * L; const th2 = rung * turns * Math.PI * 2 + lt * 0.8;
+      const yy = Math.cos(th2) * r, zz = Math.sin(th2) * r; const w = q.w * 2 - 1; x = s2; y = yy * w; z = zz * w;
+      const lvl = 0.5 + 0.5 * Math.sin(lt * 2.2 + rung * 97 + q.f); const on = lt > 3.6 ? (rung * 7919 % 1 > 0.5 ? 1 : 0.1) : lvl;
+      c = mixC(DIM, (rung * 131 % 1) > 0.5 ? RED : AQUA, on); sz = 0.2; a = 0.35 + 0.65 * on; }
+    dna.set(i, x, y, z, c, sz, a * p(t, T.dna[0], 0.6)); }
+  dna.commit();
+  dna.rotation.set(0, 0, 0.35);
+  camera.position.set(lerp(-6, 4, lt / 7.2), 1.6, 5.2); camera.lookAt(lerp(-4, 5, lt / 7.2) * 0.94, 0.2, 0);
+}
+function sNet(t, endMode = false) {
+  const lt = t - T.net[0];
+  netGroup.forEach(o => o.visible = true);
+  const gather = endMode ? 1 : eio((lt - 2.6) / 3.2), fadeDust = endMode ? 0.45 : 1 - 0.55 * p(lt, 8, 2);
+  for (let i = 0; i < GN; i++) { const q = geneP[i], M = MODS[q.m];
+    const tgt = M.c.clone().add(q.off.clone().multiplyScalar(q.m < 3 ? 1.1 : 0.9));
+    const pos = q.start.clone().lerp(tgt, clamp(gather * 1.2 - q.d * 0.2));
+    pos.x += Math.sin(t * 0.7 + q.d * 9) * 0.08; pos.y += Math.cos(t * 0.6 + q.d * 7) * 0.08;
+    genes.set(i, pos.x, pos.y, pos.z, mixC(col('#c4d2ee'), M.col, gather), lerp(0.6, 0.4, gather), (endMode ? 0.5 : p(lt, 0, 1.2)) * fadeDust * (q.m < 3 ? 0.9 : 0.6)); }
+  genes.commit();
+  const hk = endMode ? 1 : p(lt, 6.2, 1.2);
+  NET.nodes.forEach((n, i) => { const c = MODC[n.module]; hubs.set(i, n.pos[0], n.pos[1], n.pos[2], c, 0.7 + 0.6 * n.kME, hk * (0.8 + 0.2 * Math.sin(t * 3 + i))); });
+  hubs.commit();
+  const ek = endMode ? 1 : clamp((lt - 6.8) / 2.4); edges.geometry.setDrawRange(0, Math.floor(NET.edges.length * ek) * 2); edges.material.opacity = 0.55;
+  const ang = endMode ? t * 0.12 : 0.3 + lt * 0.09, dist = endMode ? 24 : lerp(34, 22, eio(lt / 12));
+  camera.position.set(Math.sin(ang) * dist, 2.5 + Math.sin(lt * 0.2), Math.cos(ang) * dist); camera.lookAt(0, 1.2, 0);
+}
+function sData(t) {
+  const lt = t - T.data[0];
+  const camZ = 6 - lt * 10.6;
+  cards.forEach((m, i) => { m.visible = true; const { a, z } = m.userData; const rad = 3.6;
+    m.position.set(Math.cos(a) * rad, Math.sin(a) * rad, z); m.lookAt(0, 0, camZ + 8); const d = m.position.z - camZ;
+    m.material.opacity = clamp((d + 30) / 12) * clamp(-d / 2.5);
+    // each card flashes once when it is "held out"
+    const flash = lt > 3.4 ? clamp(1 - Math.abs(d + 12) / 3) : 0; m.material.color.copy(mixC(WHITE, ORANGE, flash)); });
+  camera.position.set(Math.sin(lt * 0.5) * 0.4, Math.cos(lt * 0.4) * 0.3, camZ); camera.lookAt(0, 0, camZ - 10);
+  camera.rotation.z = lt * 0.12;
+}
+function sModel(t) {
+  const lt = t - T.model[0]; core.visible = core2.visible = streams.visible = true;
+  const k = p(lt, 0, 0.8), dim = 1 - 0.75 * p(lt, 5.6, 0.8);
+  core.rotation.set(lt * 0.4, lt * 0.6, 0); core2.rotation.set(-lt * 0.7, lt * 0.3, 0);
+  core.scale.setScalar(k * (1 + 0.05 * Math.sin(lt * 6))); core2.scale.setScalar(k);
+  core.material.opacity = 0.8 * dim; core2.material.opacity = 0.9 * dim;
+  const orb = s => { const a = s * Math.PI / 2 + lt * 0.35; return new THREE.Vector3(Math.cos(a) * 4.2, Math.sin(a) * 2.6, Math.sin(a + 1) * 1.5); };
+  for (let i = 0; i < 800; i++) { const q = streamP[i], o = orb(q.s); const ph = (q.ph + lt * 0.45) % 1;
+    const isOrb = i < 160; const pos = isOrb ? o.clone().add(q.j.clone().multiplyScalar(3.5)) : o.clone().lerp(new THREE.Vector3(), ph).add(q.j);
+    streams.set(i, pos.x, pos.y, pos.z, SIG[q.s].c, isOrb ? 0.35 : 0.14, k * dim * (isOrb ? 0.8 : (lt > 1.2 ? Math.sin(Math.PI * ph) : 0))); }
+  streams.commit();
+  camera.position.set(Math.sin(lt * 0.15) * 2, 0.8, 11); camera.lookAt(0, 0, 0);
+  return orb;
+}
+// zoom keyframes for the app recording: [frame, fx, fy, scale]
+const ZK = [[0, .5, .5, 1], [96, .5, .5, 1], [112, .59, .33, 1.75], [176, .59, .33, 1.75], [196, .57, .45, 1.55], [250, .57, .45, 1.55], [268, .5, .5, 1],
+  [292, .5, .5, 1], [310, .42, .52, 1.45], [388, .42, .52, 1.45], [404, .5, .5, 1], [445, .5, .5, 1]];
+const ZW = [[0, .5, .5, 1], [8, .5, .5, 1], [30, .59, .42, 1.4], [98, .59, .42, 1.4]];
+function zoomAt(keys, f) { let i = 0; while (i < keys.length - 2 && f > keys[i + 1][0]) i++; const [f0, x0, y0, s0] = keys[i], [f1, x1, y1, s1] = keys[i + 1];
+  const k = eio((f - f0) / Math.max(1, f1 - f0)); return [lerp(x0, x1, k), lerp(y0, y1, k), lerp(s0, s1, k)]; }
+async function sDemo(t) {
+  const lt = t - T.demo[0]; appMesh.visible = appGlow.visible = true;
+  let key, z;
+  if (t < DEMO_SPLIT) { const f = clamp(Math.floor(lt * 30), 0, APP_MAIN - 1); key = `frames_main/${String(f).padStart(4, '0')}.png`; z = zoomAt(ZK, f); }
+  else { const f = clamp(Math.floor((t - DEMO_SPLIT) * 30), 0, 97); key = `frames_withheld/${String(92 + f).padStart(4, '0')}.png`; z = zoomAt(ZW, f); }
+  await loadApp(key);
+  const intro = eio(lt / 1.2), out = eio((t - (T.demo[1] - 0.6)) / 0.6);
+  appMesh.rotation.set(lerp(0.5, 0.06, intro) - 0.06 * (z[2] - 1), lerp(-0.6, -0.16, intro) + 0.1 * Math.sin(lt * 0.25) + 0.14 * (z[2] - 1), 0);
+  appMesh.position.set(0, lerp(-1.5, 0.35, intro), 0); appMesh.material.opacity = 1;
+  // camera looks at the zoom point on the window
+  appMesh.updateMatrixWorld();
+  const local = new THREE.Vector3((z[0] - .5) * APP_W, (.5 - z[1]) * APP_H, 0), world = local.clone().applyMatrix4(appMesh.matrixWorld);
+  const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(appMesh.quaternion);
+  const dist = lerp(10.2, 10.2 / z[2], 1) + out * 6;
+  camera.position.copy(world.clone().add(normal.multiplyScalar(dist))); camera.position.y -= 0.4; camera.lookAt(world);
+  appGlow.set(0, -2.6, 0.8, -1.5, BLUE, 9, 0.35 * intro); appGlow.set(1, 2.8, -0.6, -1.5, PURPLE, 9, 0.3 * intro); appGlow.set(2, 0, 0, -3, CYAN, 6, 0.12 * intro); appGlow.commit();
+}
+function sTest(t) {
+  const lt = t - T.test[0]; const show = p(lt, 3.0, 1.0);
+  ringMeshes.forEach((m, i) => { m.visible = true; m.rotation.set(-0.35, 0.5, 0); m.position.set(0, 0.3, 0); m.material.opacity = show * (i === 3 ? 0.95 : 0.55); m.scale.setScalar(lerp(0.6, 1, show)); });
+  bull.visible = true; bull.rotation.copy(ringMeshes[0].rotation); bull.position.copy(ringMeshes[0].position); bull.material.opacity = 0.2 * show * (1 + 0.6 * Math.sin(lt * 4));
+  // dart lands inside ring 2, outside the bullseye
+  dart.visible = true; const fly = eio((lt - 4.2) / 1.4); const land = new THREE.Vector3(0.75, 0.45, 0);
+  ringMeshes[0].updateMatrixWorld(); const landW = land.clone().applyMatrix4(ringMeshes[0].matrixWorld);
+  const start = new THREE.Vector3(-8, 5, 9);
+  for (let i = 0; i < 60; i++) { const back = i / 60 * 0.35; const k = clamp(fly - back * (1 - fly * 0.7)); const pos = start.clone().lerp(landW, k);
+    dart.set(i, pos.x, pos.y, pos.z, mixC(WHITE, ORANGE, i / 60), i === 0 ? 0.6 : 0.25 * (1 - i / 60), lt > 4.2 ? (i === 0 ? 1 : 0.7 * (1 - fly * 0.85)) : 0); }
+  const imp = clamp((lt - 5.6) / 0.9); if (imp > 0) { for (let i = 0; i < 12; i++) { const an = i / 12 * Math.PI * 2; dart.set(48 + i, landW.x + Math.cos(an) * imp * 0.7, landW.y + Math.sin(an) * imp * 0.5, landW.z, ORANGE, 0.22, (1 - imp) * 0.9); } }
+  dart.commit();
+  camera.position.set(0, 0.6, 10.5 - lt * 0.15); camera.lookAt(0, 0.3, 0);
+  return { landW, ring: ringMeshes };
+}
+
+// ---------------- 2D overlay ----------------
+function vign() { const g = ctx.createRadialGradient(540, 540, 300, 540, 540, 780); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+function bottomShade(a) { const g = ctx.createLinearGradient(0, 720, 0, 1080); g.addColorStop(0, 'rgba(3,5,10,0)'); g.addColorStop(0.55, `rgba(3,5,10,${0.78 * a})`); g.addColorStop(1, `rgba(3,5,10,${0.92 * a})`); ctx.fillStyle = g; ctx.fillRect(0, 720, W, 360); }
+function tokens(s) { const out = []; let hl = false; for (const raw of s.split(' ')) { let w = raw; let h = hl; const warm = w.startsWith('~'); if (warm) { w = w.slice(1).replace('~', ''); out.push({ w, h: 'warm' }); continue; }
+  if (w.startsWith('*')) { h = true; w = w.slice(1); } let endHl = false; const m = w.match(/\*([^\w]*)$/); if (m) { w = w.replace('*', ''); endHl = true; }
+  out.push({ w, h }); hl = h && !endHl; } return out; }
+function layout(toks, font, maxW) { ctx.font = font; const lines = [[]]; let lw = 0; const sp = ctx.measureText(' ').width;
+  for (const tk of toks) { const w = ctx.measureText(tk.w).width; if (lw + w > maxW && lines.at(-1).length) { lines.push([]); lw = 0; } lines.at(-1).push({ ...tk, wd: w }); lw += w + sp; }
+  return { lines, sp }; }
+function kinetic(s, t0, t, y, size, opts = {}) {
+  const font = `${opts.weight || 800} ${size}px ${FD}`; const { lines, sp } = layout(tokens(s), font, opts.maxW || 940);
+  ctx.font = font; ctx.textBaseline = 'alphabetic'; let idx = 0; const lh = size * 1.18;
+  const y0 = opts.anchor === 'bottom' ? y - (lines.length - 1) * lh : y;
+  lines.forEach((ln, li) => { const tw = ln.reduce((s, w) => s + w.wd, 0) + sp * (ln.length - 1); let x = 540 - tw / 2;
+    for (const tk of ln) { const k = clamp((t - t0 - idx * (opts.stagger ?? 0.07)) / 0.22); idx++;
+      if (k > 0) { ctx.save(); const e = eo(k); ctx.globalAlpha = ctx.globalAlpha * e * (opts.alpha ?? 1); ctx.translate(x + tk.wd / 2, y0 + li * lh); ctx.scale(0.7 + 0.3 * e + 0.06 * Math.sin(Math.PI * k), 0.7 + 0.3 * e + 0.06 * Math.sin(Math.PI * k));
+        ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 14; const hc = tk.h === 'warm' ? '#ff7a3d' : (opts.hl || '#5AC8FA'); ctx.fillStyle = tk.h ? hc : (opts.color || '#fff');
+        if (tk.h) { ctx.shadowColor = hc; ctx.shadowBlur = 24; }
+        ctx.textAlign = 'center'; ctx.fillText(tk.w, 0, 0); ctx.restore(); }
+      x += tk.wd + sp; } });
+}
+function captions(t) {
+  for (const [a, b, s] of CAPS) { if (t < a || t > b) continue; const out = clamp((b - t) / 0.2);
+    ctx.save(); ctx.globalAlpha = out; bottomShade(1); kinetic(s, a, t, 985, 50, { anchor: 'bottom', stagger: 0.055 }); ctx.restore(); }
+}
+function label(txt, x, y, color, a, size = 26, sub) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.font = `700 ${size}px ${F}`; const w = ctx.measureText(txt).width;
+  ctx.fillStyle = 'rgba(8,12,22,.72)'; ctx.beginPath(); ctx.roundRect(x - w / 2 - 18, y - size - 8, w + 36, size + 24, 999); ctx.fill();
+  ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(txt, x, y);
+  if (sub) { ctx.font = `500 ${size * 0.7}px ${F}`; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillText(sub, x, y + size + 6); } ctx.restore(); }
+const proj = v => { const q = v.clone().project(camera); return [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H, q.z]; };
+function tag(t, txt, x, y, a) { if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.font = `600 22px ${F}`; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.letterSpacing = '4px'; ctx.textAlign = 'left'; ctx.fillText(txt.toUpperCase(), x, y); ctx.restore(); }
+function flash(t) { let a = 0; for (const s of [T.dna[0], T.net[0], T.data[0], T.model[0], T.demo[0], T.test[0], T.end[0]]) a = Math.max(a, clamp(1 - Math.abs(t - s) / 0.18) * 0.85);
+  if (a > 0) { ctx.fillStyle = `rgba(255,255,255,${a * 0.5})`; ctx.fillRect(0, 0, W, H); } }
+
+function overlay(t, extra) {
+  const inS = k => t >= T[k][0] && t < T[k][1];
+  if (inS('hook')) {
+    for (const [a, s, y, size, fe] of HOOK) { ctx.save(); ctx.globalAlpha = 1 - p(t, fe, 0.35); kinetic(s, a, t, y, size, { hl: '#ff7a3d', stagger: 0.09 }); ctx.restore(); }
+    tag(t, 'Breast cancer · chemo before surgery', 60, 90, p(t, 0.2, 0.6) * (1 - p(t, 3.4, 0.4)));
+    if (t > 4.2 && t < 6.2) { const a = p(t, 4.3, 0.4) * (1 - p(t, 5.8, 0.3)); label('No cancer left', 250, 800, '#2ee6b6', a); label('Cancer survives', 830, 800, '#ff7a3d', a); }
+  }
+  if (inS('net')) { const lt = t - T.net[0]; const a = p(lt, 7.3, 0.6) * (1 - p(t, T.net[1] - 0.4, 0.3));
+    MODS.slice(0, 3).forEach((m, i) => { const [x, y] = proj(m.c.clone().add(new THREE.Vector3(0, 2.1, 0))); label(m.name, x, y, '#' + m.col.getHexString(), a * p(lt, 7.3 + i * 0.5, 0.5)); });
+    const g = p(lt, 9.5, 0.6) * (1 - p(t, T.net[1] - 0.4, 0.3));
+    [['CDK1', 'M3'], ['CD48', 'M1'], ['MX1', 'M8'], ['ASPM', 'M3'], ['IL10RA', 'M1'], ['OAS2', 'M8']].forEach(([sym], i) => { const n = NET.nodes.find(n => n.symbol === sym); if (!n) return;
+      const [x, y] = proj(new THREE.Vector3(...n.pos)); ctx.save(); ctx.globalAlpha = g; ctx.font = `600 20px ${F}`; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText(sym, x + 12, y - 8); ctx.restore(); });
+    tag(t, 'Gene co-expression network (WGCNA)', 60, 90, p(lt, 0.3, 0.6) * (1 - p(t, T.net[1] - 0.4, 0.3)));
+    ctx.save(); ctx.globalAlpha = a * 0.7; ctx.font = `500 18px ${F}`; ctx.fillStyle = '#fff'; ctx.fillText('Bright dots: real hub genes and links from the app', 60, 122); ctx.restore();
+  }
+  if (inS('data')) { const lt = t - T.data[0]; const fo = 1 - p(t, T.data[1] - 0.35, 0.3);
+    ctx.save(); ctx.globalAlpha = fo; const n = Math.round(4305 * eo(lt / 2.4)); { const g = ctx.createRadialGradient(540, 470, 40, 540, 470, 380); g.addColorStop(0, 'rgba(3,5,10,.85)'); g.addColorStop(1, 'rgba(3,5,10,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+    ctx.textAlign = 'center'; ctx.shadowColor = '#5AC8FA'; ctx.shadowBlur = 30; ctx.fillStyle = '#fff'; ctx.font = `900 150px ${FD}`; ctx.fillText(n.toLocaleString('en-US'), 540, 420);
+    ctx.shadowBlur = 0; ctx.font = `600 40px ${F}`; ctx.fillStyle = '#5AC8FA'; ctx.fillText('patients', 540, 480);
+    ctx.font = `700 34px ${F}`; ctx.fillStyle = '#fff'; ctx.globalAlpha = fo * p(lt, 1.6, 0.4); ctx.fillText('24 studies   ·   8 platforms', 540, 560);
+    ctx.restore(); tag(t, 'Public data from GEO', 60, 90, p(lt, 0.3, 0.5) * fo);
+    if (lt > 3.4) label('Leave-one-cohort-out validation', 540, 650, '#ff7a3d', p(lt, 3.5, 0.4) * fo, 26);
+  }
+  if (inS('model')) { const lt = t - T.model[0]; const orb = extra.orb; const fo = 1 - p(t, T.model[1] - 0.35, 0.3);
+    tag(t, 'Penalised logistic regression', 60, 90, p(lt, 0.3, 0.5) * fo);
+    if (orb) SIG.forEach((s, i) => { const [x, y] = proj(orb(i)); label(s.name, x, y - 46, '#' + s.c.getHexString(), p(lt, 0.6 + i * 0.25, 0.4) * (1 - p(lt, 5.4, 0.4)), 24); });
+    // score dial
+    const dk = p(lt, 3.4, 1.4), dialA = p(lt, 3.3, 0.4) * fo; if (dialA > 0) { const cx = 540, cy = lt > 5.6 ? lerp(430, 250, eio((lt - 5.6) / 0.8)) : 430, r = lt > 5.6 ? lerp(150, 110, eio((lt - 5.6) / 0.8)) : 150;
+      ctx.save(); ctx.globalAlpha = dialA; ctx.lineCap = 'round'; ctx.lineWidth = 22; ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI * 0.75, Math.PI * 2.25); ctx.stroke();
+      const val = lt < 6.6 ? 60 * dk : lerp(60, 33, eio((lt - 6.6) / 2.4)); const g = ctx.createLinearGradient(cx - r, cy, cx + r, cy); g.addColorStop(0, '#2f7dff'); g.addColorStop(1, '#5AC8FA');
+      ctx.strokeStyle = g; ctx.shadowColor = '#5AC8FA'; ctx.shadowBlur = 24; ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI * 0.75, Math.PI * 0.75 + Math.PI * 1.5 * val / 100); ctx.stroke();
+      ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = `800 ${r * 0.62}px ${FD}`; ctx.fillText(Math.round(val) + '%', cx, cy + r * 0.2);
+      ctx.font = `500 ${r * 0.14}px ${F}`; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillText('chance some cancer survives', cx, cy + r * 0.48); ctx.restore(); }
+    // what moved the number
+    const rows = [['Starting point', 'average for this subtype', '60%', '#8e8e93', 0], ['Cell division', 'very high in this tumour', '−10 pts', '#FF453A', -10], ['Immune activity', 'very high in this tumour', '−17 pts', '#5AC8FA', -17]];
+    rows.forEach(([n, sub, v, c], i) => { const st = 6.4 + i * 0.75, a = p(lt, st, 0.4) * fo; if (a <= 0) return; const y = 440 + i * 92;
+      ctx.save(); ctx.globalAlpha = a; ctx.translate((1 - a) * 40, 0); ctx.fillStyle = 'rgba(20,26,40,.85)'; ctx.beginPath(); ctx.roundRect(170, y, 740, 76, 18); ctx.fill();
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(210, y + 38, 9, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `700 28px ${F}`; ctx.fillText(n, 236, y + 36);
+      ctx.font = `500 20px ${F}`; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillText(sub, 236, y + 62); ctx.textAlign = 'right'; ctx.font = `800 30px ${F}`; ctx.fillStyle = i ? c : '#fff'; ctx.fillText(v, 880, y + 48); ctx.restore(); });
+    if (lt > 5.8) { ctx.save(); ctx.globalAlpha = p(lt, 6.0, 0.4) * fo; ctx.font = `700 24px ${F}`; ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillText('WHAT MOVED THE NUMBER', 172, 420); ctx.restore(); }
+    ctx.save(); ctx.globalAlpha = p(lt, 6.6, 0.4) * fo * 0.6; ctx.font = `500 18px ${F}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('Real output for a public TNBC sample (GEO GSE341672)', 540, 735); ctx.restore();
+  }
+  if (inS('demo')) { tag(t, t < DEMO_SPLIT ? 'Genesis · real screen recording' : 'Genesis · a sample it won’t score', 60, 90, p(t, T.demo[0] + 0.4, 0.5) * (1 - p(t, T.demo[1] - 0.4, 0.3))); }
+  if (inS('test')) { const lt = t - T.test[0]; const fo = 1 - p(t, T.test[1] - 0.35, 0.3);
+    // padlock
+    const la = p(lt, 0.2, 0.5) * (1 - p(lt, 2.8, 0.4)); if (la > 0) { ctx.save(); ctx.globalAlpha = la; const cx = 540, cy = 430, sc = 2.2; ctx.translate(cx, cy); ctx.scale(sc, sc);
+      const sh = 18 * (1 - p(lt, 1.1, 0.25)); ctx.strokeStyle = '#fff'; ctx.lineWidth = 9; ctx.shadowColor = '#5AC8FA'; ctx.shadowBlur = 20;
+      ctx.beginPath(); ctx.moveTo(-28, -10); ctx.lineTo(-28, -40 - sh); ctx.arc(0, -40 - sh, 28, Math.PI, 0); ctx.lineTo(28, -30 - sh); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(-46, -12, 92, 76, 12); ctx.fill(); ctx.fillStyle = '#03050a'; ctx.beginPath(); ctx.arc(0, 18, 10, 0, 7); ctx.fill(); ctx.fillRect(-4, 20, 8, 22); ctx.restore();
+      ctx.save(); ctx.globalAlpha = la * p(lt, 1.3, 0.4); ctx.textAlign = 'center'; ctx.font = `600 26px ${F}`; ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillText('Model frozen 22:45  ·  tested once 22:51', 540, 640); ctx.restore(); }
+    if (extra.test) { label('Beat chance  ✓', 300, 200, '#5AC8FA', fo * p(lt, 5.6, 0.4), 28);
+      label('Stricter target  ✗', 780, 200, '#ff7a3d', fo * p(lt, 6.2, 0.4), 28); }
+    tag(t, 'The honest part', 60, 90, p(lt, 0.3, 0.5) * fo);
+  }
+  if (t >= T.end[0]) { const lt = t - T.end[0];
+    ctx.save(); ctx.fillStyle = `rgba(3,5,10,${0.55 * p(lt, 0, 0.6)})`; ctx.fillRect(0, 0, W, H); ctx.restore();
+    kinetic('Gene Co-expression Test', 0.2, lt, 380, 76, { stagger: 0.08 });
+    kinetic('for *Breast Cancer*', 0.45, lt, 470, 76, { stagger: 0.08 });
+    ctx.save(); ctx.globalAlpha = p(lt, 1.4, 0.5); ctx.textAlign = 'center'; ctx.font = `600 32px ${F}`; ctx.fillStyle = '#fff';
+    ctx.fillText('Open source  ·  free app  ·  preprint on medRxiv', 540, 570); ctx.fillStyle = '#5AC8FA'; ctx.fillText('Links in the post', 540, 618); ctx.restore();
+    ctx.save(); ctx.globalAlpha = p(lt, 2.2, 0.5); ctx.textAlign = 'center'; ctx.font = `700 34px ${F}`; ctx.fillStyle = '#fff'; ctx.fillText('Chingkheinganba Raj Kumar', 540, 740); ctx.restore();
+    ctx.save(); ctx.globalAlpha = p(lt, 2.8, 0.5) * 0.7; ctx.textAlign = 'center'; ctx.font = `500 21px ${F}`; ctx.fillStyle = '#fff';
+    ['Research use only. Not a medical device. Preprint, not yet peer reviewed.', 'Built with help from an AI coding assistant, as described in the paper.'].forEach((s, i) => ctx.fillText(s, 540, 960 + i * 32)); ctx.restore();
+    ctx.save(); ctx.fillStyle = `rgba(0,0,0,${p(t, DURATION - 0.6, 0.6)})`; ctx.fillRect(0, 0, W, H); ctx.restore();
   }
 }
 
-// ---------- scene 1: hook ----------
-function sHook(t){
-  const al=sceneAlpha(t,S.hook);
-  ctx.save(); ctx.globalAlpha=al;
-  // padlock
-  const lp=p(t,0.1,0.6), cx=80+38, cy=250;
-  ctx.globalAlpha=al*lp; ctx.strokeStyle=C.ink; ctx.lineWidth=7;
-  const shackle = 16*(1-p(t,1.4,0.4)); // closes
-  ctx.beginPath(); ctx.arc(cx,cy-30-shackle,24,Math.PI,0); ctx.lineTo(cx+24,cy-10-shackle); ctx.moveTo(cx-24,cy-30-shackle); ctx.lineTo(cx-24,cy-10); ctx.stroke();
-  ctx.fillStyle=C.ink; rrect(cx-38,cy-12,76,62,8); ctx.fill();
-  ctx.fillStyle=C.bg; ctx.beginPath(); ctx.arc(cx,cy+12,8,0,7); ctx.fill(); ctx.fillRect(cx-3,cy+14,6,16);
-  ctx.globalAlpha=al;
-  let y=420;
-  ctx.font=`800 76px ${FD}`;
-  for(const [a,s,col] of HOOK){
-    const k=p(t,a,0.55); const lines=wrap(s,920);
-    ctx.save(); ctx.globalAlpha=al*k; ctx.fillStyle=col;
-    lines.forEach((l,i)=>ctx.fillText(l,80,y+i*90+(1-k)*24)); ctx.restore();
-    y+=lines.length*90+40;
-  }
-  text('A breast cancer model. Rules fixed in advance, tested once.',80,y+30,`500 34px ${F}`,C.muted,'left',al*p(t,5.6,0.6));
-  ctx.restore();
+async function drawFrame(t) {
+  ALL.forEach(o => o.visible = false); camera.rotation.z = 0; camera.up.set(0, 1, 0);
+  updDust(t, t < 0.8 ? p(t, 0, 0.8) : 1);
+  const extra = {};
+  if (t < T.hook[1]) sHook(t);
+  else if (t < T.dna[1]) sDNA(t);
+  else if (t < T.net[1]) sNet(t);
+  else if (t < T.data[1]) sData(t);
+  else if (t < T.model[1]) extra.orb = sModel(t);
+  else if (t < T.demo[1]) await sDemo(t);
+  else if (t < T.test[1]) extra.test = sTest(t);
+  else sNet(t, true);
+  camera.updateMatrixWorld(); renderer.render(scene, camera);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(renderer.domElement, 0, 0); vign();
+  overlay(t, extra); captions(t); flash(t);
+  // progress line
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(0, H - 5, W, 5); ctx.fillStyle = '#5AC8FA'; ctx.fillRect(0, H - 5, W * clamp(t / DURATION), 5);
 }
-
-// ---------- scene 2: question (dots) ----------
-const DOTS = (()=>{const r=rng(7);const idx=[...Array(100).keys()];for(let i=99;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
-  const none=new Set(idx.slice(0,33));return [...Array(100).keys()].map(i=>({i,none:none.has(i),d:r()}));})();
-function sQuestion(t){
-  const [a]=S.question, al=sceneAlpha(t,S.question); kicker(t,'question');
-  ctx.save(); ctx.globalAlpha=al;
-  const sp=48, r=16, x0=540-sp*4.5, y0=200;
-  const split=a+3.2;
-  for(const d of DOTS){
-    const gx=x0+(d.i%10)*sp, gy=y0+Math.floor(d.i/10)*sp;
-    const appear=p(t,a+0.2+d.i*0.008,0.35); if(appear<=0) continue;
-    const ch=p(t,split+d.d*0.9,0.35);
-    ctx.save(); ctx.translate(gx,gy); ctx.scale(appear,appear);
-    if(d.none){
-      ctx.fillStyle=C.light; ctx.globalAlpha*=1-ch; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.fill();
-      ctx.globalAlpha=al*ch; ctx.strokeStyle=C.aqua; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(0,0,r-2,0,7); ctx.stroke();
-    } else {
-      ctx.fillStyle=ch>0?mix(C.light,C.orange,ch):C.light; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.fill();
-    }
-    ctx.restore();
-  }
-  const lg=p(t,split+0.6,0.5), ly=y0+10*sp+30;
-  ctx.globalAlpha=al*lg;
-  ctx.fillStyle=C.orange; ctx.beginPath(); ctx.arc(x0-2,ly,11,0,7); ctx.fill();
-  text('Cancer left at surgery (67%)',x0+20,ly+9,`500 26px ${F}`,C.ink);
-  ctx.strokeStyle=C.aqua; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(x0-2,ly+44,9,0,7); ctx.stroke();
-  text('None left (33%)',x0+20,ly+53,`500 26px ${F}`,C.ink);
-  ctx.restore();
-}
-function mix(h1,h2,k){const a=parseInt(h1.slice(1),16),b=parseInt(h2.slice(1),16);
-  const c=[16,8,0].map(s=>Math.round(((a>>s)&255)*(1-k)+((b>>s)&255)*k));return `rgb(${c.join(',')})`;}
-
-// ---------- scene 3: data (bubbles) ----------
-const SIZES=[987,479,465,253,191,178,177,156,129,115,114,112,109,102,91,90,88,88,85,83,59,55,50,49];
-const BUB=(()=>{const out=[];const cx=650,cy=440,k=92/Math.sqrt(987);
-  for(const n of SIZES){const r=k*Math.sqrt(n);
-    if(!out.length){out.push({x:cx,y:cy,r,n});continue;}
-    for(let s=0;s<4000;s++){const ang=s*0.35, rad=2+s*0.6; const x=cx+rad*Math.cos(ang)*1.15, y=cy+rad*Math.sin(ang)*0.95;
-      if(out.every(o=>Math.hypot(o.x-x,o.y-y)>=o.r+r+7)){out.push({x,y,r,n});break;}}}
-  return out;})();
-function sData(t){
-  const [a]=S.data, al=sceneAlpha(t,S.data); kicker(t,'data');
-  ctx.save(); ctx.globalAlpha=al;
-  let shown=0;
-  BUB.forEach((b,i)=>{const k=p(t,a+0.4+i*0.11,0.45); if(k<=0) return; shown+=b.n*clamp((t-(a+0.4+i*0.11))/0.45);
-    ctx.save(); ctx.globalAlpha=al*(0.55+0.45*k); ctx.fillStyle=C.blue; ctx.beginPath(); ctx.arc(b.x,b.y,b.r*eo(k),0,7); ctx.fill();
-    ctx.strokeStyle=C.bg; ctx.lineWidth=2; ctx.stroke(); ctx.restore();});
-  const total=Math.min(4305,shown*4305/SIZES.reduce((s,x)=>s+x,0));
-  text(fmt(total),80,270,`800 104px ${FD}`,C.ink);
-  text('patients',84,318,`500 32px ${F}`,C.muted);
-  text('24 cohorts',84,400,`600 34px ${F}`,C.ink,'left',p(t,a+3.0,0.5));
-  text('8 platforms',84,448,`600 34px ${F}`,C.ink,'left',p(t,a+3.6,0.5));
-  const ex=p(t,a+5.9,0.5);
-  text('491 removed',84,530,`600 34px ${F}`,C.muted,'left',ex);
-  text('(247 duplicates)',84,572,`500 28px ${F}`,C.muted,'left',ex);
-  text('One circle per dataset, sized by patients',650,720,`500 22px ${F}`,C.muted,'center',p(t,a+2.5,0.5));
-  ctx.restore();
-}
-
-// ---------- scene 4: single sample ----------
-const GENES=(()=>{const r=rng(11);const g=[];const sets=['prolif','immune','her2','er'];
-  for(let i=0;i<64;i++){g.push({v:r(),set:null});}
-  // fixed set membership spread across ranks
-  const order=[...g.keys()].sort((x,y)=>g[x].v-g[y].v); // rank order
-  const pick=(names,ranks)=>ranks.forEach(rk=>g[order[rk]].set=names);
-  pick('prolif',[60,57,52,49,44,38]); pick('immune',[62,55,47,41,33,24]); pick('her2',[30,22,15,9,4,1]); pick('er',[58,50,36,27,19,12]);
-  order.forEach((gi,rk)=>g[gi].rank=rk); return g;})();
-const SETC={prolif:C.blue,immune:C.aqua,her2:C.orange,er:C.yellow};
-const SETN=[['prolif','Proliferation'],['immune','Immune'],['her2','HER2'],['er','ER']];
-function sSingle(t){
-  const [a]=S.single, al=sceneAlpha(t,S.single); kicker(t,'single');
-  ctx.save(); ctx.globalAlpha=al;
-  const x0=100, x1=980, base=470, maxH=230, n=GENES.length, bw=(x1-x0)/n;
-  const sortK=eio((t-(a+2.2))/1.6), colK=p(t,a+4.2,0.6);
-  text('Illustration',x1,195,`500 22px ${F}`,C.muted,'right',p(t,a+0.2,0.5));
-  text('One patient’s genes',x0,195,`600 26px ${F}`,C.ink,'left',p(t,a+0.2,0.5));
-  text(sortK<0.5?'raw values':'ranked, lowest to highest',x0,228,`500 22px ${F}`,C.muted,'left',p(t,a+0.2,0.5)*(sortK<0.5?1-sortK*2:(sortK-0.5)*2));
-  GENES.forEach((g,i)=>{
-    const appear=p(t,a+0.3+i*0.012,0.3); if(appear<=0) return;
-    const x=x0+(i*(1-sortK)+g.rank*sortK)*bw;
-    const h=((0.15+0.85*g.v)*(1-sortK)+((g.rank+1)/n)*sortK)*maxH*appear;
-    ctx.fillStyle=g.set?mix(C.light,SETC[g.set],colK):C.light;
-    if(g.set==null && colK>0){ctx.globalAlpha=al*(1-0.5*colK);}
-    topRounded(x+1,base-h,bw-2,h,3); ctx.fill(); ctx.globalAlpha=al;
-  });
-  ctx.strokeStyle=C.muted; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x0,base+0.5); ctx.lineTo(x1,base+0.5); ctx.stroke();
-  // score meters
-  SETN.forEach(([k,name],j)=>{
-    const st=a+5.4+j*0.35, m=p(t,st,0.5); if(m<=0) return;
-    const genes=GENES.filter(g=>g.set===k); const score=genes.reduce((s,g)=>s+g.rank+1,0)/genes.length/n;
-    const y=545+j*48;
-    ctx.globalAlpha=al*m;
-    ctx.fillStyle=SETC[k]; ctx.beginPath(); ctx.arc(x0+9,y-9,9,0,7); ctx.fill();
-    text(name,x0+30,y,`600 26px ${F}`,C.ink);
-    ctx.fillStyle=C.grid; rrect(330,y-20,560,14,7); ctx.fill();
-    ctx.fillStyle=SETC[k]; rrect(330,y-20,Math.max(14,560*score*p(t,st+0.2,0.8)),14,7); ctx.fill();
-    text(score.toFixed(2),980,y,`600 24px ${F}`,C.ink,'right',p(t,st+0.6,0.4));
-  });
-  ctx.restore();
-}
-
-// ---------- scene 5: rules first (git log) ----------
-const LOG=[['1da2799','16:31','test cohorts named'],['667a066','16:38','candidate models and pass rules'],
-  ['46517e8','16:51','panel checks'],['aa1c75d','17:14','primary criterion fixed'],['9770ba6','22:45','model frozen'],['31aa674','22:51','locked test result']];
-function sRules(t){
-  const [a]=S.rules, al=sceneAlpha(t,S.rules); kicker(t,'rules');
-  ctx.save(); ctx.globalAlpha=al;
-  const k=p(t,a+0.1,0.5);
-  ctx.fillStyle=C.panel; rrect(80,180+(1-k)*20,920,540,18); ctx.fill();
-  ctx.globalAlpha=al*k;
-  text('$ git log --reverse',120,250,`500 28px ${FM}`,C.panelMuted);
-  text('3 Dec 2026, UTC',960,250,`500 22px ${F}`,C.panelMuted,'right');
-  LOG.forEach((row,i)=>{
-    const st=a+0.7+i*0.75; const rk=clamp((t-st)/0.6); if(rk<=0) return;
-    const y=320+i*60; const last=i===LOG.length-1;
-    if(last){ctx.fillStyle=mix(C.panel,C.blue,0.55*p(t,st+0.5,0.5)); rrect(104,y-40,872,56,8); ctx.fill();}
-    const full=`${row[0]}  ${row[1]}  ${row[2]}`; const nch=Math.floor(full.length*rk);
-    ctx.font=`500 28px ${FM}`;
-    const parts=[[row[0],C.yellow],['  '+row[1],C.panelInk],['  '+row[2],C.panelInk]];
-    let x=124, used=0;
-    for(const [s,col] of parts){const take=s.slice(0,Math.max(0,nch-used)); used+=s.length; ctx.fillStyle=col; ctx.fillText(take,x,y); x+=ctx.measureText(s).width;}
-  });
-  text('github.com/chingkheinganba231005',120,698,`500 22px ${F}`,C.panelMuted,'left',p(t,a+6.8,0.5));
-  ctx.restore();
-}
-
-// ---------- scene 6: result ----------
-function sResult(t){
-  const [a]=S.result, al=sceneAlpha(t,S.result); kicker(t,'result');
-  ctx.save(); ctx.globalAlpha=al;
-  const switchT=a+5.8, A=1-p(t,switchT,0.5), B=p(t,switchT+0.3,0.6);
-  if(A>0){ // AUROC number line
-    ctx.save(); ctx.globalAlpha=al*A;
-    const X=v=>140+(v-0.4)/0.5*800, y=520;
-    const val=0.5+0.167*p(t,a+0.4,1.4);
-    text(val.toFixed(3),80,290,`800 120px ${FD}`,C.ink);
-    text('AUROC, 141 new patients',84,340,`500 30px ${F}`,C.muted);
-    ctx.strokeStyle=C.grid; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(X(0.4),y); ctx.lineTo(X(0.9),y); ctx.stroke();
-    for(let v=0.4;v<=0.901;v+=0.1){ctx.fillStyle=C.muted; ctx.fillRect(X(v)-1,y-8,2,16); text(v.toFixed(1),X(v),y+48,`500 24px ${F}`,C.muted,'center');}
-    ctx.setLineDash([8,8]); ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(X(0.5),y-120); ctx.lineTo(X(0.5),y+10); ctx.stroke(); ctx.setLineDash([]);
-    text('coin flip',X(0.5),y-132,`600 24px ${F}`,C.ink,'center',p(t,a+3.0,0.5));
-    const ci=p(t,a+1.6,0.6);
-    ctx.strokeStyle=C.blue; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(X(0.667)-(X(0.667)-X(0.574))*ci,y-40); ctx.lineTo(X(0.667)+(X(0.758)-X(0.667))*ci,y-40); ctx.stroke();
-    ctx.fillStyle=C.blue; ctx.strokeStyle=C.bg; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(X(val),y-40,13,0,7); ctx.fill(); ctx.stroke();
-    text('95% CI 0.574 to 0.758',X(0.667),y-70,`500 22px ${F}`,C.muted,'center',ci);
-    ctx.restore();
-  }
-  if(B>0){ // fifths
-    ctx.save(); ctx.globalAlpha=al*B;
-    const vals=[36,39,48,71,64], labs=['Lowest','2nd','3rd','4th','Top'], base=670, sc=4.6, bw=110;
-    text('Cancer left at surgery, by fifth of model score',80,190,`600 28px ${F}`,C.ink);
-    text('Locked test, 141 HER2+ patients',80,226,`500 24px ${F}`,C.muted);
-    ctx.strokeStyle=C.grid; ctx.lineWidth=1; [0,20,40,60,80].forEach(v=>{const yy=base-v*sc; ctx.beginPath(); ctx.moveTo(150,yy+0.5); ctx.lineTo(1000,yy+0.5); ctx.stroke(); text(v+'%',138,yy+8,`500 20px ${F}`,C.muted,'right');});
-    vals.forEach((v,i)=>{const x=200+i*165, k=p(t,switchT+0.5+i*0.15,0.6), h=v*sc*k;
-      ctx.fillStyle=i===4?C.orange:C.blue; topRounded(x,base-h,bw,h,4); ctx.fill();
-      text(v+'%',x+bw/2,base-h+40,`700 28px ${F}`,'#ffffff','center',clamp((k-0.6)/0.4));
-      text(labs[i],x+bw/2,base+34,`500 22px ${F}`,C.muted,'center');});
-    const avg=p(t,switchT+1.4,0.6), yA=base-51.8*sc;
-    ctx.setLineDash([10,8]); ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(180,yA); ctx.lineTo(180+(990-180)*avg,yA); ctx.stroke(); ctx.setLineDash([]);
-    text('average 52%',162,yA-12,`600 22px ${F}`,C.ink,'left',avg);
-    const nm=p(t,a+9.2,0.4);
-    if(nm>0){ctx.save(); ctx.globalAlpha=al*B*nm; const bx=640,by=232; ctx.fillStyle='#ffffff'; rrect(bx,by,300,56,28); ctx.fill(); ctx.strokeStyle=C.red; ctx.lineWidth=2; ctx.stroke();
-      ctx.fillStyle=C.red; ctx.beginPath(); ctx.arc(bx+30,by+28,14,0,7); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(bx+24,by+22); ctx.lineTo(bx+36,by+34); ctx.moveTo(bx+36,by+22); ctx.lineTo(bx+24,by+34); ctx.stroke();
-      text('Criterion not met',bx+56,by+37,`700 26px ${F}`,C.ink); ctx.restore();}
-    ctx.restore();
-  }
-  ctx.restore();
-}
-
-// ---------- scene 7: what I took from it ----------
-function sLearned(t){
-  const [a]=S.learned, al=sceneAlpha(t,S.learned); kicker(t,'learned');
-  ctx.save(); ctx.globalAlpha=al;
-  const sw=a+3.1, A=1-p(t,sw,0.5), B=p(t,sw+0.3,0.6);
-  if(A>0){ctx.save(); ctx.globalAlpha=al*A;
-    text('Chance of passing the rule',80,200,`600 30px ${F}`,C.ink);
-    text('if the true AUROC is 0.62 (simulation)',80,238,`500 24px ${F}`,C.muted);
-    [[150,0.45,'150 patients'],[400,0.84,'400 patients'],[600,0.96,'600 patients']].forEach(([n,pw,lab],i)=>{
-      const y=330+i*110, k=p(t,a+0.4+i*0.25,0.8);
-      text(lab,80,y+12,`600 30px ${F}`,C.ink);
-      ctx.fillStyle=C.grid; rrect(330,y-14,560,32,6); ctx.fill();
-      ctx.fillStyle=i===0?C.orange:C.blue; rrect(330,y-14,Math.max(12,560*pw*k),32,6); ctx.fill();
-      text(Math.round(pw*100*k)+'%',990,y+12,`700 30px ${F}`,C.ink,'right');});
-    text('This test had 141.',80,690,`600 26px ${F}`,C.orange,'left',p(t,a+1.4,0.5));
-    ctx.restore();}
-  if(B>0){ctx.save(); ctx.globalAlpha=al*B;
-    const card=(x,ok,title,sub,st)=>{const k=p(t,st,0.5); ctx.save(); ctx.globalAlpha=al*B*k; ctx.translate(0,(1-k)*16);
-      ctx.fillStyle='#ffffff'; rrect(x,220,430,420,18); ctx.fill(); ctx.strokeStyle=C.grid; ctx.lineWidth=2; ctx.stroke();
-      ctx.fillStyle=ok?C.green:C.red; ctx.beginPath(); ctx.arc(x+60,290,28,0,7); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=5; ctx.beginPath();
-      if(ok){ctx.moveTo(x+47,291);ctx.lineTo(x+57,301);ctx.lineTo(x+74,280);} else {ctx.moveTo(x+50,280);ctx.lineTo(x+70,300);ctx.moveTo(x+70,280);ctx.lineTo(x+50,300);} ctx.stroke();
-      text(ok?'Held up':'Did not',x+104,302,`700 34px ${F}`,C.ink);
-      ctx.font=`600 30px ${F}`; ctx.fillStyle=C.ink; wrap(title,370).forEach((l,i)=>ctx.fillText(l,x+32,390+i*40));
-      ctx.font=`500 24px ${F}`; ctx.fillStyle=C.muted; wrap(sub,370).forEach((l,i)=>ctx.fillText(l,x+32,500+i*34));
-      ctx.restore();};
-    card(80,true,'Who ranks higher than whom','Across 24 cohorts and 8 platforms. Calibration slope about 1.',sw+0.4);
-    card(570,false,'The raw probabilities','Baseline risk shifted from site to site. Each one would need recalibrating.',sw+0.9);
-    ctx.restore();}
-  ctx.restore();
-}
-
-// ---------- scene 8: app ----------
-function sApp(t){
-  const [a]=S.app, al=sceneAlpha(t,S.app); kicker(t,'app');
-  ctx.save(); ctx.globalAlpha=al;
-  const k=p(t,a+0.1,0.7), w=920, h=w*1320/2400, x=80, y=190+(1-k)*20;
-  ctx.globalAlpha=al*k;
-  ctx.save(); rrect(x,y,w,h,16); ctx.clip(); if(hero.complete) ctx.drawImage(hero,x,y,w,h); ctx.restore();
-  ctx.strokeStyle=C.grid; ctx.lineWidth=2; rrect(x,y,w,h,16); ctx.stroke();
-  const tg=p(t,a+0.9,0.4); ctx.globalAlpha=al*tg; ctx.fillStyle=C.ink; rrect(x+20,y+h-70,300,50,25); ctx.fill();
-  text('Research use only',x+170,y+h-36,`600 24px ${F}`,'#ffffff','center');
-  ctx.restore();
-}
-
-// ---------- scene 9: end card ----------
-function sEnd(t){
-  const [a]=S.end; const al=clamp((t-a)/0.4);
-  ctx.save(); ctx.globalAlpha=al;
-  ctx.font=`800 68px ${FD}`; ctx.fillStyle=C.ink;
-  const L=wrap('So I’m publishing all of it, including the part that failed.',920);
-  L.forEach((l,i)=>{const k=p(t,a+0.2+i*0.15,0.5); ctx.globalAlpha=al*k; ctx.fillText(l,80,260+i*84+(1-k)*16);});
-  let y=260+L.length*84+40;
-  const k2=p(t,a+1.6,0.5); ctx.globalAlpha=al*k2;
-  ctx.fillStyle=C.blue; ctx.fillRect(80,y,60,5);
-  text('Chingkheinganba Raj Kumar',80,y+64,`700 40px ${F}`,C.ink);
-  text('Preprint on medRxiv. Code and data on GitHub.',80,y+116,`500 32px ${F}`,C.ink);
-  text('Links in the post.',80,y+158,`500 32px ${F}`,C.ink);
-  const k3=p(t,a+2.6,0.5); ctx.globalAlpha=al*k3;
-  ctx.font=`500 24px ${F}`; ctx.fillStyle=C.muted;
-  ['Preprint, not yet peer reviewed. Research use only, not a medical device.',
-   'Coding help from an AI assistant, described in the paper.'].forEach((s,i)=>ctx.fillText(s,80,960+i*36));
-  ctx.restore();
-}
-
-function drawFrame(t){
-  ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle=C.bg; ctx.fillRect(0,0,W,H);
-  const run=(f,k)=>{if(t>=S[k][0]-0.01&&t<=S[k][1]+0.01) f(t);};
-  run(sHook,'hook'); run(sQuestion,'question'); run(sData,'data'); run(sSingle,'single'); run(sRules,'rules');
-  run(sResult,'result'); run(sLearned,'learned'); run(sApp,'app'); if(t>=S.end[0]) sEnd(t);
-  captions(t); chrome(t);
-}
-window.drawFrame=drawFrame; window.DURATION=DURATION; window.CAPS=CAPS; window.HOOK=HOOK;
-window.ready=(async()=>{await Promise.all([`800 76px ${FD}`,`600 46px ${F}`,`500 24px ${F}`,`700 40px ${F}`,`500 28px ${FM}`].map(f=>document.fonts.load(f)));
-  if(!hero.complete) await new Promise(r=>{hero.onload=r;hero.onerror=r;}); return true;})();
+window.drawFrame = drawFrame; window.DURATION = DURATION; window.CAPS = CAPS; window.HOOK = HOOK; window.T = T;
+window.ready = (async () => { await Promise.all([`900 150px ${FD}`, `800 76px ${FD}`, `700 26px ${F}`, `500 20px ${F}`, `600 22px ${F}`].map(f => document.fonts.load(f))); return true; })();
+window.isLoaded = true;
 </script></body></html>
