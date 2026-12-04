@@ -1,0 +1,12 @@
+Fig2 per-cohort AUROC V2: GSE16446 0.446, GSE243375 0.574, GSE41998 0.588, GSE4779 0.611, GSE42822 0.617, GSE280902 0.639, GSE25066 0.642, GSE123845 0.663, GSE66305 0.670, GSE341672 0.673, GSE50948 0.675, GSE37946 0.676, GSE22093 0.681, GSE164458 0.682, GSE41656 0.683, GSE192341 0.683, GSE34138 0.690, GSE240671 0.706, I-SPY2 0.711, GSE163882 0.735, GSE20194 0.752, GSE20271 0.763, GSE32646 0.771, GSE231629 0.848
+Fig2 summary: All TNBC V0 0.629 V2 0.643, All HER2+ V0 0.621 V2 0.660, All HR+/HER2− V0 0.748 V2 0.736, All patients V0 0.668 V2 0.679
+Fig3a Primary set, HER2+ anti-HER2 (141): v2 0.667 [0.574, 0.758] v1 0.578
+Fig3a GSE130786, HER2+ (110): v2 0.642 [0.530, 0.746] v1 0.550
+Fig3a GSE230881, HER2+ (49): v2 0.788 [0.654, 0.908] v1 0.761
+Fig3a GSE230881, all subtypes (146): v2 0.799 [0.725, 0.867] v1 0.775
+Fig3a TRYPHAENA panel recomputed AUROC 0.650
+Fig3b Development, LOCO: n 737, by fifth 39%, 46%, 45%, 62%, 77%; average 53.7%; top n 149
+Fig3b Locked test, primary set: n 141, by fifth 36%, 39%, 48%, 71%, 64%; average 51.8%; top n 28
+Fig3b TRYPHAENA, panel model: n 173, by fifth 31%, 29%, 31%, 47%, 63%; average 40.5%; top n 35
+Fig4 medians: attempt1 0.899, attempt2 0.960
+Fig5 slope median 0.958; intercept range -1.74 to 1.68

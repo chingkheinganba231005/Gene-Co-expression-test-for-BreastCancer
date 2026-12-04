@@ -1,0 +1,414 @@
+% Manuscript formatted for npj Breast Cancer (Nature Portfolio Article): unstructured abstract <= 150 words,
+% Introduction / Results / Discussion / Methods, Nature-style numbered references.
+% Build:  python tools/make_refs.py && pdflatex main && pdflatex main
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.9]{helvet}
+\usepackage{textcomp}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{threeparttable}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[labelfont=bf,labelsep=period,font=small]{caption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[super,sort&compress,comma]{natbib}
+\usepackage[switch]{lineno}
+\usepackage[hidelinks]{hyperref}
+\usepackage{orcidlink}
+
+\definecolor{accent}{HTML}{257DE0}
+\definecolor{lockc}{HTML}{F47230}
+\definecolor{lockbg}{HTML}{FDF0E8}
+\definecolor{muted}{HTML}{666666}
+\newcommand{\nohyph}{\hyphenpenalty10000\exhyphenpenalty10000\relax}
+\newcommand{\m}{\ensuremath{-}}
+\newcommand{\p}{\ensuremath{+}}
+\newcommand{\repo}{\url{https://github.com/chingkheinganba231005/Gene-Co-expression-test-for-BreastCancer}}
+\renewcommand{\bibnumfmt}[1]{#1.}
+\setlength{\bibsep}{2pt}
+\setstretch{1.4}
+\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=16pt}
+
+\begin{document}
+\linenumbers
+
+\begin{flushleft}
+{\Large\bfseries Single-sample transcriptomic prediction of residual disease after neoadjuvant chemotherapy in breast cancer: a pre-registered evaluation across 27 cohorts\par}
+\vspace{10pt}
+{\large Chingkheinganba Raj Kumar\,\orcidlink{0009-0002-2620-0281}\par}
+\vspace{4pt}
+{\small The University of Hong Kong, Pokfulam Road, Hong Kong SAR, China\\
+Correspondence: \href{mailto:chingkheinganbaofficial@gmail.com}{chingkheinganbaofficial@gmail.com}\par}
+\end{flushleft}
+
+\section*{Abstract}
+Gene-expression predictors of response to neoadjuvant chemotherapy rarely survive independent testing, and most cannot score one patient without batch correction. We fixed hypotheses, candidate models and decision rules in version-controlled protocols before each analysis. A logistic model on four single-sample rank-based scores (proliferation, immune, HER2 amplicon, oestrogen receptor) was developed in 4,305 patients from 24 cohorts on eight platforms by leave-one-cohort-out validation. Within cohort and subtype, the AUROC was 0.68 overall and 0.66 in HER2-positive disease. In a locked test run once, the score ranked 141 HER2-positive patients treated with anti-HER2 therapy with an AUROC of 0.667 (95\% CI 0.574--0.758), but the pre-declared primary criterion, more residual disease in the top fifth, was not met (\p13 percentage points, \m4 to \p30). A panel version reached 0.650 on NanoString trial data. Rankings transferred between cohorts; absolute probabilities did not. Confirming the decision-level claim needs about 400 patients on one assay.
+
+\section*{Introduction}
+Neoadjuvant chemotherapy is standard for many patients with early breast cancer, and pathological complete response (pCR) is strongly associated with long-term outcome at the patient level\cite{cortazar2014}. In HER2-positive disease, residual invasive disease at surgery now changes adjuvant treatment: patients with residual disease receive trastuzumab emtansine\cite{vonminckwitz2019}. A pre-treatment estimate of the chance of residual disease could help select patients for trials of escalated neoadjuvant therapy, or argue against de-escalation, but only if it ranks patients reliably in hospitals and assays it was not built on.
+
+Many transcriptomic predictors of response have been published. They include genomic predictors from single cohorts\cite{hatzis2011}, gene modules for proliferation, immune activity and hormone signalling\cite{desmedt2008,ignatiadis2012}, tumour-infiltrating lymphocytes\cite{denkert2018}, the commercial HER2DX assay for HER2-positive disease\cite{prat2020,prat2022}, and recent multi-cohort machine-learning models built on transcriptomic, genomic and histological data\cite{sammut2022,cantore2026,zhang2026,omar2023}. Public compendia of neoadjuvant expression data have made such models easy to build and test\cite{fekete2019}. The same ease makes over-optimism easy. Most random gene sets are associated with breast cancer outcome\cite{venet2011}, and flexible choices of features, cohorts and metrics after seeing the data inflate apparent performance. Pre-specified evaluation of a locked model is the norm for commercial assays tested on archived trial samples\cite{simon2009,mcshane2013}, and reporting guidance now asks for it in prediction-model studies generally\cite{collins2024,nosek2018}. It remains uncommon in academic models developed from public data.
+
+Two further obstacles stand between such a model and a test. First, a test must score one patient at a time. Batch-correction methods such as ComBat need a batch of patients, often including the test cohort itself\cite{leek2010,johnson2007}. Scores computed from within-sample gene ranks avoid this\cite{foroutan2018,paquet2015}. Second, outcome rates and calibration differ between hospitals\cite{debray2015,riley2016,vancalster2019}. A probability that is right in one cohort may be wrong in the next, even when the ranking holds.
+
+Here we ask how far simple single-sample scores can go when every decision is fixed in advance. We report development across 24 public cohorts on eight platforms, a locked test run once on three further cohorts, translation to a clinical-style gene panel, and an analysis of what transfers between cohorts. We report every pre-declared result, including those that did not meet our own criteria.
+
+\section*{Results}
+\subsection*{Study design and cohorts}
+The study followed written protocols committed to a public version-controlled repository before each step (Fig.~\ref{fig:design}; Supplementary Table~S2). The data protocol named the locked test sets before any of their expression values were read; one of them (GSE130786) had been downloaded earlier as part of a superseries but never parsed. The model protocol fixed the candidate models and their acceptance rules before any model was fitted. The locked-test protocol fixed the primary criterion before the frozen model was scored.
+
+\begin{table}[tp]
+\centering
+\caption{\textbf{Cohorts.} Development cohorts (leave-one-cohort-out) and locked test cohorts. RD, residual disease. Platforms: GPL96, Affymetrix HG-U133A; GPL570, HG-U133 Plus 2.0; GPL571, HG-U133A 2.0; GPL1352, U133 X3P; GPL6884, Illumina HumanWG-6 v3; Agilent, I-SPY2 arrays; GPL6480, Agilent two-colour (tumour channel); NanoString, TRYPHAENA codeset.}
+\label{tab:cohorts}
+\footnotesize
+\setstretch{1.1}
+\begin{tabular}{@{}llrrrrrl@{}}
+\toprule
+Cohort & Platform & $n$ & RD (\%) & HER2+ & HR+/HER2$-$ & TNBC & Reference\\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Development}}\\
+I-SPY2 (GSE194040) & Agilent & 987 & 668 (68) & 245 & 379 & 363 & \citenum{wolf2022}\\
+GSE164458 (BrighTNess) & RNA-seq log2 & 479 & 243 (51) & 0 & 0 & 479 & \citenum{loibl2018}\\
+GSE25066 & GPL96 & 465 & 372 (80) & 0 & 295 & 170 & \citenum{hatzis2011}\\
+GSE41998 & GPL571 & 253 & 184 (73) & 24 & 104 & 125 & \citenum{horak2013}\\
+GSE163882 & RNA-seq & 191 & 118 (62) & 56 & 53 & 82 & \citenum{chen2022}\\
+GSE20271 & GPL96 & 178 & 152 (85) & 26 & 93 & 59 & \citenum{tabchy2010}\\
+GSE34138 & GPL6884 & 177 & 119 (67) & 0 & 120 & 57 & \citenum{deronde2013b}\\
+GSE50948 (NOAH) & GPL570 & 156 & 103 (66) & 114 & 26 & 16 & \citenum{prat2014}\\
+GSE243375 & RNA-seq & 129 & 65 (50) & 129 & 0 & 0 & \citenum{li2024}\\
+GSE32646 & GPL570 & 115 & 88 (77) & 34 & 55 & 26 & \citenum{miyake2012}\\
+GSE16446 & GPL570 & 114 & 98 (86) & 32 & 0 & 82 & \citenum{desmedt2011}\\
+GSE123845 & RNA-seq & 112 & 70 (63) & 42 & 31 & 39 & \citenum{park2020}\\
+GSE231629 & GPL570 & 109 & 99 (91) & 0 & 109 & 0 & \citenum{jensen2023}\\
+GSE4779 & GPL1352 & 102 & 63 (62) & 19 & 33 & 50 & \citenum{farmer2009}\\
+GSE20194 & GPL96 & 91 & 66 (73) & 57 & 20 & 14 & \citenum{shi2010}\\
+GSE22093 & GPL96 & 90 & 63 (70) & 17 & 37 & 36 & \citenum{iwamoto2011}\\
+GSE42822 & GPL96 & 88 & 51 (58) & 34 & 30 & 24 & \citenum{shen2012}\\
+GSE66305 (CHER-LOB) & GPL570 & 88 & 61 (69) & 88 & 0 & 0 & \citenum{guarneri2015}\\
+GSE192341 & RNA-seq & 85 & 61 (72) & 0 & 35 & 50 & \citenum{hoogstraat2022}\\
+GSE240671 & RNA-seq & 83 & 50 (60) & 31 & 30 & 22 & \citenum{derouane2024}\\
+GSE41656 & GPL6884 & 59 & 33 (56) & 59 & 0 & 0 & \citenum{deronde2013a}\\
+GSE280902 & RNA-seq & 55 & 28 (51) & 18 & 25 & 12 & \citenum{guevaranieto2025}\\
+GSE37946 & GPL96 & 50 & 23 (46) & 50 & 0 & 0 & GEO only\\
+GSE341672 & RNA-seq & 49 & 15 (31) & 0 & 0 & 49 & GEO only\\
+\textbf{Total} & 8 platforms & \textbf{4,305} & \textbf{2,893 (67)} & \textbf{1,075} & \textbf{1,475} & \textbf{1,755} & \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Locked test}}\\
+GSE230881 & GPL570 & 146 & 109 (75) & 49 & 74 & 23 & \citenum{sota2025}\\
+GSE130786 & GPL6480 & 110 & 63 (57) & 110 & 0 & 0 & \citenum{zoeller2021}\\
+GSE109710 (TRYPHAENA) & NanoString & 173 & 70 (40) & 173 & 0 & 0 & \citenum{schneeweiss2013}, \citenum{ignatiadis2019}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The development set comprised 4,305 patients from 24 cohorts profiled on eight platforms: four Affymetrix arrays, one Illumina array, the I-SPY2 Agilent array, and RNA-seq as counts or log-scale values (Table~\ref{tab:cohorts}). Overall, 2,893 patients (67.2\%) had residual disease. By clinical subtype, 1,475 were HR-positive/HER2-negative, 1,075 HER2-positive and 1,755 triple-negative (TNBC). Of the HER2-positive patients, 737 received anti-HER2 therapy. Exclusions were logged with reasons (Methods). Three cohorts were held out as the locked test: GSE230881 (146 Japanese patients, all subtypes)\cite{sota2025}; GSE130786 (110 HER2-positive patients on a two-colour Agilent array, not represented in development)\cite{zoeller2021}; and TRYPHAENA (GSE109710; 173 HER2-positive patients profiled with a NanoString panel)\cite{schneeweiss2013,ignatiadis2019}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=5mm and 4mm,
+  box/.style={draw=accent, rounded corners=2pt, line width=0.7pt, fill=white, align=left, text width=3.3cm,
+              inner sep=4pt, font=\scriptsize\sffamily\nohyph},
+  note/.style={align=left, text width=3.3cm, inner sep=2pt, font=\tiny\sffamily\nohyph, text=muted},
+  arr/.style={-{Stealth[length=2mm]}, line width=0.7pt, draw=muted}]
+\node[box] (data) {\textbf{Development data}\\24 public cohorts\\4,305 patients\\8 platforms\\subtype and treatment curated};
+\node[box, right=of data] (score) {\textbf{Single-sample scores}\\within-sample ranks,\\fixed 18,030-gene universe\\4 signature scores\\no batch correction};
+\node[box, right=of score] (dev) {\textbf{Pre-declared model choice}\\nested candidates V0--V3\\leave-one-cohort-out\\written acceptance rules};
+\node[box, right=of dev] (freeze) {\textbf{Freeze}\\Model A v2\\panel version\\v1 and clinical-factor\\comparators};
+\draw[arr] (data) -- (score); \draw[arr] (score) -- (dev); \draw[arr] (dev) -- (freeze);
+\node[note, below=1.5mm of data] (n1) {Data protocol: locked sets named before their data were read; label-blind duplicate check};
+\node[note, below=1.5mm of score] (n2) {Feature definitions fixed without outcome labels};
+\node[note, below=1.5mm of dev] (n3) {Model protocol committed before fitting};
+\node[box, draw=lockc, fill=lockbg, text width=14.42cm, below=6mm of n1.south west, anchor=north west] (lock)
+  {\textbf{Locked test, run once (protocol committed before scoring; nothing refitted or recalibrated)}\\
+   \textbf{Primary:} HER2+ anti-HER2-treated patients of GSE230881 and GSE130786 (n = 141): AUROC $>$ 0.5 \emph{and} residual-disease rate in the top fifth above average (bootstrap 95\% CI of the difference $>$ 0)\\
+   \textbf{Secondary:} v2 vs v1; v2 vs clinical factors (GSE230881); panel model on TRYPHAENA (NanoString, n = 173); calibration; app percentiles};
+\draw[arr] (freeze.south) -- (freeze.south |- lock.north);
+\end{tikzpicture}
+\caption{\textbf{Study design.} Each step was preceded by a written protocol committed to the public repository (timestamps in Supplementary Table~S2). The locked sets were named before their expression data were read and were opened once, after the model was frozen. All pre-declared results are reported, including the criteria that were not met.}
+\label{fig:design}
+\end{figure}
+
+\subsection*{Development: four scores and a pre-declared model choice}
+Each patient was described by four single-sample scores computed from within-sample gene ranks: proliferation (the 11-gene PAM50 proliferation index\cite{nielsen2010,parker2009}), immune activity (the 18-gene T-cell-inflamed profile\cite{ayers2017}), the 17q12 HER2 amplicon (five genes) and oestrogen-receptor signalling (ten genes). A penalised logistic model combined them with subtype-specific intercepts and treatment terms. Candidate models were nested and tested in a pre-declared order, each against its own rule (Table~\ref{tab:dev}). Adding treatment terms (V1) did not meet its rule. Adding the HER2-amplicon and ER scores, with slopes for HER2-positive patients only (V2), improved discrimination within HER2-positive strata by \p0.031 (95\% CI \p0.007 to \p0.056) without loss overall. Adding stable co-expression modules (V3) did not.
+
+The protocol stated that the chosen model is ``the last accepted step''. We read this as the last candidate whose own rule passed, which is V2. A strictly sequential reading, which stops at the first rejected candidate, would have frozen V0. We report both readings. V2 also beat V0 directly (overall \p0.012, \p0.003 to \p0.020; HER2-positive \p0.039, \p0.012 to \p0.065), with a small loss in HR-positive/HER2-negative disease (\m0.012, \m0.022 to \m0.001). Because the choice could be questioned, the locked test scored the earlier frozen model (v1) as well.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Pre-declared model sequence (development, leave-one-cohort-out, 4,305 patients).} Differences in AUROC within cohort $\times$ subtype; paired bootstrap 95\% CI (2,000 resamples).}
+\label{tab:dev}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{1.7cm}@{}}
+\toprule
+ & Adds & Acceptance rule & Estimate (95\% CI) & Decision\\
+\midrule
+V0 & proliferation, immune; no taxane; HER2+ without anti-HER2 & reference (form of v1) & AUROC 0.668 & reference\\
+V1 & platinum, immunotherapy, dual anti-HER2, T-DM1 & $\Delta$ overall $>$ 0 & \p0.0048 (\m0.0012, \p0.0106) & not accepted\\
+V2 & HER2 amplicon and ER scores, HER2+ only & $\Delta$ in HER2+ $>$ 0 and overall $\Delta \geq \m0.005$ & HER2+: \p0.0314 (\p0.0073, \p0.0556); overall \p0.0067 (\p0.0007, \p0.0129) & accepted; frozen\\
+V3 & three stable network-module scores & $\Delta$ overall $>$ 0 & \p0.0034 (\m0.0014, \p0.0085) & not accepted\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Across held-out cohorts, the frozen form reached an AUROC within cohort $\times$ subtype of 0.679 overall, 0.660 in HER2-positive, 0.643 in TNBC and 0.736 in HR-positive/HER2-negative disease (Fig.~\ref{fig:dev}). By cohort, the AUROC ranged from 0.446 (GSE16446) to 0.848 (GSE231629) and exceeded 0.5 in 23 of 24 cohorts. GSE16446 is an ER-negative cohort treated with epirubicin or docetaxel without anti-HER2 therapy, and it is the cohort where V2 lost most against V0 (0.446 vs 0.537). Among the 737 HER2-positive patients treated with anti-HER2 therapy, fifths were formed within each stratum. The top fifth had a residual-disease rate of 77\% (95\% CI 70--83\%), against 54\% on average and 66\% for V0. In the 103 of these patients whose cohorts recorded at least two of tumour stage, nodal status and grade, the top fifth by V2 had 71\% residual disease. The top fifth by a model of clinical factors alone had 43\% (difference \p29 points, \p3 to \p54). This small comparison is development evidence only.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/fig2_development.pdf}
+\caption{\textbf{Discrimination in held-out cohorts during development.} AUROC within cohort $\times$ subtype for each cohort predicted by a model that never saw it (leave-one-cohort-out), for the frozen form (V2, filled circles) and the earlier form refitted on the same data (V0, open squares). Patients per cohort in parentheses. Bold rows pool all cohorts within subtype. The vertical line marks 0.5.}
+\label{fig:dev}
+\end{figure}
+
+\subsection*{Locked test}
+The locked test was run once, with nothing refitted, recalibrated or re-chosen (Table~\ref{tab:locked}, Fig.~\ref{fig:locked}). In the primary set of 141 HER2-positive patients treated with anti-HER2 therapy, 73 with residual disease, the frozen model ranked patients with an AUROC within strata of 0.667 (95\% CI 0.574--0.758; one-sided permutation $p = 0.0015$), the same as in development. The second part of the criterion failed. The top fifth, 28 patients, had 64\% residual disease (48--81\%) against 52\% on average. The difference of \p13 percentage points had a confidence interval from \m4 to \p30. The primary criterion was therefore not met. In this set, the fourth fifth had a higher residual-disease rate (71\%) than the top fifth (Fig.~\ref{fig:locked}b).
+
+The HER2-specific terms added in V2 transferred. In the same 141 patients, v2 exceeded v1 by \p0.089 AUROC (\p0.013 to \p0.160), which supports the reading of the model-selection rule that froze V2. In GSE230881 over all subtypes, v2 reached 0.799 against 0.697 for clinical factors alone (difference \p0.102, \m0.030 to \p0.261). The TNBC (23 patients) and HR-positive/HER2-negative (3 pCRs) subsets were too small to interpret.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Locked test (run once).} AUROC within strata (cohort $\times$ subtype $\times$ arm); bootstrap 95\% CI (2,000 resamples within stratum and class); one-sided permutation test within strata. Fifths formed within stratum.}
+\label{tab:locked}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}r>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.6cm}@{}}
+\toprule
+Endpoint & $n$ & Result & Criterion\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Primary: HER2+ anti-HER2-treated, GSE230881 and GSE130786}}\\
+AUROC $>$ 0.5 & 141 & 0.667 (0.574--0.758); $p = 0.0015$ & met\\
+Top fifth above average & 141 & 64\% (48--81) vs 52\%; difference \p13 (\m4 to \p30) points; 28 patients & not met\\
+\textbf{Primary criterion (both)} & & & \textbf{not met}\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Secondary}}\\
+v2 $-$ v1, primary set & 141 & \p0.089 (\p0.013 to \p0.160) & \\
+GSE130786, HER2+ (all arms) & 110 & 0.642 (0.530--0.746); v1 0.550 & \\
+GSE230881, all subtypes & 146 & 0.799 (0.725--0.867); clinical factors 0.697 (0.520--0.842) & \\
+TRYPHAENA, panel model & 173 & 0.650 (0.563--0.732); $p = 0.0005$; top fifth 63\% vs 41\%, \p22 (\p8 to \p36) points & \\
+Lowest fifth, pCR rate, primary set & 141 & 64\% vs 48\%; \p16 (\m0.4 to \p32) points & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_locked.pdf}
+\caption{\textbf{Locked test.} \textbf{a}, AUROC within strata with bootstrap 95\% CI for the frozen Model A v2, the earlier frozen v1, and the frozen panel model on TRYPHAENA (NanoString). Patients in parentheses. \textbf{b}, Residual-disease rate by fifth of the score, with fifths formed within stratum: HER2-positive anti-HER2-treated patients in development (held-out predictions), the locked primary set, and TRYPHAENA (panel model).}
+\label{fig:locked}
+\end{figure}
+
+\subsection*{A clinical-style panel}
+A test would run on one targeted assay, most likely an RNA panel on formalin-fixed biopsies. We therefore defined a panel version on the genes of the TRYPHAENA NanoString codeset. It carried 31 of the 44 model genes: all 11 proliferation genes, 10 of 18 immune genes, 2 of 5 amplicon genes and 8 of 10 ER genes. The pass rule, declared in advance, was a median per-cohort correlation of at least 0.95 between panel and transcriptome scores, or an AUROC within 0.01 of the transcriptome model.
+
+The first, declared normalisation subtracted the mean of the codeset's 11 reference genes, as is usual for panel assays. It failed: the median correlation was 0.899, and the AUROC fell by 0.019 (0.009 to 0.029) overall (Fig.~\ref{fig:panel}). A second attempt was declared after this failure as a separate hypothesis. It used the same within-sample rank scores, computed over the 758 endogenous codeset genes present in our gene universe. This passed, with a median correlation of 0.960 and an AUROC change of \m0.007 (\m0.014 to \m0.001) overall and \m0.003 (\m0.018 to \p0.013) in HER2-positive disease. On real NanoString data from TRYPHAENA, the frozen panel model reached an AUROC of 0.650 (0.563--0.732). Its top fifth had 63\% residual disease against 41\% on average (difference \p22, \p8 to \p36 points). Agreement was lowest in GSE243375 (HER2-positive, T-DM1 plus pertuzumab without chemotherapy; $r = 0.58$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/fig4_panel.pdf}
+\caption{\textbf{Agreement between panel and transcriptome scores.} Pearson correlation, per development cohort, between the model score computed from the panel genes and from the full transcriptome. Attempt 1 used reference-gene normalisation and failed the declared rule. Attempt 2, declared afterwards as a new hypothesis, used within-sample ranks over the codeset and passed. Dashed line: declared threshold for the median correlation.}
+\label{fig:panel}
+\end{figure}
+
+\subsection*{What transfers between cohorts}
+Rankings transferred; absolute probabilities did not. In held-out cohorts, the median calibration slope was 0.96, but calibration intercepts ranged from \m1.74 (GSE34138, which the model over-predicted) to \p1.68 (GSE16446, under-predicted) on the logit scale (Fig.~\ref{fig:calib}). The between-cohort standard deviation of the intercept was $\tau = 0.67$. For a predicted probability of 50\%, this corresponds to a plausible range of about 21--79\% in a new hospital. Fixed percentile cut-offs from the training patients also failed to transfer to a platform with no development reference. On the two-colour Agilent arrays of GSE130786, 49 of 141 primary-set patients fell at or below the 20th training percentile, and only 7 fell at or above the 80th. Rates still ran in the right direction within these bands (pCR 61\% at or below the 20th percentile; residual disease 71\% at or above the 80th). Fifths formed within the cohort, as in the protocol, did not have this problem.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig5_calibration.pdf}
+\caption{\textbf{Calibration across held-out cohorts (development).} \textbf{a}, Calibration intercept (calibration-in-the-large, logit scale) with 95\% CI for each cohort predicted by a model that never saw it. Positive values mean more residual disease than predicted. The shaded band is $\pm 1.96\tau$, with $\tau = 0.67$ the DerSimonian--Laird between-cohort standard deviation. \textbf{b}, Calibration slope. GSE280902 is omitted because its sampling was balanced on outcome.}
+\label{fig:calib}
+\end{figure}
+
+\subsection*{Network modules did not add information}
+We built a consensus co-expression network over 20 cohorts (5,000 genes; eight modules) and kept only modules that were stable under resampling of cohorts and patients (Methods). Three of eight passed: an immune module, a cell-cycle module and an interferon-$\alpha$ module (Supplementary Table~S4). The first two were close copies of the immune and proliferation scores already in the model (Spearman $\rho = 0.86$ and $0.94$). Adding the three module scores changed the AUROC by \p0.0034 (\m0.0014 to \p0.0085), so they were not used. Earlier phases reached the same conclusion. In the first benchmark, module hub scores changed the AUROC by \m0.024 (\m0.077 to \p0.027) and performed at the 43rd percentile of 200 size-matched random gene sets\cite{venet2011}; in the locked test of v1, adding module scores changed the AUROC by \m0.008 (\m0.023 to \p0.006).
+
+\subsection*{How large a confirmatory cohort must be}
+After the locked test, we simulated the power of the primary criterion in HER2-positive cohorts with 54\% residual disease (Supplementary Table~S3). At the observed AUROC of 0.667, a cohort of 150 patients meets the criterion with probability 0.69. At an AUROC of 0.62, which is plausible for a new population, the power is 0.45 with 150 patients, 0.84 with 400 and 0.96 with 600. The locked test, with 141 patients, was therefore likely to miss a real effect of the size seen in development. This is a design lesson we report rather than a result we can repair; general guidance on sample size for external validation points the same way\cite{riley2021}.
+
+\section*{Discussion}
+Four single-sample scores, combined in a simple penalised model, ranked patients in cohorts and platforms the model had never seen, without batch correction. In a locked test of HER2-positive patients the ranking reproduced (AUROC 0.667). The clinically framed claim, that the top fifth of scores marks a group with clearly more residual disease, was not confirmed. A panel version transferred to real NanoString data. Rankings transferred between cohorts, but probabilities and fixed percentile cut-offs did not. Network modules added nothing beyond the signatures they resemble.
+
+Other recent models report higher discrimination than ours. These include BRIDGE (AUC 0.77 in HER2-positive, 0.73 in TNBC and 0.84 in ER-positive/HER2-negative disease)\cite{cantore2026}, a five-gene neural network in HER2-negative disease (0.77 across nine external cohorts)\cite{zhang2026}, a multi-omic model with digital pathology (0.87 in 75 patients)\cite{sammut2022}, and HER2DX, which combines gene expression with tumour size and nodal status\cite{prat2020,prat2022}. The numbers are not directly comparable. We computed AUROC within cohort $\times$ subtype (and randomised arm). This removes the discrimination contributed by subtype and by differences in pCR rate between cohorts, information a clinician already has before any test. Pooled AUROCs include it. Inputs also differ, and several of these studies drew on the same public cohorts as ours. We make no claim of better performance. Our contribution is a measurement of what simple, transferable scores achieve under strict conditions, and of where they fall short.
+
+Fixing every decision in advance exposed three problems that a flexible analysis would have hidden. The model-selection rule was ambiguous, and both readings are reported; the locked test later favoured the reading we had used (\p0.089 over v1). The first panel normalisation failed and remains part of the record. The primary criterion was underpowered for a cohort of 141 patients with 28 in the top fifth. A power simulation before the test, not after it, would have shown this. Each of these could have been changed quietly after the results were known. Reporting them is, we think, as useful as the results themselves.
+
+The findings have practical consequences for anyone building such a test. A transferable output is a rank or a group within subtype on one fixed assay, with a reference distribution measured on that assay. Absolute probabilities need local recalibration\cite{vancalster2019}. The intended use must also come first. Residual disease at surgery already decides adjuvant therapy in HER2-positive disease\cite{vonminckwitz2019}, so a pre-treatment flag must change something before surgery, such as entry to an escalation trial or a decision not to de-escalate. De-escalation would require the lowest fifth to predict pCR with high certainty. In our locked test the lowest fifth had a pCR rate of 64\% (difference \p16 points, \m0.4 to \p32), far short of that.
+
+This study has limitations. All data were public and retrospective, and curation was heterogeneous: pCR definitions differed between cohorts (some breast-only), HER2 status was inferred from expression in two cohorts, and treatment annotation was incomplete. Clinical factors were recorded in few cohorts, so the comparison with clinical factors rests on 103 HER2-positive patients in development and 146 patients in one locked cohort. Asian patients were few. The development data included cohorts analysed in earlier phases of the project, including the locked test of v1, so development estimates may be optimistic. Pre-registration was by timestamped commits in a public repository, not an external registry. Many secondary analyses were reported without correction for multiplicity. The work was done by a single author with the assistance of an AI coding tool (Methods).
+
+The next step is a confirmatory HER2-positive cohort of at least 400 patients, measured on one panel with a fixed reference set and analysed under a plan lodged in advance. Ideally it would come from archived samples of a completed trial\cite{simon2009} and include Asian patients, who are under-represented in public data. Showing clinical utility would need more: adjuvant expression tests reached practice only through large prospective trials\cite{sparano2018,cardoso2016}.
+
+\section*{Methods}
+\subsection*{Study design and pre-registration}
+The project was organised in phases, each preceded by a protocol written in plain text and committed to a public Git repository before the corresponding analysis. Each protocol states the hypotheses, data, features, candidate models, metrics, decision rules and outputs. Amendments were committed before the analyses they affected and are kept in the protocols. Frozen model files record the code commit and the SHA-256 hash of the gene universe. The report of each analysis was written after it was run, and no pre-declared number was changed afterwards. Supplementary Table~S2 lists the commits of the protocols, reports and frozen models used here. Reporting follows the TRIPOD+AI statement where applicable\cite{collins2024}.
+
+\textit{Study history.} An earlier model (v1: proliferation and immune scores with subtype and treatment terms) was developed on 14 cohorts (2,117 patients). It was then tested once on two locked cohorts, BrighTNess (GSE164458)\cite{loibl2018} and GSE41998\cite{horak2013} (732 patients; pooled AUROC within strata 0.639, 95\% CI 0.592--0.685; pre-declared criterion met). For the present model (v2), those cohorts and new ones became development data, and new locked sets were declared. Earlier exploratory analyses of network-derived features (module hub scores and module coherence scores, with penalised logistic regression and gradient-boosted trees) are documented in the repository; none improved discrimination.
+
+\subsection*{Data sources and curation}
+Cohorts were identified by a screen of Gene Expression Omnibus annotations\cite{barrett2013} for pre-treatment breast tumour expression with pathological response after neoadjuvant chemotherapy. Expression values were not read until each cohort had been assigned to development or to the locked test. Inclusion required a pre-treatment biopsy, a recorded pathological response, and a clinical subtype from immunohistochemistry or in situ hybridisation. In two older cohorts (GSE22093 and GSE4779), HER2 status was taken from ERBB2 expression using a two-component mixture. Duplicate patients across cohorts on the same platform (within-sample rank correlation $>$ 0.99) were removed before any outcome was read. Each exclusion was logged with a reason (for example duplicate, no outcome, no subtype, insufficient sequencing depth, quality-control outlier, wrong time point or wrong treatment). The original publications of each cohort are cited in Table~\ref{tab:cohorts}.
+
+Treatments were coded per patient: taxane, anthracycline and platinum (yes/no), anti-HER2 therapy (none; trastuzumab or lapatinib alone; dual blockade with trastuzumab plus pertuzumab or lapatinib; T-DM1-based), immune checkpoint inhibitor (yes/no) and any other investigational agent. Missing values were coded as unknown and never imputed.
+
+\subsection*{Outcome and subtypes}
+The outcome was residual disease (coded 1) versus pCR (0), using each cohort's definition: ypT0/is ypN0 where reported, residual cancer burden 0 counted as pCR (GSE231629), and breast-only definitions kept but flagged. Subtypes were HR-positive/HER2-negative, HER2-positive (any hormone-receptor status) and TNBC.
+
+\subsection*{Single-sample representation and scores}
+All scores depend only on the patient's own expression vector and on fixed definitions. The gene universe was fixed at 18,030 Ensembl genes present in every development and external cohort of the first phase. For RNA-seq counts, expression was length-normalised, a per-sample trend with gene length was removed, and genes were ranked within the sample across the universe (ties averaged; universe genes absent from a sample were treated as unexpressed). RNA-seq values supplied on a log scale were converted to the linear scale, with each sample's minimum treated as zero. Microarray values were ranked within the sample over the universe genes present. Each gene set was scored with unidirectional singscore\cite{foroutan2018}: for a set of $n$ genes among $N$ ranked genes with mean rank $\bar r$,
+\[ s = \frac{\bar r - (n+1)/2}{(2N-n+1)/2 - (n+1)/2} - 0.5, \]
+which lies between $-0.5$ and $0.5$. A score was treated as missing if fewer than half of its genes were measured. Gene sets were fixed before any association with outcome was examined. They were the PAM50 proliferation index (BIRC5, CCNB1, CDC20, NUF2, CEP55, NDC80, MKI67, PTTG1, RRM2, TYMS, UBE2C)\cite{nielsen2010}; the T-cell-inflamed profile (18 genes)\cite{ayers2017}; the 17q12 amplicon (ERBB2, GRB7, STARD3, PGAP3, MIEN1); and ER signalling (ESR1, PGR, GATA3, FOXA1, XBP1, TFF1, CA12, NAT1, SLC39A6, MAPT).
+
+\subsection*{Model}
+The model was an L2-penalised logistic regression of residual disease on the scores, centred within cohort $\times$ subtype, with one intercept per cohort $\times$ subtype and the treatment covariates. Treatment effects were therefore learned only from variation within a cohort and subtype, in practice from randomised arms (I-SPY2, BrighTNess, GSE41998, GSE20271, NOAH, CHER-LOB) and mixed-regimen cohorts; they describe these cohorts and are not causal estimates. Treatment covariates were multiplied by 10 so that the penalty acted weakly on them. The penalty $C$ was chosen from 11 values between $10^{-3}$ and $10^{2}$ by inner leave-one-cohort-out cross-validation on the AUROC within strata ($C = 0.032$ for the frozen model). For a new patient, each score is centred at the mean of training patients of the same platform and subtype (or of the subtype, if the platform is new), and the intercept is the mean of the training intercepts of that subtype. Coefficients are in Supplementary Table~S1.
+
+\subsection*{Development and model choice}
+Models were evaluated by leave-one-cohort-out validation over the 24 development cohorts. The nested candidates and acceptance rules (Table~\ref{tab:dev}) were fixed in the model protocol before fitting; each rule required the bootstrap 95\% CI of the AUROC difference to lie above the stated bound. The protocol named the chosen model as the last accepted step; its two readings are reported in Results. The chosen form was refitted on all 24 cohorts and frozen with a panel version and a comparator using clinical factors only (cT, cN, grade, age and treatment).
+
+\subsection*{Metrics and inference}
+The primary metric was the AUROC within strata: the AUROC was computed within each cohort $\times$ subtype (and randomised arm in the locked test) and averaged with weights equal to the number of patients, over strata containing both outcomes. Confidence intervals came from 2,000 bootstrap resamples drawn within stratum and outcome class, paired across models for differences. One-sided $p$-values for AUROC $>$ 0.5 came from 2,000 permutations of outcome within strata. For the decision analysis, fifths of the score were formed within each stratum. The residual-disease rate of the top fifth was compared with the rate of the whole set by bootstrap within stratum.
+
+\subsection*{Calibration and heterogeneity}
+For each held-out cohort, predicted probabilities used the averaged subtype intercepts and the platform $\times$ subtype centres, as a new patient would receive them. Calibration intercepts (with standard errors from an intercept-only logistic model with the linear predictor as offset) and slopes were estimated per cohort. The between-cohort standard deviation of the intercept, $\tau$, was estimated by the DerSimonian--Laird method\cite{dersimonian1986} over 23 cohorts. GSE280902 was excluded because its sampling was balanced on outcome. The frozen model reports a site interval of $\pm 1.96\tau$ on the logit scale and a percentile among training patients of the same subtype.
+
+\subsection*{Network analysis}
+A consensus weighted co-expression network\cite{langfelder2008} was built without outcome data from the 20 cohorts with at least 80 included patients. Within-sample ranks over genes measured on all platforms were centred by cohort $\times$ subtype and ranked within cohort. The 5,000 genes with the highest median within-cohort variance were used. The network was signed, with a soft-threshold power per set, consensus at the 25th percentile across sets, dynamic tree cut with a minimum module size of 30, and module merging at 0.25. Stability was a filter declared in advance: in 20 resamples drawing cohorts and then patients with replacement, a module was kept only if its median best-match Jaccard index was at least 0.5. Kept modules were annotated by enrichment of the Hallmark gene sets\cite{liberzon2015} and scored by singscore of their hub genes.
+
+\subsection*{Panel version}
+The panel was defined on the TRYPHAENA NanoString codeset\cite{geiss2008,ignatiadis2019} so that the locked panel test could use the identical definition. Two normalisations were declared in turn, each with the same checks and pass rule (Results). The first was the mean log-expression of the set genes minus that of the 11 reference genes. The second, declared after the first failed, was within-sample ranks over the codeset's endogenous genes, followed by singscore of the model genes on the codeset. The panel model was fitted in the V2 form by the same procedure.
+
+\subsection*{Locked test}
+The locked sets were fixed in the data protocol before their expression values were read (GSE130786 had been downloaded earlier within a superseries but never parsed). They were GSE230881 (prospective-validation samples only; the remaining samples of this series very likely repeat patients of GSE32646); GSE130786 (baseline biopsies; tumour-channel processed signal of the two-colour Agilent arrays; arms of docetaxel and carboplatin with trastuzumab, lapatinib or both); and GSE109710 (TRYPHAENA, NanoString; all arms with trastuzumab and pertuzumab; scored only with the panel model). A label-blind duplicate check found no GSE230881 sample repeated among development samples on the same platform; GSE130786 and TRYPHAENA had no development cohort on their platforms. The frozen models were scored once. The primary and secondary endpoints are listed in Fig.~\ref{fig:design}. In GSE230881, age was available only as $\leq$ 50 or $>$ 50 years and was coded accordingly for the clinical comparator.
+
+\subsection*{Power simulation}
+After the locked test, we simulated cohorts of 150, 250, 400 and 600 HER2-positive patients with 54\% residual disease. Scores were drawn from two normal distributions whose separation gave a true AUROC of 0.60, 0.62, 0.64 or 0.667. For each of 500 simulated cohorts per setting, the primary criterion was evaluated with 300 bootstrap resamples. Power is the fraction of cohorts meeting it (seed 2026).
+
+\subsection*{Software and use of AI tools}
+Analyses used Python (NumPy, pandas, scikit-learn, statsmodels) and R (WGCNA). A browser application that scores a single sample on the user's device with the frozen model is part of the repository. It is a research tool, not a medical device. Code, protocols and reports were written with the assistance of an AI coding assistant (Claude Code, Anthropic). The author directed the work, made the decisions recorded in the protocols, and checked the analyses and this manuscript, for which the author takes full responsibility. No AI tool was used to create or alter images; all figures are drawn by code from the saved results.
+
+\section*{Data availability}
+All expression and clinical data are publicly available from the Gene Expression Omnibus under the accessions in Table~\ref{tab:cohorts} (I-SPY2: GSE194040). Curated sample annotations, predictions and result tables are in the project repository (\texttt{data/curation}).
+
+\section*{Code availability}
+Code, protocols, frozen models, reports and the figure scripts are available at \repo{}. The analyses reported here correspond to commit \texttt{ef76d80}. An archived copy with a DOI will be deposited before publication.
+
+
+\clearpage
+\section*{Acknowledgements}
+We thank the patients and investigators of the trials and studies whose data were made public, without which this work would not have been possible.
+
+\section*{Author contributions}
+C.R.K. conceived the study, wrote the protocols, carried out the analyses and wrote the manuscript, with the AI assistance described in Methods.
+
+\section*{Competing interests}
+The author declares no competing interests.
+
+\section*{Funding}
+This work received no specific funding.
+
+\section*{Ethics}
+This study used only publicly available, de-identified data. No new data were collected, and no ethical approval was required.
+
+\begingroup
+\setstretch{1.0}
+\small
+\renewcommand{\refname}{References}
+\input{references}
+\endgroup
+
+\clearpage
+\setcounter{table}{0}
+\renewcommand{\thetable}{S\arabic{table}}
+\section*{Supplementary Information}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Frozen Model A v2.} Coefficients on the log-odds scale of residual disease. Signature coefficients apply to singscore differences from the platform $\times$ subtype centre (singscore range $-0.5$ to $0.5$); treatment coefficients apply to indicators (1 = yes). Negative values mean a higher chance of pCR.}
+\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Term & Coefficient & Note\\
+\midrule
+Proliferation (11 genes) & $-3.20$ & all subtypes\\
+Immune, T-cell-inflamed (18 genes) & $-4.72$ & all subtypes\\
+HER2 amplicon (5 genes) & $-4.03$ & HER2+ only\\
+ER signalling (10 genes) & $+2.95$ & HER2+ only\\
+No taxane & $+0.48$ & \\
+HER2+ without anti-HER2 & $+0.73$ & \\
+Platinum & $-0.72$ & \\
+Immunotherapy & $-1.10$ & \\
+Dual anti-HER2 & $-0.71$ & HER2+ only\\
+T-DM1-based & $-1.16$ & HER2+ only\\
+Intercepts & \multicolumn{2}{l}{HER2+ 0.22; HR+/HER2$-$ 1.71; TNBC 0.41}\\
+Penalty and heterogeneity & \multicolumn{2}{l}{$C = 0.032$; $\tau = 0.67$}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Order of protocols, analyses and freezes} (first commit of each file in the public repository; UTC, 3 December 2026).}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Commit & Time & File (role)\\
+\midrule
+\texttt{1f0d405} & 13:11 & \texttt{docs/P2\_locked\_test\_protocol.md} (v1 locked-test protocol)\\
+\texttt{fa92955} & 13:17 & \texttt{docs/reports/P2\_locked\_test.md} (v1 locked-test result)\\
+\texttt{1da2799} & 16:31 & \texttt{docs/P3\_data\_protocol.md} (v2 development and locked sets named)\\
+\texttt{667a066} & 16:38 & \texttt{docs/P3\_model\_protocol.md} (candidates and rules)\\
+\texttt{46517e8} & 16:51 & \texttt{docs/P3\_panel\_protocol.md} (panel check; amendment 1 added after attempt 1)\\
+\texttt{f30f5eb} & 17:10 & \texttt{docs/reports/P3\_model.md}, \texttt{P3\_panel.md} (development results)\\
+\texttt{842f26e} & 17:13 & \texttt{docs/reports/P3\_panel\_rank.md} (panel attempt 2)\\
+\texttt{aa1c75d} & 17:14 & \texttt{docs/P3\_locked\_test\_protocol.md} (primary criterion)\\
+\texttt{9770ba6} & 22:45 & \texttt{frozen/model\_A\_v2/A\_v2.json} (frozen model files)\\
+\texttt{31aa674} & 22:51 & \texttt{docs/reports/P3\_locked\_test.md} (locked-test result)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Simulated power of the primary criterion} (top-fifth residual-disease rate above the cohort average, bootstrap 95\% CI of the difference above 0), HER2-positive cohorts with 54\% residual disease; 500 simulated cohorts per cell, 300 bootstrap resamples each.}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Patients & AUROC 0.60 & 0.62 & 0.64 & 0.667\\
+\midrule
+150 & 0.31 & 0.45 & 0.55 & 0.69\\
+250 & 0.45 & 0.66 & 0.78 & 0.90\\
+400 & 0.70 & 0.84 & 0.95 & 0.99\\
+600 & 0.88 & 0.96 & 0.99 & 1.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Network v2 modules} (20 cohorts, 5,000 genes). Stability: median best-match Jaccard index over 20 resamples of cohorts and patients; kept if $\geq 0.5$.}
+\small
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+Module & Genes & Jaccard & Kept & Top Hallmark annotation (example hubs)\\
+\midrule
+M1 & 543 & 0.80 & yes & allograft rejection (CD48, IL10RA, CD53)\\
+M2 & 456 & 0.48 & no & epithelial--mesenchymal transition (FBN1, PDGFRB, DCN)\\
+M3 & 407 & 0.63 & yes & E2F targets (CDK1, CCNA2, ASPM)\\
+M4 & 255 & 0.31 & no & MYC targets v2 (FARSA, EXOSC4, RECQL4)\\
+M5 & 232 & 0.31 & no & fatty acid metabolism (TMEM106B, DMXL1)\\
+M6 & 143 & 0.17 & no & G2M checkpoint (POLQ, CENPA, E2F1)\\
+M7 & 73 & 0.16 & no & epithelial--mesenchymal transition (PLAU, MMP11, COL11A1)\\
+M8 & 44 & 0.52 & yes & interferon-$\alpha$ response (OAS2, MX1, ISG15)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

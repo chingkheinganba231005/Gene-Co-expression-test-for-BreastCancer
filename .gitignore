@@ -12,3 +12,8 @@ data/curation/*.log
 data/reference/
 data/*.log
 *.RData
+
+# LaTeX build files
+*.aux
+*.out
+paper/build.log
