@@ -1,48 +1,48 @@
 # Manuscript: Model A (residual disease after neoadjuvant chemotherapy)
 
-*Single-sample transcriptomic prediction of residual disease after neoadjuvant chemotherapy in breast
-cancer: a pre-registered evaluation across 27 cohorts.*
+*Single-sample gene-expression scores for predicting residual disease after neoadjuvant chemotherapy in
+breast cancer: a pre-specified multi-cohort evaluation.*
 
-**Format:** npj Breast Cancer (Nature Portfolio Article): unstructured abstract (149 words), Introduction /
-Results / Discussion / Methods, numbered Nature-style references, 5 figures + 3 tables, supplementary tables
-at the end.
+**Target:** *Breast Cancer Research and Treatment* (Springer), original article, standard (no-fee) route,
+with a preprint on medRxiv. See [`SUBMISSION.md`](SUBMISSION.md) for the steps.
+
+**Format:**
+- Structured abstract (Purpose, Methods, Results, Conclusions; 242 words) and six keywords.
+- Introduction, Methods, Results and Discussion, with at most three heading levels.
+- Declarations: funding, competing interests, ethics, consent, data, code and author contributions.
+- Numbered references in square brackets in Springer style, with DOIs.
+- 5 figures and 3 tables. The supplementary tables are Online Resource 1.
 
 | File | What it is |
 |---|---|
-| `main.pdf` | The compiled manuscript |
-| `main.tex` | Source |
+| `main.pdf` | Journal manuscript (double spaced, line numbers) |
+| `supplement.pdf` | Online Resource 1: supplementary tables S1–S4 |
+| `preprint.pdf` | medRxiv version: the same text, 1.3 spacing, supplement appended |
+| `tripod_checklist.pdf` | TRIPOD+AI reporting checklist, item by item |
+| `cover_letter.md` | Cover letter for the journal |
+| `SUBMISSION.md` | What to upload where, and what to check first |
+| `main.tex`, `supp_tables.tex`, `supplement.tex`, `preprint.tex`, `tripod_checklist.tex` | Sources |
 | `references.tex` | Generated bibliography; do not edit by hand |
 | `refs.json` | Reference metadata, fetched from PubMed by DOI (`tools/fetch_refs.py`) |
-| `figures/` | Figures 2–5 (vector PDF) and `numbers.txt`, the values they show |
-| `literature_check.md` | What prior work exists, and which claims the paper may and may not make |
-| `outline.md` | Journal choice, structure and the evidence behind each section |
+| `figures/` | Fig. 1 (TikZ source and PDF), Figs. 2–5 (vector PDF) and `numbers.txt`, the values they show |
+| `tools/style_check.py` | Flags wording that Wikipedia's "Signs of AI writing" lists |
+| `literature_check.md`, `outline.md` | Prior work, permitted claims, and the plan behind each section |
 
 ## Rebuild
 
 ```bash
-PYTHONPATH=src python paper/tools/figures.py   # figures, from data/curation result tables
-cd paper
-python tools/make_refs.py                       # bibliography, in order of first citation
-pdflatex main && pdflatex main
+PYTHONPATH=src python paper/tools/figures.py   # Figs. 2-5, from data/curation result tables
+sh paper/build.sh                               # references, Fig. 1, all PDFs, language check
 ```
 
-Every number in the text comes from `docs/reports/` or `figures/numbers.txt`. No model is refitted.
+Every number in the text comes from `docs/reports/`, `data/curation/` or `figures/numbers.txt`. No model
+is refitted.
 
-## Before you submit (your part)
+## Correction made while preparing this version
 
-1. **Read every sentence and rewrite it in your own words where you want to.** You must be able to
-   defend each number and each method.
-2. **Affiliation.** Add your department or faculty to the affiliation line.
-3. **AI statement** (Methods, "Software and use of AI tools"). Check that it describes truthfully how the
-   work was done. The journal requires this.
-4. **Supervisor.** If a faculty member reads it or contributes, add them as a co-author or in the
-   Acknowledgements.
-5. **TRIPOD+AI checklist.** Download the official checklist and fill in the page or section for each item;
-   journals ask for it with prediction-model papers.
-6. **Journal page.** Read the official npj Breast Cancer author guidelines and the article processing charge
-   in your own browser (the pages required a login I could not use), and ask HKU Libraries whether an
-   open-access agreement or a waiver covers the charge. The no-fee alternative is *Breast Cancer Research
-   and Treatment* (structured abstract, Methods before Results).
-7. **Code archive.** Make a GitHub release and archive it on Zenodo to get a DOI, then replace the sentence
-   in "Code availability".
-8. **Preprint.** Post the PDF on medRxiv (or bioRxiv) before or at submission.
+The locked-test report (`docs/reports/P3_locked_test.md`) puts the skew of the app percentiles down to the
+two-colour Agilent platform of GSE130786. The saved predictions (`data/curation/p3_locked_predictions.tsv`)
+show the same skew in GSE230881, which is on a development platform: 38 of 110 and 11 of 31 patients at
+or below the 20th percentile. The manuscript now reports the numbers for both cohorts and gives the
+treatment mix as a possible reason, without blaming the platform. The report itself is left unchanged,
+since reports are not edited after the fact.

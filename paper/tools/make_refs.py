@@ -1,4 +1,8 @@
-"""Write references.tex (Nature style, numbered by first citation in main.tex) from refs.json.
+"""Write references.tex from refs.json in the Springer reference style used by Breast Cancer Research
+and Treatment, numbered in order of first citation in main.tex.
+
+Entry format (Springer basic, numbered):
+    1. Cortazar P, Zhang L, Untch M et al (2014) Title. Lancet 384:164–172. https://doi.org/...
 
 Usage (from paper/):  python tools/make_refs.py
 """
@@ -7,19 +11,6 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
-JOURNAL = {
-    "Ann Oncol": "Ann. Oncol.", "BMC Med": "BMC Med.", "BMC Med Genomics": "BMC Med. Genomics",
-    "Breast Cancer Res": "Breast Cancer Res.", "Breast Cancer Res Treat": "Breast Cancer Res. Treat.",
-    "Cancer Sci": "Cancer Sci.", "Cell Syst": "Cell Syst.", "Clin Cancer Res": "Clin. Cancer Res.",
-    "Control Clin Trials": "Control. Clin. Trials", "Front Immunol": "Front. Immunol.", "Front Oncol": "Front. Oncol.",
-    "Int J Cancer": "Int. J. Cancer", "J Clin Epidemiol": "J. Clin. Epidemiol.", "J Clin Invest": "J. Clin. Invest.",
-    "J Clin Oncol": "J. Clin. Oncol.", "J Natl Cancer Inst": "J. Natl Cancer Inst.", "J Transl Med": "J. Transl. Med.",
-    "Lancet Oncol": "Lancet Oncol.", "Mol Med": "Mol. Med.", "N Engl J Med": "N. Engl. J. Med.",
-    "NPJ Breast Cancer": "npj Breast Cancer", "Nat Biotechnol": "Nat. Biotechnol.", "Nat Commun": "Nat. Commun.",
-    "Nat Med": "Nat. Med.", "Nat Rev Genet": "Nat. Rev. Genet.", "Nucleic Acids Res": "Nucleic Acids Res.",
-    "PLoS Comput Biol": "PLoS Comput. Biol.", "PLoS One": "PLoS ONE", "Proc Natl Acad Sci U S A": "Proc. Natl Acad. Sci. USA",
-    "Stat Med": "Stat. Med.",
-}
 PAGES = {"paquet2015": "dju357"}          # PubMed gives only "357" for this article number
 
 
@@ -39,22 +30,20 @@ def pages(p: str) -> str:
 
 
 def authors(a: list) -> str:
-    def one(x):
-        last, ini = x
-        return f"{last}, {' '.join(c + '.' for c in ini)}" if ini else last
-    if len(a) > 5:
-        return f"{one(a[0])} et al."
-    names = [one(x) for x in a]
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " \\& " + names[-1]
+    names = [f"{last} {ini}".strip() for last, ini in a]
+    if len(names) > 3:
+        return ", ".join(names[:3]) + " et al"
+    return ", ".join(names)
 
 
 def entry(k: str, r: dict) -> str:
-    title = r["title"].rstrip(".")
-    j = JOURNAL.get(r["journal"], r["journal"])
-    au = authors(r["authors"])
-    sep = " " if au.endswith(".") else ". "
-    return (f"\\bibitem{{{k}}} {tex(au)}{sep}{tex(title)}. \\textit{{{j}}} \\textbf{{{r['volume']}}}, "
-            f"{pages(PAGES.get(k, r['pages']))} ({r['year']}).")
+    title = r["title"].strip()
+    if not title.endswith(("?", "!")):
+        title = title.rstrip(".") + "."
+    doi = r["doi"]
+    return (f"\\bibitem{{{k}}} {tex(authors(r['authors']))} ({r['year']}) {tex(title).replace('/', '/\\allowbreak{}')} "
+            f"{r['journal']} {r['volume']}:{pages(PAGES.get(k, r['pages']))}. "
+            f"\\doiurl{{{doi}}}")
 
 
 if __name__ == "__main__":
