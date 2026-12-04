@@ -1,0 +1,94 @@
+{
+ "created": "2026-12-04",
+ "code_commit": "fac13760453fd7995622ed6c82f2f7e7f74a2f3b",
+ "universe_sha256": "b8ce109d0873746e80fe71152ea07de5b345aa65b0a6708a202249030b74802d",
+ "note": "B1 did not pass the Amendment 2 development rule; frozen for the METABRIC test by Amendment 3.",
+ "centring": "features and clinical values centred within cohort x subtype; missing -> 0",
+ "gene_sets": "prolif, immune, er, her2amp from coexpr.phase3.features.gene_sets() (frozen Model A v2 sets)",
+ "development": {
+  "GSE11121": {
+   "patients": 20,
+   "events": 7
+  },
+  "GSE21653": {
+   "patients": 241,
+   "events": 74
+  },
+  "GSE42568": {
+   "patients": 102,
+   "events": 46
+  },
+  "GSE45255": {
+   "patients": 133,
+   "events": 31
+  },
+  "GSE6532": {
+   "patients": 319,
+   "events": 86
+  },
+  "GSE7390": {
+   "patients": 198,
+   "events": 50
+  },
+  "SCANB": {
+   "patients": 2893,
+   "events": 155
+  },
+  "TCGA": {
+   "patients": 903,
+   "events": 91
+  }
+ },
+ "models": {
+  "B0": {
+   "features": [
+    "age",
+    "T",
+    "N",
+    "grade",
+    "chemo",
+    "endocrine",
+    "anti_her2"
+   ],
+   "lambda": 1.0,
+   "coef": {
+    "age": 0.007576485814125429,
+    "T": 0.05559174309955972,
+    "N": 0.04760931631087717,
+    "grade": 0.04262243268389444,
+    "chemo": -0.0012006552569749987,
+    "endocrine": 0.01022976906507503,
+    "anti_her2": -0.0399960316630433
+   }
+  },
+  "B1": {
+   "features": [
+    "age",
+    "T",
+    "N",
+    "grade",
+    "chemo",
+    "endocrine",
+    "anti_her2",
+    "prolif",
+    "immune",
+    "er",
+    "her2amp"
+   ],
+   "lambda": 1.0,
+   "coef": {
+    "age": 0.007588907979668995,
+    "T": 0.054929504759990956,
+    "N": 0.047706159837510594,
+    "grade": 0.04071335299483893,
+    "chemo": -0.001931079629300861,
+    "endocrine": 0.010525096843863595,
+    "anti_her2": -0.04100200347714277,
+    "prolif": 0.2249728822223257,
+    "immune": -0.2422704591730395,
+    "er": -0.13672778121659368,
+    "her2amp": 0.06678170171329931
+   }
+  }
+ }
+}
