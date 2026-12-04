@@ -153,6 +153,7 @@ Each step was declared in a protocol before its data were analysed.
 | **v2 locked test**, run once ([report](docs/reports/P3_locked_test.md)) | Target group (141 HER2+ patients, 2 new cohorts): **AUROC 0.667** [0.574, 0.758], p = 0.0015, and v2 beat v1 by +0.089 [+0.013, +0.160]. Top fifth 64% vs 52% residual disease: +13 points [−4, +30], **not confirmed** (28 patients in the top fifth), so the pre-declared primary criterion was **not met**. Panel model on TRYPHAENA (173 patients, real NanoString data): AUROC 0.650, top fifth +22 points [+8, +36]. |
 | Model B: relapse after standard treatment ([1st](docs/reports/MB_development.md), [2nd attempt](docs/reports/MB_development_2.md)) | 1st, SCAN-B ↔ TCGA: no reproducible gain. 2nd, leave-one-cohort-out over 8 cohorts (4,809 patients, 540 relapses, adding six long-follow-up Affymetrix cohorts): signatures beat clinical factors in **all 8** held-out cohorts, but the pooled gain +0.013 [−0.004, +0.030] C-index missed the pre-declared CI rule (the weight sits on SCAN-B's 2-year follow-up). In the long-follow-up cohorts alone, +0.048 [+0.022, +0.071] (post hoc). Not accepted; METABRIC kept locked. |
 | Blood ([report](docs/reports/MB_blood.md)) | GEO and ArrayExpress screened: no public pre-treatment blood cohort with outcomes exists; a paired tumour + blood study design is written. |
+| Cell-line drug context ([report](docs/reports/CL_drug_associations.md)) | 61 breast cancer cell lines (GDSC2, PRISM). The scores pick out the known HER2-amplified and ER+ lines; HER2 amplicon → lapatinib sensitivity ρ = −0.57 (passes in GDSC2, not replicated in PRISM's 21 lines). Taxane, palbociclib and anthracycline hypotheses not supported. Nothing added to the app. |
 
 **In short:** the score's ranking is real and transfers to new hospitals, platforms and a
 clinical-style gene panel; the specific "top fifth" claim needs a larger HER2+ cohort on one
@@ -219,6 +220,7 @@ src/coexpr/
   phase3/       v2 cohorts, decision analysis, panel, network v2, model v2, freeze, v2 locked test
   modelb/       Model B (relapse): SCAN-B / TCGA / array curation, Cox development
   blood/        screens for blood transcriptome cohorts (GEO, ArrayExpress)
+  celllines/    cell-line score-drug associations
   drugs/        treatment markers and drug-label context
   app/          frozen gate, single-patient reference, app bundle export
 app/            the application (React + TypeScript; on-device engine in app/src/engine)
@@ -259,6 +261,7 @@ python -m coexpr.phase3.locked_test --curate / --evaluate   # v2 locked test (ru
 python -m coexpr.modelb.develop           # Model B development (relapse), SCAN-B <-> TCGA
 python -m coexpr.modelb.arrays            # Model B Amendment 2: long-follow-up array cohorts
 python -m coexpr.modelb.develop2          # Model B second attempt, leave-one-cohort-out
+python -m coexpr.celllines.associations   # cell-line score-drug associations (GDSC2, PRISM)
 python -m coexpr.app.export               # app bundle (Model A v2) + golden test vectors
 ```
 
