@@ -48,7 +48,7 @@
 \vspace{12pt}
 {\large Chingkheinganba Raj Kumar\,\orcidlink{0009-0002-2620-0281}\par}
 \vspace{6pt}
-{\small Faculty of Engineering, The University of Hong Kong, Pokfulam Road, Hong Kong SAR, China\par
+{\small School of Computing and Data Science, The University of Hong Kong, Pokfulam Road, Hong Kong SAR, China\par
 \vspace{4pt}
 Corresponding author: Chingkheinganba Raj Kumar, \href{mailto:chingkheinganbaofficial@gmail.com}{chingkheinganbaofficial@gmail.com}\par
 ORCID: 0009-0002-2620-0281\par}
@@ -84,7 +84,7 @@ Three protocols are central to this paper. The data protocol named the locked te
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig1_design.pdf}
-\caption{Study design. A written protocol was committed to the public repository before each step (commit times in Online Resource 1, Table S1). The locked cohorts were named before their expression data were read and were opened once, after the model had been frozen}
+\caption{Flow of samples and analyses. A protocol was committed to the public repository before each stage (commit times in Online Resource 1, Table S1). The locked cohorts were named before their expression values were read and were scored once, after the model had been frozen. Exclusions are counted by sample; the reasons are logged in the repository}
 \label{fig:design}
 \end{figure}
 
@@ -198,7 +198,7 @@ An AI coding assistant (Claude Code, Anthropic) was used to help write the analy
 
 \section*{Results}
 \subsection*{Cohorts}
-The development set included 4,305 patients from 24 cohorts profiled on eight platforms: four Affymetrix arrays, one Illumina array, the I-SPY2 Agilent array, and RNA sequencing supplied either as counts or on a log scale (Table~\ref{tab:cohorts}). Residual disease was present in 2,893 patients (67.2\%). By clinical subtype, 1,475 patients had HR-positive/HER2-negative disease, 1,075 had HER2-positive disease and 1,755 had TNBC, and 737 of the HER2-positive patients received anti-HER2 therapy. The locked test set consisted of three cohorts: GSE230881, with 146 Japanese patients of all subtypes~\cite{sota2025}; GSE130786, with 110 HER2-positive patients profiled on two-colour Agilent arrays, a platform that was not used in development~\cite{zoeller2021}; and the TRYPHAENA trial (GSE109710), with 173 HER2-positive patients profiled on a NanoString panel~\cite{schneeweiss2013,ignatiadis2019}.
+Of 4,796 samples assessed in 25 GEO series, 491 were excluded (Fig.~\ref{fig:design}). The most common reasons were duplication of a sample in another series (247) and sampling at another time point (133). The development set included the remaining 4,305 patients from 24 cohorts profiled on eight platforms: four Affymetrix arrays, one Illumina array, the I-SPY2 Agilent array, and RNA sequencing supplied either as counts or on a log scale (Table~\ref{tab:cohorts}). Residual disease was present in 2,893 patients (67.2\%). By clinical subtype, 1,475 patients had HR-positive/HER2-negative disease, 1,075 had HER2-positive disease and 1,755 had TNBC, and 737 of the HER2-positive patients received anti-HER2 therapy. The locked test set consisted of three cohorts: GSE230881, with 146 Japanese patients of all subtypes~\cite{sota2025}; GSE130786, with 110 HER2-positive patients profiled on two-colour Agilent arrays, a platform that was not used in development~\cite{zoeller2021}; and the TRYPHAENA trial (GSE109710), with 173 HER2-positive patients profiled on a NanoString panel~\cite{schneeweiss2013,ignatiadis2019}.
 
 \subsection*{Model development}
 Adding treatment terms to the reference model (V1) did not meet its acceptance rule (Table~\ref{tab:dev}). Adding the HER2-amplicon and ER scores, with slopes estimated in HER2-positive patients only (V2), raised the AUROC within HER2-positive strata by 0.031 (95\% CI 0.007 to 0.056) with no loss overall, and this candidate was accepted. The three stable network-module scores added in V3 did not meet their rule.
