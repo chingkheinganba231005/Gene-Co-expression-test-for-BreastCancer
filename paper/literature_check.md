@@ -52,6 +52,6 @@ McShane *Nature* paper); the PubMed check caught it.
 - Not a systematic review. A reviewer may know a closer pre-registered pCR study.
 - HER2DX pooled AUCs (about 0.75 in a 2023 pooled analysis) were seen only in search summaries. The
   paper therefore cites HER2DX qualitatively, with no AUC number.
-- The npj Breast Cancer and Breast Cancer Research and Treatment author-guideline pages require a login
-  that I could not use, so the format follows the confirmed Nature Portfolio conventions (see
-  `outline.md`). Check the official page before you submit.
+- The Breast Cancer Research and Treatment author-guideline page requires a login that I could not use,
+  so the format follows the parts confirmed from search results (see `outline.md`). Check the official
+  page before you submit.

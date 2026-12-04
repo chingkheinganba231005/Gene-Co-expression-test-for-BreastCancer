@@ -2,32 +2,26 @@
 
 ## Target journal
 
-**npj Breast Cancer** (Nature Portfolio, open access). It fits well: three of our development cohorts
-were published there, and it takes translational prediction work, including negative results.
+**Breast Cancer Research and Treatment** (Springer), original article, on the standard subscription route,
+which has no publication fee. The preprint goes on medRxiv first. An earlier draft followed the npj
+Breast Cancer format (in git history); that journal charges an article processing fee.
 
-- **Format used:** Nature Portfolio Article.
-  - Unstructured abstract of at most 150 words, with no references.
-  - Introduction, Results (with subheadings), Discussion, Methods (at the end).
-  - Data availability, Code availability, References, Acknowledgements, Author contributions, Competing
-    interests.
-  - Numbered superscript references in Nature style.
-  - At most 8 display items (we use 5 figures and 3 tables). Supplementary information goes at the end.
-- **Fee:** an article processing charge (about USD 3,400–3,900 according to third-party listings; the
-  official page needs a login). A waiver policy exists. **Ask HKU Libraries** whether an
-  open-access agreement covers it.
-- **No-fee alternative:** *Breast Cancer Research and Treatment* (Springer), which allows publishing
-  without a fee under its subscription model. Converting the manuscript needs a structured abstract
-  (Purpose / Methods / Results / Conclusions) and the Methods moved before the Results; the content
-  stays the same.
-- **Before submission:** read the official guideline page in your own browser (I could not open it),
-  fill in the TRIPOD+AI checklist, and post the preprint on medRxiv first.
+- **Format used:**
+  - Structured abstract (Purpose, Methods, Results, Conclusions), 150–250 words, and keywords.
+  - Introduction, Methods, Results and Discussion, with no more than three heading levels.
+  - Declarations, numbered references in Springer style, and supplementary tables as Online Resource 1.
+- **Fee:** none on the subscription route. Open access may be free for HKU corresponding authors under
+  the JULAC agreement, which HKU Libraries lists as running to 31 December 2026; ask the library about
+  2027 before choosing it.
+- **Not confirmed** (the guideline page needs a login): word limit and exact reference style. Check
+  them in your own browser.
 
 ## Title
 
-*What single-sample transcriptomic scores can and cannot do: a pre-registered, cross-platform
-evaluation of residual-disease prediction after neoadjuvant chemotherapy in breast cancer*
+*Single-sample gene-expression scores for predicting residual disease after neoadjuvant chemotherapy in
+breast cancer: a pre-specified multi-cohort evaluation*
 
-## Abstract (≤150 words)
+## Abstract (structured, 150–250 words)
 
 - Problem.
 - Design: 24 cohorts, 4,305 patients, 8 platforms; protocols fixed first; LOCO; a locked test run once.

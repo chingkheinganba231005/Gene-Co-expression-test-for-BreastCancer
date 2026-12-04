@@ -1,0 +1,36 @@
+% Fig. 1 (study design) as a separate figure file, for upload to the journal system.
+% Build (from paper/figures):  pdflatex fig1_design
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.9]{helvet}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\definecolor{accent}{HTML}{257DE0}
+\definecolor{lockc}{HTML}{F47230}
+\definecolor{lockbg}{HTML}{FDF0E8}
+\definecolor{muted}{HTML}{666666}
+\newcommand{\nohyph}{\hyphenpenalty10000\exhyphenpenalty10000\relax}
+\begin{document}
+\begin{tikzpicture}[
+  node distance=5mm and 4mm,
+  box/.style={draw=accent, rounded corners=2pt, line width=0.7pt, fill=white, align=left, text width=3.3cm,
+              inner sep=4pt, font=\scriptsize\sffamily\nohyph},
+  note/.style={align=left, text width=3.3cm, inner sep=2pt, font=\tiny\sffamily\nohyph, text=muted},
+  arr/.style={-{Stealth[length=2mm]}, line width=0.7pt, draw=muted}]
+\node[box] (data) {\textbf{Development data}\\24 public cohorts\\4,305 patients\\8 platforms\\subtype and treatment curated};
+\node[box, right=of data] (score) {\textbf{Single-sample scores}\\within-sample ranks,\\fixed 18,030-gene universe\\4 signature scores\\no batch correction};
+\node[box, right=of score] (dev) {\textbf{Model choice}\\nested candidates V0--V3\\leave-one-cohort-out\\acceptance rules written\\before fitting};
+\node[box, right=of dev] (freeze) {\textbf{Freeze}\\Model A v2\\panel version\\v1 and clinical-factor\\comparators};
+\draw[arr] (data) -- (score); \draw[arr] (score) -- (dev); \draw[arr] (dev) -- (freeze);
+\node[note, below=1.5mm of data] (n1) {Data protocol: locked sets named before their data were read; label-blind duplicate check};
+\node[note, below=1.5mm of score] (n2) {Feature definitions fixed without outcome labels};
+\node[note, below=1.5mm of dev] (n3) {Model protocol committed before fitting};
+\node[box, draw=lockc, fill=lockbg, text width=14.42cm, below=6mm of n1.south west, anchor=north west] (lock)
+  {\textbf{Locked test, run once} (protocol committed before scoring; nothing refitted or recalibrated)\\
+   Primary endpoint, HER2+ anti-HER2-treated patients of GSE230881 and GSE130786 (n = 141): AUROC $>$ 0.5 and a residual-disease rate in the top fifth above the average (bootstrap 95\% CI of the difference $>$ 0)\\
+   Secondary endpoints: v2 vs v1; v2 vs clinical factors (GSE230881); panel model on TRYPHAENA (NanoString, n = 173); calibration; app percentiles};
+\draw[arr] (freeze.south) -- (freeze.south |- lock.north);
+\end{tikzpicture}
+\end{document}

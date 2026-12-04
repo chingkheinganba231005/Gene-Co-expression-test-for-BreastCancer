@@ -1,0 +1,92 @@
+% Online Resource 1: supplementary tables. Input by supplement.tex (separate file for the journal)
+% and by main.tex in preprint mode (appended to the medRxiv PDF). Numbered in order of first citation.
+\setcounter{table}{0}
+\renewcommand{\thetable}{S\arabic{table}}
+
+\begin{table}[!ht]
+\centering
+\caption{Order of protocols, analyses and model freezes. First commit of each file in the public repository (all times UTC, 3 December 2026)}
+\label{tab:s1}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Commit & Time & File (role)\\
+\midrule
+\texttt{1f0d405} & 13:11 & \texttt{docs/P2\_locked\_test\_protocol.md} (v1 locked-test protocol)\\
+\texttt{fa92955} & 13:17 & \texttt{docs/reports/P2\_locked\_test.md} (v1 locked-test result)\\
+\texttt{1da2799} & 16:31 & \texttt{docs/P3\_data\_protocol.md} (v2 development and locked sets named)\\
+\texttt{667a066} & 16:38 & \texttt{docs/P3\_model\_protocol.md} (candidate models and rules)\\
+\texttt{46517e8} & 16:51 & \texttt{docs/P3\_panel\_protocol.md} (panel checks; amendment 1 added after attempt 1)\\
+\texttt{f30f5eb} & 17:10 & \texttt{docs/reports/P3\_model.md}, \texttt{P3\_panel.md} (development results)\\
+\texttt{842f26e} & 17:13 & \texttt{docs/reports/P3\_panel\_rank.md} (panel attempt 2)\\
+\texttt{aa1c75d} & 17:14 & \texttt{docs/P3\_locked\_test\_protocol.md} (primary criterion)\\
+\texttt{9770ba6} & 22:45 & \texttt{frozen/model\_A\_v2/A\_v2.json} (frozen model files)\\
+\texttt{31aa674} & 22:51 & \texttt{docs/reports/P3\_locked\_test.md} (locked-test result)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering
+\caption{Coefficients of the frozen Model A v2 on the log-odds scale of residual disease. Signature coefficients apply to the difference between a patient's singscore and the platform $\times$ subtype centre (singscores range from $-0.5$ to $0.5$). Treatment coefficients apply to indicators coded 1 for yes. Negative values correspond to a higher chance of pCR}
+\label{tab:s2}
+\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Term & Coefficient & Note\\
+\midrule
+Proliferation (11 genes) & $-3.20$ & all subtypes\\
+Immune, T-cell-inflamed (18 genes) & $-4.72$ & all subtypes\\
+HER2 amplicon (5 genes) & $-4.03$ & HER2+ only\\
+ER signalling (10 genes) & $+2.95$ & HER2+ only\\
+No taxane & $+0.48$ & \\
+HER2+ without anti-HER2 therapy & $+0.73$ & \\
+Platinum & $-0.72$ & \\
+Immunotherapy & $-1.10$ & \\
+Dual anti-HER2 blockade & $-0.71$ & HER2+ only\\
+T-DM1-based regimen & $-1.16$ & HER2+ only\\
+Intercepts & \multicolumn{2}{l}{HER2+ 0.22; HR+/HER2$-$ 1.71; TNBC 0.41}\\
+Penalty and heterogeneity & \multicolumn{2}{l}{$C = 0.032$; $\tau = 0.67$}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering
+\caption{Modules of the consensus co-expression network (20 cohorts, 5,000 genes). Stability is the median best-match Jaccard index over 20 resamples of cohorts and patients; modules with a value of at least 0.5 were kept}
+\label{tab:s3}
+\small
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+Module & Genes & Jaccard & Kept & Top Hallmark annotation (example hub genes)\\
+\midrule
+M1 & 543 & 0.80 & yes & allograft rejection (CD48, IL10RA, CD53)\\
+M2 & 456 & 0.48 & no & epithelial--mesenchymal transition (FBN1, PDGFRB, DCN)\\
+M3 & 407 & 0.63 & yes & E2F targets (CDK1, CCNA2, ASPM)\\
+M4 & 255 & 0.31 & no & MYC targets v2 (FARSA, EXOSC4, RECQL4)\\
+M5 & 232 & 0.31 & no & fatty acid metabolism (TMEM106B, DMXL1)\\
+M6 & 143 & 0.17 & no & G2M checkpoint (POLQ, CENPA, E2F1)\\
+M7 & 73 & 0.16 & no & epithelial--mesenchymal transition (PLAU, MMP11, COL11A1)\\
+M8 & 44 & 0.52 & yes & interferon-$\alpha$ response (OAS2, MX1, ISG15)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering
+\caption{Simulated power of the primary criterion (residual-disease rate in the top fifth above the cohort average, with the lower bootstrap 95\% confidence limit of the difference above 0) in HER2-positive cohorts with 54\% residual disease. Each cell is based on 500 simulated cohorts with 300 bootstrap resamples each}
+\label{tab:s4}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{4}{c}{True AUROC}\\
+\cmidrule(l){2-5}
+Patients & 0.60 & 0.62 & 0.64 & 0.667\\
+\midrule
+150 & 0.31 & 0.45 & 0.55 & 0.69\\
+250 & 0.45 & 0.66 & 0.78 & 0.90\\
+400 & 0.70 & 0.84 & 0.95 & 0.99\\
+600 & 0.88 & 0.96 & 0.99 & 1.00\\
+\bottomrule
+\end{tabular}
+\end{table}

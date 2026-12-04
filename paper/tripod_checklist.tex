@@ -1,0 +1,87 @@
+% TRIPOD+AI checklist for the manuscript (upload with the medRxiv and journal submissions).
+% Items follow Table 2 of Collins GS et al. BMJ 2024;385:e078378 (CC BY 4.0), shortened.
+% D, development; E, evaluation. Build with build.sh.
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[a4paper,margin=18mm]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\begin{document}
+\begin{flushleft}
+{\large\bfseries TRIPOD+AI checklist\par}
+\vspace{3pt}
+{\small Manuscript: Single-sample gene-expression scores for predicting residual disease after neoadjuvant chemotherapy in breast cancer: a pre-specified multi-cohort evaluation (Chingkheinganba Raj Kumar). Items are those of the TRIPOD+AI statement (Collins GS et al., BMJ 2024;385:e078378), shortened here. Locations refer to section headings of the manuscript, because page numbers differ between the journal and preprint versions.\par}
+\end{flushleft}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.8cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+Item & Topic & Where reported & Notes\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{4}{@{}l}{\emph{Title and abstract}}\\
+1 & Identify development or evaluation of a prediction model, the population and the outcome & Title & \\
+2 & Abstract (TRIPOD+AI for Abstracts) & Abstract & Structured as required by the journal\\
+\multicolumn{4}{@{}l}{\emph{Introduction}}\\
+3a & Healthcare context and rationale, with reference to existing models & Introduction, paragraphs 1--3; Discussion, paragraph 2 & \\
+3b & Target population, intended purpose and users & Introduction, paragraph 1; Discussion, paragraph 4 & \\
+3c & Known health inequalities between sociodemographic groups & Discussion, limitations & Partly: under-representation of Asian patients is noted\\
+4 & Objectives, development and/or validation & Introduction, last paragraph & \\
+\multicolumn{4}{@{}l}{\emph{Methods}}\\
+5a & Data sources for development and evaluation, rationale, representativeness & Methods: Data sources and curation; Locked test; Table 1 & \\
+5b & Dates of participant data & Methods: Data sources and curation & Partly: publication years only; accrual dates were not curated\\
+6a & Setting, number and location of centres & Table 1 and cited publications & Partly: centres are not listed individually\\
+6b & Eligibility criteria & Methods: Data sources and curation & \\
+6c & Treatments and how they were handled & Methods: Data sources and curation; Model specification & \\
+7 & Data pre-processing and quality checking & Methods: Data sources and curation; Single-sample scores & Comparison across sociodemographic groups not possible (no such data)\\
+8a & Outcome definition, timing and assessment & Methods: Outcome & Outcome at surgery after neoadjuvant chemotherapy\\
+8b & Qualifications of outcome assessors & Methods: Outcome & Pathologists of the original studies; details not available\\
+8c & Blinding of outcome assessment & Methods: Outcome & Not recorded in the curated data\\
+9a & Choice of initial predictors & Methods: Single-sample scores & Published gene sets fixed before outcome was examined\\
+9b & Definition and measurement of predictors & Methods: Single-sample scores; Model specification; Online Resource 1, Table S2 & Pre-treatment biopsies\\
+9c & Qualifications of predictor assessors & Not applicable & Predictors are computed from expression data\\
+10 & Study size and its justification & Methods: Locked test; Power simulation; Results: Sample size for a confirmatory study & No calculation before the locked test; power estimated afterwards\\
+11 & Missing data & Methods: Data sources and curation; Single-sample scores & \\
+12a & How the data were used and partitioned & Methods: Model development and selection; Locked test & Leave-one-cohort-out; separate locked cohorts\\
+12b & Handling of predictors & Methods: Model specification & \\
+12c & Model type, building steps, tuning, internal validation & Methods: Model specification; Model development and selection & \\
+12d & Heterogeneity across clusters & Methods: Calibration across cohorts; Results: Model development & \\
+12e & Performance measures and plots & Methods: Statistical analysis; Calibration across cohorts & \\
+12f & Model updating after evaluation & Not applicable & The locked test used no refitting or recalibration\\
+12g & How predictions were calculated in evaluation & Methods: Model specification; Code availability & \\
+13 & Class imbalance methods & Methods: Model specification & None used\\
+14 & Approaches to model fairness & Discussion, limitations & Not addressed; no sociodemographic data\\
+15 & Model output and any thresholds & Methods: Statistical analysis; Calibration across cohorts & Probability, site interval, percentile; fifths within stratum\\
+16 & Differences between development and evaluation data & Methods: Locked test; Results: Cohorts; Table 1 & \\
+17 & Ethics approval and consent & Declarations & Public, de-identified data\\
+\multicolumn{4}{@{}l}{\emph{Open science}}\\
+18a & Funding & Declarations & \\
+18b & Conflicts of interest & Declarations & \\
+18c & Protocol & Methods: Study design; Online Resource 1, Table S1 & Protocols in the public repository\\
+18d & Registration & Methods: Study design; Discussion, limitations & Not externally registered; timestamped commits\\
+18e & Data sharing & Declarations: Data availability & \\
+18f & Code sharing & Declarations: Code availability & \\
+19 & Patient and public involvement & Methods: Study design & None\\
+\multicolumn{4}{@{}l}{\emph{Results}}\\
+20a & Flow of participants, numbers with and without the outcome & Results: Cohorts; Table 1 & Partly: no flow diagram; exclusions with reasons are in the repository curation tables\\
+20b & Characteristics by data source & Table 1 & Partly: demographics not reported\\
+20c & Comparison of development and evaluation data & Table 1 & Partly: subtype and outcome only\\
+21 & Participants and events in each analysis & Results; Tables 1--3 & \\
+22 & Full model specification & Online Resource 1, Table S2; Methods: Model specification; Code availability & Frozen model files are public\\
+23a & Performance with confidence intervals, including subgroups & Results; Tables 2 and 3; Figs. 2 and 3 & Subgroups by clinical subtype\\
+23b & Heterogeneity of performance across clusters & Results: Model development; Calibration across cohorts; Figs. 2 and 5 & \\
+24 & Results of model updating & Not applicable & No updating\\
+\multicolumn{4}{@{}l}{\emph{Discussion}}\\
+25 & Overall interpretation, including fairness & Discussion, paragraphs 1--3 & \\
+26 & Limitations & Discussion, limitations & \\
+27a & Handling of poor-quality or missing input data in use & Methods: Single-sample scores & Partly: a score is missing if fewer than half its genes are measured\\
+27b & User interaction and expertise required & Methods: Software & Partly: research tool only\\
+27c & Next steps for research & Discussion, last paragraph & \\
+\end{longtable}
+\end{document}
