@@ -100,3 +100,35 @@ Outputs: `docs/reports/MB_*.md`, `data/curation/mb_*.tsv`.
 > is refitted on all development cohorts, frozen with B0, and only then is METABRIC opened, with
 > the B4 primary hypothesis unchanged. The 5-year time-dependent AUC is reported where Amendment 1
 > allows it.
+
+> *Amendment 3 (2026-12-04, decided by the project owner, written before any METABRIC file was
+> downloaded).* **Open METABRIC to test B1, although B1 did not pass the A2.3 development rule.**
+> Reason: in the second development B1 beat B0 in all 8 held-out cohorts, but the pooled interval
+> crossed 0; most of the patient weight sat on SCAN-B with about 2 years of follow-up, and in the
+> long-follow-up cohorts the gain was larger (a post-hoc, descriptive figure). METABRIC has long
+> follow-up and is the natural independent test. **Every report of this test must say that B1 did
+> not pass its development rule and that the test was run by an explicit later decision.** METABRIC
+> is used once; whatever the result, it is not used again to choose or tune Model B.
+>
+> **A3.1 Frozen models.** B0 and B1 (variables as B3) refitted on all eight development cohorts of
+> Amendment 2 (Cox, baseline stratified by cohort × subtype, L2 tuned by 5-fold CV within stratum ×
+> event over the same grid), saved to `frozen/model_B_v1/` and committed before download. Nothing
+> is refitted or recalibrated on METABRIC.
+>
+> **A3.2 METABRIC data** (cBioPortal study `brca_metabric`, datahub files `data_mrna_illumina_microarray.txt`,
+> `data_clinical_patient.txt`, `data_clinical_sample.txt`). Endpoint: relapse-free status and time
+> as given (`RFS_STATUS`, `RFS_MONTHS`), censored at 10 years. Subtype from ER, PR and HER2 status as
+> given (P2 rule: HER2+ if HER2 positive; HR+/HER2− if ER or PR positive; TNBC if both negative).
+> T from tumour size (≤ 20 mm 1, ≤ 50 mm 2, > 50 mm 3); N from positive nodes (0, 1–3, ≥ 4); grade
+> 1–3; age / 10; chemotherapy and hormone therapy as given (yes/no); anti-HER2 not recorded
+> (pre-trastuzumab era) → missing. Missing clinical values → 0 after centring within subtype, as in
+> development. Exclusions: stage 4, male, no expression profile, subtype or endpoint unknown, no
+> follow-up. Features: prolif, immune, er, her2amp by singscore on within-sample ranks (microarray
+> path, Entrez IDs mapped to the frozen universe; a set with < 50% of its genes present is an error,
+> not a substitute). If the files' field names differ from those above, the closest field with the
+> same meaning is used and the mapping is listed in the report.
+>
+> **A3.3 Primary hypothesis (B4, unchanged).** Harrell's C within subtype (patient-weighted) of B1
+> exceeds B0's: ΔC = C(B1) − C(B0), bootstrap 95% CI (2,000 resamples within subtype × event) above
+> 0. **Secondary (descriptive):** C and ΔC by subtype; 5-year AUC as in Amendment 2; C of the
+> Nottingham Prognostic Index if given, as a clinical reference.

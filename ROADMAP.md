@@ -453,9 +453,12 @@ Not in Phase 3: changing Model A v1, or calling anything here clinical before P3
   GSE6532; 1,013 patients, 294 events); leave-one-cohort-out over 8 cohorts. B1 − B0 pooled
   ΔC +0.013 [−0.004, +0.030] (rule: CI above 0, not met); ΔC > 0 in 8 of 8 held-out cohorts (met).
   Post hoc: the patient weights sit on SCAN-B (60% of patients, 2-year follow-up); in the
-  long-follow-up cohorts alone ΔC +0.048 [+0.022, +0.071]. **METABRIC stays locked.** Opening it to
-  test B1 anyway is a decision for the project owner, to be written down (Amendment 3) before
-  METABRIC is downloaded.
+  long-follow-up cohorts alone ΔC +0.048 [+0.022, +0.071].
+- **Model B METABRIC test (Amendment 3, owner decision, run once)** (`docs/reports/MB_metabric_test.md`).
+  Frozen B0/B1 (`frozen/model_B_v1/`), 1,965 patients, 664 relapses: C 0.642 vs 0.619, ΔC +0.023
+  [+0.014, +0.031], **primary hypothesis met**; HR+/HER2− +0.028 [+0.018, +0.038], HER2+ and TNBC
+  intervals include 0. Reported together with the failed development rule. METABRIC is now spent.
+  Next (needs partner data): comparison with PREDICT / commercial signatures; Model B is not in the app.
 - **Blood phase — screen done** (`docs/reports/MB_blood.md`; GEO and ArrayExpress). No public
   blood transcriptome cohort with outcomes is large enough. GSE201085's blood was drawn at surgery (after NAC), so
   the declared pre-treatment test could not be run. A paired tumour + blood design for a
