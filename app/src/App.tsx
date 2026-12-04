@@ -5,20 +5,22 @@ import type { ReferenceSpec } from "./insight";
 import { APP } from "./text";
 import { Engine } from "./engine/engine";
 import { parseTable, type ParsedTable } from "./engine/parse";
-import type { InputType, Result, Subtype } from "./engine/types";
+import type { Clinical, InputType, Result, Subtype } from "./engine/types";
 import type { Layout } from "./platform";
 import { Icon } from "./ui/controls";
 import Home from "./ui/Home";
 import MarkersView from "./ui/MarkersView";
 import HelpView from "./ui/HelpView";
 import ModulesView from "./ui/ModulesView";
+import RelapseView, { EMPTY_CLINICAL } from "./ui/RelapseView";
 import ResultView from "./ui/ResultView";
 import SetupSheet, { type Setup } from "./ui/SetupSheet";
 
-type View = "analyse" | "result" | "modules" | "markers" | "help";
+type View = "analyse" | "result" | "relapse" | "modules" | "markers" | "help";
 const NAV: { id: View; label: string; needsResult: boolean }[] = [
   { id: "analyse", label: "Analyse", needsResult: false },
   { id: "result", label: "Result", needsResult: true },
+  { id: "relapse", label: "Relapse", needsResult: true },
   { id: "modules", label: "Modules", needsResult: false },
   { id: "markers", label: "Markers", needsResult: true },
   { id: "help", label: "Help", needsResult: false },
@@ -45,6 +47,7 @@ export default function App({ layout }: { layout: Layout }) {
   const isMobile = layout === "mobile";
   const [table, setTable] = useState<{ t: ParsedTable; name: string; preset?: Partial<Setup> } | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const [clin, setClin] = useState<Clinical>(EMPTY_CLINICAL);
 
   useEffect(() => {
     loadBundle().then(({ bundle, demos, reference }) => { setEngine(new Engine(bundle)); setDemos(demos); setReference(reference); })
@@ -74,6 +77,7 @@ export default function App({ layout }: { layout: Layout }) {
     setAnalysis({ result, setup: s, name: many ? table.t.samples[s.sample] : table.name.replace(/\.[^.]+$/, ""), file: table.name,
       sample: many || !/^(sample ?\d*|values?|counts?|expression|expr|intensity|signal|log2.*)$/i.test(table.t.samples[s.sample].trim()) ? table.t.samples[s.sample] : null, samples: table.t.samples.length,
       idKind: table.t.idKind, matched: table.t.matched, at: new Date() });
+    setClin(EMPTY_CLINICAL);
     setTable(null);
     setView("result");
   };
@@ -114,6 +118,7 @@ export default function App({ layout }: { layout: Layout }) {
                     transition={{ duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}>
                     {view === "analyse" && <Home demos={demos} onFile={open} onDemo={openDemo} error={error} layout={layout} />}
                     {view === "result" && analysis && <ResultView a={analysis} engine={engine} reference={reference} onNew={() => setView("analyse")} />}
+                    {view === "relapse" && analysis && <RelapseView engine={engine} a={analysis} clin={clin} setClin={setClin} />}
                     {view === "modules" && <ModulesView engine={engine} a={analysis} reference={reference} />}
                     {view === "markers" && analysis && <MarkersView engine={engine} a={analysis} />}
                     {view === "help" && <HelpView layout={layout} />}

@@ -7,7 +7,7 @@ import type { Bundle } from "../types";
 
 const dir = resolve(__dirname, "../../../public/bundle");
 const load = (f: string) => JSON.parse(readFileSync(resolve(dir, f), "utf8"));
-const bundle: Bundle = { model: load("model.json"), gate: load("gate.json"), markers: load("markers.json"),
+const bundle: Bundle = { model: load("model.json"), modelB: load("model_b.json"), gate: load("gate.json"), markers: load("markers.json"),
   coherence: load("coherence.json"), universe: load("universe.json"), network: load("network.json") };
 const engine = new Engine(bundle);
 const golden = JSON.parse(readFileSync(resolve(__dirname, "../../../test-fixtures/golden.json"), "utf8"));

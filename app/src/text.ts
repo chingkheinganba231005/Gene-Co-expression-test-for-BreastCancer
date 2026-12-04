@@ -3,7 +3,7 @@
 import type { AntiHer2, Regimen, Subtype } from "./engine/types";
 
 export const APP = "Genesis";
-export const APP_VERSION = "2.0";
+export const APP_VERSION = "2.1";
 export const RESEARCH_NAME = "Model A v2";
 
 export const SUBTYPE_SHORT: Record<Subtype, string> = { "HR+/HER2-": "HR+ / HER2−", "HER2+": "HER2+", TNBC: "Triple-negative" };
@@ -165,6 +165,26 @@ export const FILE_FORMAT = {
   example: "gene\ttumour_01\ttumour_02\nERBB2\t5321\t210\nESR1\t18\t9033\nMKI67\t1460\t388",
 };
 
+// ------------------------------------------------------------------ relapse (Model B)
+export const RELAPSE = {
+  intro: "Model B estimates how likely the cancer is to come back after surgery-first treatment, compared with patients of the same subtype. It uses the same gene signatures as the main result plus a few clinical details. It's a separate research model: it was built for tumours removed at surgery before any chemotherapy, not for patients treated with chemotherapy before surgery.",
+  withheld: "The result for this sample was held back, so the relapse estimate isn't shown either.",
+  platform: "This array wasn't among the Model B development data, so the comparison is less exact.",
+  inputs: "These come from the pathology report and the treatment plan after surgery. Leave anything you don't know as Unknown: it then counts as average for the subtype and moves nothing. The estimate changes as you edit.",
+  terms: {
+    age: "Age", T: "Tumour size", N: "Lymph nodes", grade: "Grade", chemo: "Chemotherapy after surgery",
+    endocrine: "Hormone therapy after surgery", anti_her2: "Anti-HER2 therapy after surgery",
+  } as Record<string, string>,
+  evidence: (e: { development_dC: number[]; metabric_dC: number[]; metabric_C_B0: number; metabric_C_B1: number; metabric_patients: number; metabric_events: number }) =>
+    `Model B was built on 4,809 patients from 8 studies and frozen, then tested once on ${e.metabric_patients.toLocaleString()} patients from the METABRIC study (${e.metabric_events} relapses, up to 10 years of follow-up). There, its ranking accuracy (C-index) was ${e.metabric_C_B1.toFixed(3)}, against ${e.metabric_C_B0.toFixed(3)} for the clinical details alone: a gain of ${e.metabric_dC[0].toFixed(3)} (95% range ${e.metabric_dC[1].toFixed(3)} to ${e.metabric_dC[2].toFixed(3)}), mostly in HR+ / HER2− tumours. A C-index of 0.5 is a coin toss and 1 is perfect. In development the genes helped in all 8 studies, but the combined gain (${e.development_dC[0].toFixed(3)}) missed the rule set in advance; the METABRIC test was run afterwards by a separate decision. Read both results together.`,
+  limits: [
+    "It gives a ranking, not a percentage chance. Relapse rates differ a lot between hospitals, eras and treatments, so an absolute number would mislead.",
+    "It wasn't compared with PREDICT, Oncotype DX or MammaPrint, and it isn't a substitute for them.",
+    "The treatment lines describe the development studies, where treatment followed each hospital's practice. They don't show what a treatment would do for this patient.",
+    "In HER2+ and triple-negative tumours the genes added little that could be confirmed.",
+  ],
+};
+
 // ------------------------------------------------------------------ help
 export interface HelpSection { id: string; title: string; body: (string | string[])[] }
 
@@ -240,6 +260,14 @@ export const HELP: HelpSection[] = [
       "In HER2+ patients treated with anti-HER2 drugs, the group the test is aimed at, the AUROC was 0.67 (141 patients). Put simply: take one patient who still had cancer after treatment and one who didn't, and the app gives the higher number to the first 67% of the time. A coin toss would get 50% and a perfect test 100%. The earlier version (v1) reached 0.58 in the same patients.",
       "The test also asked whether the top fifth of scores picks out a group with clearly more residual disease. It pointed that way (64% against 52% on average) but the study was too small to confirm it. On a separate trial measured with a gene panel, the top fifth had 63% against 41%.",
       "That's useful for research but too weak to decide treatment for one person.",
+    ],
+  },
+  {
+    id: "relapse", title: "Relapse (Model B)",
+    body: [
+      "The Relapse tab shows a second, separate research model. It ranks how likely the cancer is to come back after surgery-first treatment, compared with patients of the same subtype, from the same gene signatures plus age, tumour size, lymph nodes, grade and the treatment given after surgery.",
+      "It was frozen and then tested once on 1,965 patients from the METABRIC study. Adding the genes improved the ranking over the clinical details alone (C-index 0.642 against 0.619), mostly in HR+ / HER2− tumours. In its development the improvement didn't meet the rule set in advance, so treat it as a research finding that needs confirming.",
+      "It shows a ranking only, not a percentage chance, and it wasn't compared with tests used in clinics such as Oncotype DX.",
     ],
   },
   {

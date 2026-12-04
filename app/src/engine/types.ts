@@ -102,8 +102,43 @@ export interface NetworkSpec {
   edges: [number, number, number][];
 }
 
+/** Model B v1: relapse after surgery-first treatment (research only). Cox coefficients on centred values. */
+export interface ModelBSpec {
+  version: string;
+  created: string;
+  models: Record<"B0" | "B1", { coef: Record<string, number> }>;
+  centres: Centres; // signatures, platform x subtype
+  subtype_centres: Record<string, Record<string, number>>;
+  clinical_centres: Record<string, Record<string, number>>;
+  reference: Record<"B0" | "B1", Record<string, number[]>>; // 201 quantiles of the linear predictor, by subtype
+  reference_patients: Record<string, number>;
+  evidence: { development_dC: number[]; metabric_dC: number[]; metabric_C_B0: number; metabric_C_B1: number;
+    metabric_patients: number; metabric_events: number };
+}
+
+/** Clinical inputs for Model B; null = unknown (contributes nothing). age in decades, T 1-3, N 0-2, grade 1-3, treatments 0/1. */
+export interface Clinical {
+  age: number | null;
+  T: number | null;
+  N: number | null;
+  grade: number | null;
+  chemo: number | null;
+  endocrine: number | null;
+  anti_her2: number | null;
+}
+
+export interface RelapseResult {
+  lp_B0: number;
+  lp_B1: number;
+  parts: Record<string, number>; // log-hazard contribution of each B1 term
+  platform_centre: string;
+  percentile_B1: number;
+  percentile_B0: number;
+}
+
 export interface Bundle {
   model: ModelSpec;
+  modelB: ModelBSpec;
   gate: GateSpec;
   markers: MarkerSpec;
   coherence: CoherenceSpec;

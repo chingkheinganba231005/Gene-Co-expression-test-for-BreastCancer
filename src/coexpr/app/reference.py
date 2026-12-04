@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 from coexpr.app.gate import coherence, expressed, ranks
+from coexpr.app import relapse as mb
 from coexpr.drugs.o11 import MarkerLayer
 from coexpr.features.extract import representation, singscore
 from coexpr.phase2.scorer import PLATFORM_ALIAS, log2_to_counts_like, microarray_features
@@ -42,6 +43,8 @@ class Reference:
         self.universe = self.v2.universe
         mv = FROZEN / "module_view.json"
         self.modules = json.loads(mv.read_text()) if mv.exists() else None
+        bspec = ROOT / "app" / "public" / "bundle" / "model_b.json"
+        self.model_b = json.loads(bspec.read_text()) if bspec.exists() else None
         self.sets = {**{k: self.gate_sets[k] for k in self.gate["features"]}, **self.v2.sets,
                      **(self.modules["gene_sets"] if self.modules else {})}
 
@@ -53,7 +56,8 @@ class Reference:
         R, _ = representation(x, self.universe, "counts")
         return pd.Series({k: float(singscore(R, g).iloc[0]) for k, g in self.sets.items()})
 
-    def run(self, expr: pd.Series, input_type: str, subtype: str, platform: str, reg: dict | None = None) -> dict:
+    def run(self, expr: pd.Series, input_type: str, subtype: str, platform: str, reg: dict | None = None,
+            clin: dict | None = None) -> dict:
         reg = reg or regimen()
         X = expr.to_frame("patient")
         plat = PLATFORM_ALIAS.get(platform, platform)
@@ -103,6 +107,8 @@ class Reference:
         if self.modules:
             mc = self.modules["centres"].get(plat, {}).get(subtype) or self.modules["subtype_centres"][subtype]
             out["modules"] = {k: float((F[k] - mc[k]) / self.modules["sd"][k]) for k in self.modules["gene_sets"]}
+        if self.model_b is not None and clin is not None:
+            out["relapse"] = mb.score(self.model_b, F.to_dict(), subtype, plat, clin)
         lv = self.markers.levels(X, input_type).loc["patient"]
         mk = self.markers.report(lv, subtype, platform)["markers"]
         out["markers"] = {m: {k: v for k, v in r.items() if k != "drugs"} for m, r in mk.items()}
