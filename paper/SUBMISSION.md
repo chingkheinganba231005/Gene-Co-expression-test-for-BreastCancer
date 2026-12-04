@@ -22,7 +22,10 @@ Treatment** (Springer). Rebuild the PDFs with `sh paper/build.sh` after any chan
 3. Ethics. The paper says no approval was needed because all data are public and de-identified. Most
    universities agree, but ask the HKU Human Research Ethics Committee office if you are unsure, and
    change the sentence if they say otherwise.
-4. Code archive. Make a GitHub release, archive it on Zenodo, and put the DOI in "Code availability".
+4. Code archive: done. Release v1.0.0 is archived on Zenodo and the paper cites its version DOI,
+   10.5281/zenodo.24815213, which always points to that exact snapshot. The "all versions" DOI,
+   10.5281/zenodo.24815212, always points to the newest release. If you change the code later, make a new
+   GitHub release (v1.0.1) and cite its DOI in the revised paper.
 5. If a teacher or supervisor reads the paper and helps, add them to the Acknowledgements, or as a
    co-author if they contribute substantially and agree.
 
