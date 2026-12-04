@@ -4,7 +4,7 @@ import type { Analysis } from "../App";
 import type { Engine } from "../engine/engine";
 import { PLATFORM_LABEL } from "../engine/types";
 import { baseline, drivers, pointsLabel, qualityChecks, type ReferenceSpec } from "../insight";
-import { DATA_LABEL, MARKERS, SUBTYPE_PLURAL, SUBTYPE_SHORT } from "../text";
+import { DATA_LABEL, MARKERS, SUBTYPE_PLURAL, SUBTYPE_SHORT, regimenRows } from "../text";
 import { Button, Disclosure, Icon, Info, Paras, spring } from "./controls";
 const C = 150, Rr = 122, START = -135, SWEEP = 270;
 
@@ -135,7 +135,7 @@ export default function ResultView({ a, engine, reference, onNew }: { a: Analysi
         <Info label="How to read this">
           <p>The big number is the chance that some cancer is still there at surgery after chemotherapy. The opposite is a complete response, where none is left.</p>
           <p>The shaded band ({Math.round(s.p_site_low * 100)} to {Math.round(s.p_site_high * 100)}%) is the hospital range. Response rates differ between hospitals, so the exact number could shift. The comparison with other {SUBTYPE_PLURAL[sub]} is steadier.</p>
-          <p>In a test on 732 new patients, given one patient who still had cancer after chemotherapy and one who didn't, the app gave the higher number to the first 64% of the time (AUROC 0.64). That's fine for research but not for deciding one person's treatment.</p>
+          <p>In a one-time test on 141 new HER2+ patients treated with anti-HER2 drugs, given one patient who still had cancer after treatment and one who didn't, the app gave the higher number to the first 67% of the time (AUROC 0.67). That's fine for research but not for deciding one person's treatment.</p>
           <p>The comparison is with {SUBTYPE_PLURAL[sub]} in the training data: lower means a better expected response.</p>
           {s.platform_centre !== "platform" && <p>This array wasn't in the training data, so subtype averages from other platforms were used.</p>}
         </Info></span>
@@ -194,8 +194,7 @@ function SampleList({ a }: { a: Analysis }) {
     ...(a.sample ? [["Sample", a.samples > 1 ? `${a.sample} (1 of ${a.samples} in the file)` : a.sample] as [string, string]] : []),
     ["Subtype", SUBTYPE_SHORT[s.subtype]],
     ["Data", `${DATA_LABEL[s.inputType]}${s.inputType === "microarray_log2" ? `, ${PLATFORM_LABEL[s.platform] ?? s.platform}` : ""}`],
-    ["Taxane", s.taxane ? "Yes" : "No"],
-    ...(s.subtype === "HER2+" ? [["Anti-HER2 drug", s.antiHer2 ? "Yes" : "No"] as [string, string]] : []),
+    ...regimenRows(s.subtype, s.regimen),
     ["Genes found", `${a.matched.toLocaleString()} of 18,030 (${a.idKind === "ensembl" ? "Ensembl IDs" : "gene symbols"})`],
     ["Analysed", a.at.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })],
   ];

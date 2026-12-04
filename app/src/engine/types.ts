@@ -13,11 +13,20 @@ export const PLATFORM_LABEL: Record<string, string> = {
 
 type Centres = Record<string, Record<string, Record<string, number>>>;
 
+export type AntiHer2 = "none" | "single" | "dual" | "tdm1";
+
+export interface Regimen {
+  taxane: boolean;
+  platinum: boolean;
+  immunotherapy: boolean;
+  antiHer2: AntiHer2; // ignored unless HER2+
+}
+
 export interface ModelSpec {
   version: string;
   created: string;
-  c1: {
-    features: string[];
+  /** Model A v2. Coefficients named "feature|HER2+" apply to HER2+ patients only. */
+  score: {
     coef: Record<string, number>;
     cov_coef: Record<string, number>;
     C: number;
@@ -26,17 +35,19 @@ export interface ModelSpec {
     centres: Centres;
     subtype_centres: Record<string, Record<string, number>>;
     training_core: Record<string, number[]>;
-    gene_sets: Record<string, string[]>;
     training: { patients: number; cohorts: number; platforms: string[] };
   };
-  c2: {
-    features: string[];
+  /** every gene set scored for a sample: score signatures, gate features (v1 hubs) and network-v2 programmes */
+  gene_sets: Record<string, string[]>;
+  /** network-v2 stable programmes (background only) */
+  modules: {
     gene_sets: Record<string, string[]>;
+    names: Record<string, string>;
     centres: Centres;
     subtype_centres: Record<string, Record<string, number>>;
+    sd: Record<string, number>;
   };
-  module_sd: Record<string, number>;
-  module_names: Record<string, string>;
+  anti_her2: AntiHer2[];
   platform_alias: Record<string, string>;
 }
 
@@ -86,7 +97,7 @@ export interface UniverseSpec {
 }
 
 export interface NetworkSpec {
-  modules: { id: string; name: string; color: string; hubs: number }[];
+  modules: { id: string; name: string; color: string; hubs: number }[]; // ids M1, M3, M8 (feature net_<id>)
   nodes: { id: string; symbol: string; module: string; kME: number; pos: [number, number, number] }[];
   edges: [number, number, number][];
 }
@@ -104,8 +115,7 @@ export interface PatientOptions {
   inputType: InputType;
   subtype: Subtype;
   platform: string;
-  noTaxane: boolean;
-  her2NoAntiHer2: boolean;
+  regimen: Regimen;
 }
 
 export interface MarkerResult {
@@ -131,8 +141,9 @@ export interface Result {
     percentile_in_subtype: number;
     platform_centre: string;
   };
-  drivers?: Record<string, number>;
-  modules?: Record<string, number>;
+  drivers?: Record<string, number>; // log-odds contribution of each signature (centred), for this subtype
+  covariates?: Record<string, number>; // log-odds contribution of each treatment term that applies
+  modules?: Record<string, number>; // network-v2 programmes, in SDs from the platform x subtype centre
   markers?: Record<string, MarkerResult>;
   hubRanks?: Float64Array; // per network node: the patient's within-sample rank (0..1), for the 3D view
   genesMatched?: number;

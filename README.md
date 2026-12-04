@@ -127,6 +127,9 @@ locked cohorts.
 | One-time locked test (732 patients) | done: AUROC 0.64 [0.59, 0.69], criterion met |
 | Drug-evidence layer (markers + FDA / Hong Kong label context) | done |
 | App: Genesis (on-device scoring, gate, 3D modules, markers, report) | done; live on GitHub Pages |
+| Phase 3: Model A v2 (4,305 patients, 24 cohorts), network v2, panel version | frozen ([model card](docs/model_card_A_v2.md)) |
+| v2 locked test (HER2+ anti-HER2, 141 patients) | done: AUROC 0.667 [0.574, 0.758]; top-fifth criterion not met |
+| App on Model A v2 | done on the development branch |
 
 Development performance (leave-one-cohort-out, 2,117 patients): AUROC ≈ 0.68 within
 cohort × subtype, comparable to published expression predictors of chemotherapy response.
@@ -137,21 +140,24 @@ Full results are in [`docs/reports/`](docs/reports); the plan is in [ROADMAP.md]
 
 ## App: Genesis
 
-**Genesis** is the app built on the frozen Model A v1. **All scoring runs on the user's device**:
+**Genesis 2.0** runs the frozen Model A v2 (score) behind the frozen v1 quality gate. **All scoring runs on the user's device**:
 the frozen model is exported as static files and re-implemented in TypeScript, and a golden test
 checks that it reproduces the Python reference to 1e-9 on 22 patients across every platform,
 including withheld ones.
 
-Open a gene-level file, set the subtype, data type and treatment, and Genesis shows:
+Open a gene-level file, set the subtype, data type and planned treatment (taxane, platinum,
+immunotherapy and, for HER2+, the anti-HER2 drug), and Genesis shows:
 
 - **Result:** the chance of residual disease with its hospital range, the rank among patients of
   the same subtype, and what moved the number (the subtype's starting point, then cell division,
-  immune activity and treatment, each in percentage points with a plain explanation). Below that
+  immune activity, and for HER2+ tumours HER2 amplification and estrogen signalling, then each
+  treatment term, in percentage points with a plain explanation). Below that
   are the sample's details and the three quality checks. If a check fails, no number is shown
   and the reason is given instead.
-- **Modules:** a 3D map of the 222 hub genes of the co-expression programmes, sized and lit by the
+- **Modules:** a 3D map of the 75 hub genes of the three network-v2 programmes that passed the
+  bootstrap stability filter (immune cells, cell cycle, interferon response), sized and lit by the
   sample's own expression (tap a dot for the gene), and a list saying where the sample sits for
-  each programme compared with the same subtype, what that programme is and how reliable it is.
+  each signature and programme compared with the same subtype, what it is and how reliable it is.
 - **Markers:** RNA levels of HER2, ER, PR, AR, PD-L1 and TROP-2 with related drugs (US label,
   Hong Kong registration).
 - **Help:** how to use it, how to prepare the file, how to read every part, limitations, and

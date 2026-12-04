@@ -24,8 +24,9 @@ describe("TypeScript engine reproduces the Python reference", () => {
     it(c.id, () => {
       const v = new Float64Array(engine.n).fill(NaN);
       c.genes.forEach((gi: number, k: number) => (v[gi] = c.values[k]));
+      const g = c.regimen;
       const r = engine.run(v, { inputType: c.input_type, subtype: c.subtype, platform: c.platform,
-        noTaxane: c.no_taxane, her2NoAntiHer2: c.her2_no_antiher2 });
+        regimen: { taxane: g.taxane, platinum: g.platinum, immunotherapy: g.immunotherapy, antiHer2: g.anti_her2 } });
       const e = c.expected;
       expect(r.withheld).toBe(e.withheld);
       for (const k of Object.keys(e.features)) close(r.features![k], e.features[k], `feature ${k}`);
@@ -35,7 +36,10 @@ describe("TypeScript engine reproduces the Python reference", () => {
       for (const k of ["lp", "p_resistance", "p_site_low", "p_site_high", "percentile_in_subtype"] as const)
         close(r.score![k], e.score[k], k);
       expect(r.score!.platform_centre).toBe(e.score.platform_centre);
+      expect(Object.keys(r.drivers!).sort()).toEqual(Object.keys(e.drivers).sort());
       for (const k of Object.keys(e.drivers)) close(r.drivers![k], e.drivers[k], `driver ${k}`);
+      expect(Object.keys(r.covariates!).sort()).toEqual(Object.keys(e.covariates).sort());
+      for (const k of Object.keys(e.covariates)) close(r.covariates![k], e.covariates[k], `covariate ${k}`);
       for (const k of Object.keys(e.modules)) close(r.modules![k], e.modules[k], `module ${k}`);
       for (const [m, x] of Object.entries<any>(e.markers)) {
         close(r.markers![m].level, x.level, `${m} level`);

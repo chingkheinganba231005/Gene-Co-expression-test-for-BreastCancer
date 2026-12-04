@@ -1,4 +1,6 @@
-"""Export the frozen Model A v1 as a static bundle for the app, plus golden test vectors.
+"""Export the frozen Model A v2 as a static bundle for the app, plus golden test vectors.
+
+Quality gate: frozen v1 gate (unchanged). Score: Model A v2. Module view: stable network-v2 programmes.
 
     python -m coexpr.app.export
 """
@@ -11,56 +13,68 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from coexpr.app.reference import FROZEN, MODULE_NAMES, Reference
+from coexpr.app.reference import ANTI_HER2, FROZEN, FROZEN_V1, MODULE_NAMES, Reference, regimen
 from coexpr.curation.gene_mapping import GeneMapper
 from coexpr.drugs.o11 import development_clinical, iter_expression
 from coexpr.preprocess.representation import length_bins, load_lengths
-from coexpr.phase2.scorer import PLATFORM_ALIAS, FrozenModel
+from coexpr.phase2.scorer import PLATFORM_ALIAS
+from coexpr.phase3.cohorts import EXPR
 
 ROOT = Path(__file__).resolve().parents[3]
 CUR = ROOT / "data" / "curation"
 OUT = ROOT / "app" / "public" / "bundle"
 FIX = ROOT / "app" / "test-fixtures"
-MODULE_COLORS = {"M1": "#5AC8FA", "M2": "#FF453A", "M3": "#FF9F0A", "M4": "#FF2D92", "M5": "#8E8E93",
-                 "M6": "#30D158", "M7": "#BF5AF2", "M8": "#5E5CE6", "M9": "#FFD60A", "M10": "#AC8E68"}
+MODULE_COLORS = {"M1": "#5AC8FA", "M3": "#FF453A", "M8": "#BF5AF2"}
+NET = ROOT / "data/processed/phase3"
+NETRES = NET / "network/all/result"
 
 
-def module_sd() -> dict:
-    c2 = FrozenModel.load(FROZEN / "C2.json")
-    G = pd.read_csv(CUR / "a_v1_gate.tsv", sep="\t", index_col=0)
+def dev_patients() -> pd.DataFrame:
+    S = pd.read_csv(CUR / "p3_samples.tsv", sep="\t", dtype={"sample": str}).set_index("sample")
+    return S[S.include]
+
+
+def module_view() -> dict:
+    """Stable network-v2 programmes: hub gene sets, platform x subtype centres and SD of the centred score."""
+    sets = json.loads((NET / "network_v2_features.json").read_text())["gene_sets"]
+    S = dev_patients()
+    H = pd.read_parquet(NET / "network_v2_hubscores.parquet").loc[S.index]
+    H.columns = [f"net_{c}" for c in H.columns]
+    cen = {}
+    for (p, sub), g in H.groupby([S.platform, S.subtype]):
+        cen.setdefault(p, {})[sub] = g.mean().to_dict()
+    sc = {sub: g.mean().to_dict() for sub, g in H.groupby(S.subtype)}
+    Hc = H - H.groupby((S.platform + "|" + S.subtype).to_numpy()).transform("mean")
+    mv = {"gene_sets": {f"net_{k}": v for k, v in sets.items()}, "names": {f"net_{k}": MODULE_NAMES[k] for k in sets},
+          "centres": cen, "subtype_centres": sc, "sd": Hc.std().to_dict(),
+          "note": "network-v2 stable modules (median bootstrap Jaccard >= 0.5); hub-score centres and SD over "
+                  f"{len(S):,} included v2 development patients"}
+    (FROZEN / "module_view.json").write_text(json.dumps(mv, indent=1))
+    return mv
+
+
+def feature_reference(ref: Reference) -> dict:
+    """Per subtype, 101 quantiles of each feature after the same platform x subtype centring the app applies
+    (score signatures as in Model A v2, programmes as in the module view)."""
+    S = dev_patients()
+    F = pd.read_parquet(NET / "features_v2.parquet").loc[S.index, ["prolif", "immune", "her2amp", "er"]]
+    H = pd.read_parquet(NET / "network_v2_hubscores.parquet").loc[S.index]
+    H.columns = [f"net_{c}" for c in H.columns]
+    spec, mv = ref.v2.spec, ref.modules
     rows = []
-    for (p, s), g in G.groupby([G.ref_platform, G.subtype]):
-        c = c2.spec["centres"].get(p, {}).get(s, c2.spec["subtype_centres"][s])
-        rows.append(g[c2.features] - pd.Series(c)[c2.features])
-    sd = pd.concat(rows).std().to_dict()
-    (FROZEN / "module_view.json").write_text(json.dumps({"sd": sd, "note": "SD of C2 features around their "
-                                                         "platform x subtype centre, 2,849 development patients"}, indent=1))
-    return sd
-
-
-def feature_reference() -> dict:
-    """Per subtype, 101 quantiles of each feature after the same platform x subtype centring the app applies.
-
-    The app uses them to say where a patient sits among development patients of the same subtype
-    (prolif and immune centred as in C1, the score; module hub scores centred as in C2, the module view)."""
-    c1 = FrozenModel.load(FROZEN / "C1.json")
-    c2 = FrozenModel.load(FROZEN / "C2.json")
-    G = pd.read_csv(CUR / "a_v1_gate.tsv", sep="\t", index_col=0)
-    rows = []
-    for (p, s), g in G.groupby([G.ref_platform, G.subtype]):
-        out = pd.DataFrame(index=g.index)
-        for m, feats in ((c1, c1.features), (c2, [f for f in c2.features if f not in c1.features])):
-            c = m.spec["centres"].get(p, {}).get(s, m.spec["subtype_centres"][s])
-            for f in feats:
-                out[f] = g[f] - c[f]
-        out["subtype"] = s
+    for (p, sub), idx in S.groupby(["platform", "subtype"]).groups.items():
+        c1 = spec["centres"].get(p, {}).get(sub, spec["subtype_centres"][sub])
+        c2 = mv["centres"].get(p, {}).get(sub, mv["subtype_centres"][sub])
+        out = F.loc[idx] - pd.Series(c1)[F.columns]
+        out = out.join(H.loc[idx] - pd.Series(c2)[H.columns])
+        out["subtype"] = sub
         rows.append(out)
     X = pd.concat(rows)
     qs = np.linspace(0, 1, 101)
-    ref = {s: {f: [round(float(v), 6) for v in np.quantile(g[f], qs)] for f in X.columns if f != "subtype"}
-           for s, g in X.groupby("subtype")}
-    return {"quantiles": ref, "patients": {s: int(n) for s, n in X.subtype.value_counts().items()},
-            "note": "quantiles (0, 0.01, ..., 1) of centred features in the 2,849 development patients, by subtype"}
+    q = {s_: {f: [round(float(v), 6) for v in np.nanquantile(g[f], qs)] for f in X.columns if f != "subtype"}
+         for s_, g in X.groupby("subtype")}
+    return {"quantiles": q, "patients": {s_: int(n) for s_, n in X.subtype.value_counts().items()},
+            "note": f"quantiles (0, 0.01, ..., 1) of centred features in the {len(X):,} v2 development patients, by subtype"}
 
 
 def universe_table() -> dict:
@@ -74,39 +88,50 @@ def universe_table() -> dict:
             "length": L.to_numpy(float).tolist(), "loglen": loglen.tolist(), "bin": b.tolist(), "centers": centers}
 
 
-def network(defn: dict) -> dict:
+def network(mv: dict) -> dict:
+    """3D map of the stable network-v2 hub genes. Edges: mean within-cohort Spearman correlation."""
     u = pd.read_csv(CUR / "gene_universe_A.tsv", sep="\t").set_index("ensembl_gene_id").symbol
-    hubs = pd.read_csv(ROOT / "data/processed/o5_centered/all/result/hubs.tsv", sep="\t").set_index("ensembl_gene_id")
-    H = pd.read_parquet(ROOT / "data/processed/features/all/hub_ranks.parquet")
-    nodes, genes = [], []
+    kme = pd.read_csv(NETRES / "kme.tsv", sep="\t").set_index("ensembl_gene_id").kME_consensus
+    sets = {k.replace("net_", ""): v for k, v in mv["gene_sets"].items()}
+    genes = [g for gs in sets.values() for g in gs]
+    S = dev_patients()
+    acc, wsum = 0, 0
+    for c, idx in S.groupby("cohort").groups.items():
+        X = pd.read_parquet(EXPR / f"{c}.parquet")
+        X = X.loc[X.index.intersection(genes), X.columns.intersection(idx.astype(str))]
+        Cm = X.T.corr(method="spearman").reindex(index=genes, columns=genes)
+        acc = acc + Cm.fillna(0) * X.shape[1]
+        wsum += X.shape[1]
+    C = acc / wsum
+    nodes = []
     rng = np.random.default_rng(3)
-    n_mod = len(defn["hub_sets"])
     golden = np.pi * (3 - np.sqrt(5))
-    for i, (m, gs) in enumerate(defn["hub_sets"].items()):
-        y = 1 - 2 * (i + 0.5) / n_mod
+    for i, (m, gs) in enumerate(sets.items()):
+        y = 1 - 2 * (i + 0.5) / len(sets)
         r = np.sqrt(1 - y * y)
-        centre = 9.5 * np.array([np.cos(golden * i) * r, y, np.sin(golden * i) * r])
-        for j, g in enumerate(gs):
+        centre = 7.0 * np.array([np.cos(golden * i) * r, y, np.sin(golden * i) * r])
+        for g in gs:
             d = rng.normal(size=3)
             d /= np.linalg.norm(d)
-            k = float(hubs.kME_consensus.get(g, 0.7))
+            k = float(kme.get(g, 0.7))
             pos = centre + d * (0.5 + 2.1 * max(0.0, 1 - k) / 0.4) * rng.uniform(0.75, 1.0)
             nodes.append({"id": g, "symbol": u.get(g, g), "module": m, "kME": round(k, 3),
                           "pos": [round(float(v), 3) for v in pos]})
-            genes.append(g)
     mod_of = {nd["id"]: nd["module"] for nd in nodes}
-    C = H[[g for g in genes if g in H.columns]].corr(method="spearman")
     edges = set()
-    for g in C.columns:
-        top = C[g].drop(g).nlargest(3)
-        for h, r in top.items():
-            same = mod_of[g] == mod_of[h]
-            if (same and r > 0.5) or r > 0.8:
+    for g in genes:
+        for h, r in C[g].drop(g).nlargest(3).items():
+            if (mod_of[g] == mod_of[h] and r > 0.5) or r > 0.8:
                 edges.add(tuple(sorted((g, h))) + (round(float(r), 3),))
     idx = {g: i for i, g in enumerate(genes)}
-    return {"modules": [{"id": m, "name": MODULE_NAMES[m], "color": MODULE_COLORS[m],
-                         "in_score": False, "hubs": len(gs)} for m, gs in defn["hub_sets"].items()],
+    return {"modules": [{"id": m, "name": MODULE_NAMES[m], "color": MODULE_COLORS[m], "hubs": len(gs)}
+                        for m, gs in sets.items()],
             "nodes": nodes, "edges": [[idx[a], idx[b], r] for a, b, r in sorted(edges)]}
+
+
+REGIMENS = {"HER2+": [regimen(anti_her2="dual"), regimen(anti_her2="tdm1"), regimen(anti_her2="none", platinum=True),
+                      regimen(taxane=False)],
+            "other": [regimen(), regimen(taxane=False), regimen(platinum=True, immunotherapy=True), regimen(platinum=True)]}
 
 
 def cases(ref: Reference) -> tuple[list, list]:
@@ -131,10 +156,11 @@ def cases(ref: Reference) -> tuple[list, list]:
             x = X[s].reindex(X.index.intersection(universe)).dropna()
             x = x.round(0) if kind == "rnaseq_counts" else x.round(4)
             sub, plat = G.loc[s, "subtype"], G.loc[s, "platform"]
-            res = ref.run(x, kind, sub, plat, no_taxane=False, her2_no_antiher2=(sub == "HER2+" and cohort == "GSE41998"))
+            pool = REGIMENS["HER2+" if sub == "HER2+" else "other"]
+            reg = pool[sum(x["subtype"] == sub for x in golden) % len(pool)]
+            res = ref.run(x, kind, sub, plat, reg)
             golden.append({"id": f"{cohort}:{s}", "input_type": kind, "subtype": sub, "platform": plat,
-                           "no_taxane": False, "her2_no_antiher2": bool(sub == "HER2+" and cohort == "GSE41998"),
-                           "genes": x.index.tolist(), "values": x.tolist(), "expected": res})
+                           "regimen": reg, "genes": x.index.tolist(), "values": x.tolist(), "expected": res})
         if cohort in demo_ids:
             col = G.loc[sel, "withheld_deployed"]
             s = col.index[col.notna()][0] if cohort == "GSE240671" else col.index[col.isna()][0]
@@ -176,27 +202,24 @@ def compact(golden: list, universe: list) -> list:
 
 
 def main() -> None:
-    if "--reference" in __import__("sys").argv:
-        (OUT / "reference.json").write_text(json.dumps(feature_reference()))
-        return
     (OUT / "demos").mkdir(parents=True, exist_ok=True)
     FIX.mkdir(parents=True, exist_ok=True)
-    sd = module_sd()
+    mv = module_view()
     ref = Reference()
-    defn = json.loads((ROOT / "data/processed/features/all/definition.json").read_text())
-    c1, c2 = ref.c1.spec, ref.c2.spec
-    model = {"version": "A_v1", "created": c1["created"],
-             "c1": {k: c1[k] for k in ("features", "coef", "cov_coef", "C", "subtype_intercepts", "tau", "centres",
-                                       "subtype_centres", "training_core", "gene_sets", "training")},
-             "c2": {k: c2[k] for k in ("features", "gene_sets", "centres", "subtype_centres")},
-             "module_sd": sd, "module_names": MODULE_NAMES, "platform_alias": PLATFORM_ALIAS}
+    spec = ref.v2.spec
+    model = {"version": "A_v2", "created": spec["created"],
+             "score": {k: spec[k] for k in ("coef", "cov_coef", "C", "subtype_intercepts", "tau", "centres",
+                                            "subtype_centres", "training_core", "training")},
+             "gene_sets": ref.sets, "modules": {k: mv[k] for k in ("gene_sets", "names", "centres", "subtype_centres", "sd")},
+             "anti_her2": list(ANTI_HER2), "platform_alias": PLATFORM_ALIAS}
     (OUT / "model.json").write_text(json.dumps(model))
-    shutil.copy(FROZEN / "gate.json", OUT / "gate.json")
-    shutil.copy(FROZEN / "markers.json", OUT / "markers.json")
+    shutil.copy(FROZEN_V1 / "gate.json", OUT / "gate.json")
+    shutil.copy(FROZEN_V1 / "markers.json", OUT / "markers.json")
+    defn = json.loads((ROOT / "data/processed/features/all/definition.json").read_text())
     (OUT / "coherence.json").write_text(json.dumps(defn["coherence"]))
     (OUT / "universe.json").write_text(json.dumps(universe_table()))
-    (OUT / "reference.json").write_text(json.dumps(feature_reference()))
-    (OUT / "network.json").write_text(json.dumps(network(defn)))
+    (OUT / "reference.json").write_text(json.dumps(clean(feature_reference(ref))))
+    (OUT / "network.json").write_text(json.dumps(network(mv)))
     golden, demos = cases(ref)
     (OUT / "demos.json").write_text(json.dumps(demos, indent=1))
     golden = compact(golden, ref.universe)
@@ -204,7 +227,7 @@ def main() -> None:
     print(len(golden), "golden cases;", [d["title"] for d in demos])
     for g in golden:
         e = g["expected"]
-        print(g["id"], g["input_type"], e.get("withheld"), round(e.get("score", {}).get("p_resistance", np.nan), 3))
+        print(g["id"], g["input_type"], g["regimen"], e.get("withheld"), round(e.get("score", {}).get("p_resistance", np.nan), 3))
 
 
 if __name__ == "__main__":

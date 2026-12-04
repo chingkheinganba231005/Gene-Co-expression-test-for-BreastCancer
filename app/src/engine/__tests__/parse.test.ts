@@ -18,7 +18,7 @@ it("demo files parse and give the same result as the golden path", () => {
     expect(t.idKind).toBe("ensembl");
     expect(t.guess).toBe(d.input_type === "rnaseq_counts" ? "rnaseq_counts" : "microarray_log2");
     const r = engine.run(t.values(0), { inputType: d.input_type, subtype: d.subtype, platform: d.platform,
-      noTaxane: false, her2NoAntiHer2: false }, t.inputMin(0));
+      regimen: { taxane: true, platinum: false, immunotherapy: false, antiHer2: "single" } }, t.inputMin(0));
     expect(r.score!.p_resistance).toBeGreaterThan(0);
   }
 });
@@ -31,6 +31,6 @@ it("symbol-keyed CSV with two samples maps to the universe", () => {
   expect(t.idKind).toBe("symbol");
   expect(t.samples).toEqual(["a", "b"]);
   const r = engine.run(t.values(1), { inputType: "rnaseq_counts", subtype: c.subtype, platform: c.platform,
-    noTaxane: false, her2NoAntiHer2: false });
+    regimen: { taxane: true, platinum: false, immunotherapy: false, antiHer2: "single" } });
   expect(Math.abs(r.score!.p_resistance - c.expected.score.p_resistance)).toBeLessThan(0.02);
 });

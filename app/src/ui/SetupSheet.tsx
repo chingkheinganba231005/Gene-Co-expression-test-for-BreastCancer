@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import type { ParsedTable } from "../engine/parse";
-import { PLATFORM_LABEL, type InputType, type Subtype } from "../engine/types";
+import { PLATFORM_LABEL, type AntiHer2, type InputType, type Regimen, type Subtype } from "../engine/types";
+import { ANTI_HER2_LABEL } from "../text";
 import { Button, Info, Segmented, Sheet, Toggle, spring } from "./controls";
 
 export interface Setup {
@@ -9,8 +10,7 @@ export interface Setup {
   subtype: Subtype;
   inputType: InputType;
   platform: string;
-  taxane: boolean;
-  antiHer2: boolean;
+  regimen: Regimen;
 }
 
 type DataKind = "counts" | "log2" | "array";
@@ -21,7 +21,8 @@ export default function SetupSheet({ table, onClose, onAnalyse }: {
   table: { t: ParsedTable; name: string; preset?: Partial<Setup> } | null;
   onClose: () => void; onAnalyse: (s: Setup) => void;
 }) {
-  const [s, set] = useState<Setup>({ sample: 0, subtype: "HR+/HER2-", inputType: "rnaseq_counts", platform: "RNA-seq", taxane: true, antiHer2: true });
+  const [s, set] = useState<Setup>({ sample: 0, subtype: "HR+/HER2-", inputType: "rnaseq_counts", platform: "RNA-seq",
+    regimen: { taxane: true, platinum: false, immunotherapy: false, antiHer2: "single" } });
   useEffect(() => {
     if (!table) return;
     const it = table.preset?.inputType ?? table.t.guess;
@@ -86,15 +87,21 @@ export default function SetupSheet({ table, onClose, onAnalyse }: {
 
           <div className="field">
             <div className="field-label">Planned treatment <Info label="About the treatment">
-              The chemotherapy planned before surgery. Taxanes are paclitaxel and docetaxel.
-              Anti-HER2 drugs include trastuzumab and pertuzumab. Both change the expected chance, because patients
-              without them had residual disease more often in the training data.
+              The drugs planned before surgery. Taxanes are paclitaxel and docetaxel; platinum drugs are carboplatin and
+              cisplatin; immunotherapy means a checkpoint drug such as pembrolizumab. Each changes the expected chance,
+              because response rates differed with them in the training studies.
             </Info></div>
-            <Toggle label="Taxane in the regimen" on={s.taxane} onChange={(v) => set({ ...s, taxane: v })} />
+            <Toggle label="Taxane" on={s.regimen.taxane} onChange={(v) => set({ ...s, regimen: { ...s.regimen, taxane: v } })} />
+            <Toggle label="Platinum" on={s.regimen.platinum} onChange={(v) => set({ ...s, regimen: { ...s.regimen, platinum: v } })} />
+            <Toggle label="Immunotherapy" on={s.regimen.immunotherapy} onChange={(v) => set({ ...s, regimen: { ...s.regimen, immunotherapy: v } })} />
             <AnimatePresence initial={false}>
               {s.subtype === "HER2+" && (
                 <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} style={{ overflow: "hidden" }}>
-                  <Toggle label="Anti-HER2 therapy" on={s.antiHer2} onChange={(v) => set({ ...s, antiHer2: v })} />
+                  <div className="field-label" style={{ marginTop: 10 }}>Anti-HER2 therapy</div>
+                  <select className="native" value={s.regimen.antiHer2} aria-label="Anti-HER2 therapy"
+                    onChange={(e) => set({ ...s, regimen: { ...s.regimen, antiHer2: e.target.value as AntiHer2 } })}>
+                    {(["single", "dual", "tdm1", "none"] as AntiHer2[]).map((k) => <option key={k} value={k}>{ANTI_HER2_LABEL[k]}</option>)}
+                  </select>
                 </motion.div>
               )}
             </AnimatePresence>
