@@ -22,29 +22,30 @@ const DURATION = 81.6;
 const APP_MAIN = 445, DEMO_SPLIT = T.demo[0] + APP_MAIN / 30; // main recording, then the withheld clip
 // Captions. *word* = highlighted. [start, end, text]
 const CAPS = [
-  [9.8, 13.2, 'Every biopsy carries a readout of about *20,000* genes.'],
-  [13.2, 16.7, 'Some are switched *on*. Some are switched *off*.'],
-  [17.0, 20.4, 'Genes that rise and fall *together* usually work together.'],
-  [20.4, 24.4, 'So I used *WGCNA* to map those teams across thousands of tumours.'],
-  [24.4, 28.7, 'Immune cells. Cell division. Interferon. Each *colour* is one team.'],
-  [29.0, 32.4, 'I trained it on *4,305 patients* from 24 public studies.'],
-  [32.4, 35.9, 'Each study was *held out* once and predicted by a model that never saw it.'],
-  [36.2, 39.6, 'A *machine learning* model weighs four gene signals...'],
-  [39.6, 42.0, '...and turns them into *one number*.'],
-  [42.0, 45.5, 'Then it shows its working: what pushed the number *up*, and what pulled it *down*.'],
-  [45.8, 48.9, 'I built all of it into a free web app called *Genesis*.'],
-  [48.9, 51.6, 'Load one sample. Everything runs *in your browser*.'],
-  [51.6, 54.7, 'It gives a score, then shows *which signals* moved it.'],
-  [54.7, 58.6, 'You can spin the *co-expression network* in 3D.'],
-  [58.6, 60.4, 'It checks six *treatment markers* too.'],
-  [60.6, 64.7, 'And if a sample looks unlike anything it trained on, it ~refuses~ to guess.'],
-  [65.0, 68.0, 'Before the final test, I *locked* the model and wrote down what counts as a pass.'],
-  [68.0, 70.6, 'Then I tested it *once*, on 141 patients it had never seen.'],
-  [70.6, 72.9, 'It *beat chance*. It ~missed~ the stricter target I set myself.'],
-  [72.9, 74.4, 'That part is in the paper too.'],
+  [9.8, 13.2, 'From a biopsy you can measure how active about 20,000 genes are.'],
+  [13.2, 16.7, 'In any one tumour, some of them are very active and some are almost silent.'],
+  [17.0, 20.4, 'Genes that go up and down together usually take part in the same process.'],
+  [20.4, 24.4, 'I used WGCNA to find these groups of genes across thousands of tumours.'],
+  [24.4, 28.7, 'The app shows the three most stable groups: immune cells, cell division and interferon.'],
+  [29.0, 32.4, 'The data came from 4,305 patients in 24 public studies.'],
+  [32.4, 35.9, 'To test it fairly, I left out one study at a time and predicted it from the rest.'],
+  [36.2, 39.6, 'The model itself is a fairly simple logistic regression on four gene scores.'],
+  [39.6, 42.0, 'It estimates the chance that some cancer is left after chemo.'],
+  [42.0, 45.5, 'It also shows how much each score moved that chance, up or down.'],
+  [45.8, 48.9, 'I put everything into a free web app, which I called Genesis.'],
+  [48.9, 51.6, 'You load one sample and it runs in your browser.'],
+  [51.6, 54.7, 'You get the score and the reasons behind it.'],
+  [54.7, 58.6, 'You can also rotate the co-expression network in 3D.'],
+  [58.6, 60.4, 'And look at six treatment markers.'],
+  [60.6, 64.7, 'If a sample doesn\u2019t look like anything it was trained on, it won\u2019t give a score.'],
+  [65.0, 68.0, 'Before the final test, I froze the model and wrote down what would count as a pass.'],
+  [68.0, 70.6, 'Then I tested it once on 141 new patients.'],
+  [70.6, 72.9, 'It did better than chance, but it didn\u2019t reach the target I had set.'],
+  [72.9, 74.4, 'I\u2019ve reported that in the paper as well.'],
 ];
-const HOOK = [[0.35, 'Same cancer.', 200, 84, 3.5], [1.55, 'Same chemo.', 300, 84, 3.5], [3.9, 'Completely *different* ending.', 940, 66, 5.9],
-  [6.3, 'What if the tumour’s genes', 500, 70, 9.2], [6.85, 'could tell us *first*?', 590, 70, 9.2]];
+const HOOK = [[0.4, 'Chemo before surgery works really well for some breast cancers.', 180, 52, 3.6],
+  [3.9, 'For others, a lot of the tumour is still there at the operation.', 880, 50, 6.0],
+  [6.4, 'I wanted to find out whether the tumour\u2019s genes could predict this before treatment starts.', 500, 52, 9.2]];
 
 // ---------------- helpers ----------------
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -289,20 +290,18 @@ function layout(toks, font, maxW) { ctx.font = font; const lines = [[]]; let lw 
   for (const tk of toks) { const w = ctx.measureText(tk.w).width; if (lw + w > maxW && lines.at(-1).length) { lines.push([]); lw = 0; } lines.at(-1).push({ ...tk, wd: w }); lw += w + sp; }
   return { lines, sp }; }
 function kinetic(s, t0, t, y, size, opts = {}) {
-  const font = `${opts.weight || 800} ${size}px ${FD}`; const { lines, sp } = layout(tokens(s), font, opts.maxW || 940);
-  ctx.font = font; ctx.textBaseline = 'alphabetic'; let idx = 0; const lh = size * 1.18;
+  const font = `${opts.weight || 700} ${size}px ${opts.fam || F}`; const { lines, sp } = layout(tokens(s), font, opts.maxW || 940);
+  ctx.font = font; ctx.textBaseline = 'alphabetic'; const lh = size * 1.25;
   const y0 = opts.anchor === 'bottom' ? y - (lines.length - 1) * lh : y;
-  lines.forEach((ln, li) => { const tw = ln.reduce((s, w) => s + w.wd, 0) + sp * (ln.length - 1); let x = 540 - tw / 2;
-    for (const tk of ln) { const k = clamp((t - t0 - idx * (opts.stagger ?? 0.07)) / 0.22); idx++;
-      if (k > 0) { ctx.save(); const e = eo(k); ctx.globalAlpha = ctx.globalAlpha * e * (opts.alpha ?? 1); ctx.translate(x + tk.wd / 2, y0 + li * lh); ctx.scale(0.7 + 0.3 * e + 0.06 * Math.sin(Math.PI * k), 0.7 + 0.3 * e + 0.06 * Math.sin(Math.PI * k));
-        ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 14; const hc = tk.h === 'warm' ? '#ff7a3d' : (opts.hl || '#5AC8FA'); ctx.fillStyle = tk.h ? hc : (opts.color || '#fff');
-        if (tk.h) { ctx.shadowColor = hc; ctx.shadowBlur = 24; }
-        ctx.textAlign = 'center'; ctx.fillText(tk.w, 0, 0); ctx.restore(); }
-      x += tk.wd + sp; } });
+  const e = eo(clamp((t - t0) / 0.4)); if (e <= 0) return;
+  ctx.save(); ctx.globalAlpha = ctx.globalAlpha * e; ctx.textAlign = 'center'; ctx.fillStyle = opts.color || '#fff';
+  ctx.shadowColor = 'rgba(0,0,0,.75)'; ctx.shadowBlur = 12;
+  lines.forEach((ln, li) => ctx.fillText(ln.map(w => w.w).join(' '), 540, y0 + li * lh + (1 - e) * 10));
+  ctx.restore();
 }
 function captions(t) {
   for (const [a, b, s] of CAPS) { if (t < a || t > b) continue; const out = clamp((b - t) / 0.2);
-    ctx.save(); ctx.globalAlpha = out; bottomShade(1); kinetic(s, a, t, 985, 50, { anchor: 'bottom', stagger: 0.055 }); ctx.restore(); }
+    ctx.save(); ctx.globalAlpha = out; bottomShade(1); kinetic(s, a, t, 990, 44, { anchor: 'bottom', weight: 600 }); ctx.restore(); }
 }
 function label(txt, x, y, color, a, size = 26, sub) {
   if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.font = `700 ${size}px ${F}`; const w = ctx.measureText(txt).width;
@@ -317,9 +316,9 @@ function flash(t) { let a = 0; for (const s of [T.dna[0], T.net[0], T.data[0], T
 function overlay(t, extra) {
   const inS = k => t >= T[k][0] && t < T[k][1];
   if (inS('hook')) {
-    for (const [a, s, y, size, fe] of HOOK) { ctx.save(); ctx.globalAlpha = 1 - p(t, fe, 0.35); kinetic(s, a, t, y, size, { hl: '#ff7a3d', stagger: 0.09 }); ctx.restore(); }
+    for (const [a, s, y, size, fe] of HOOK) { ctx.save(); ctx.globalAlpha = 1 - p(t, fe, 0.35); kinetic(s, a, t, y, size, { weight: 700, maxW: 900 }); ctx.restore(); }
     tag(t, 'Breast cancer · chemo before surgery', 60, 90, p(t, 0.2, 0.6) * (1 - p(t, 3.4, 0.4)));
-    if (t > 4.2 && t < 6.2) { const a = p(t, 4.3, 0.4) * (1 - p(t, 5.8, 0.3)); label('No cancer left', 250, 800, '#2ee6b6', a); label('Cancer survives', 830, 800, '#ff7a3d', a); }
+    if (t > 4.2 && t < 6.2) { const a = p(t, 4.3, 0.4) * (1 - p(t, 5.8, 0.3)); label('No cancer left at surgery', 250, 780, '#2ee6b6', a, 22); label('Cancer still there', 830, 780, '#ff7a3d', a, 22); }
   }
   if (inS('net')) { const lt = t - T.net[0]; const a = p(lt, 7.3, 0.6) * (1 - p(t, T.net[1] - 0.4, 0.3));
     MODS.slice(0, 3).forEach((m, i) => { const [x, y] = proj(m.c.clone().add(new THREE.Vector3(0, 2.1, 0))); label(m.name, x, y, '#' + m.col.getHexString(), a * p(lt, 7.3 + i * 0.5, 0.5)); });
@@ -346,7 +345,7 @@ function overlay(t, extra) {
       const val = lt < 6.6 ? 60 * dk : lerp(60, 33, eio((lt - 6.6) / 2.4)); const g = ctx.createLinearGradient(cx - r, cy, cx + r, cy); g.addColorStop(0, '#2f7dff'); g.addColorStop(1, '#5AC8FA');
       ctx.strokeStyle = g; ctx.shadowColor = '#5AC8FA'; ctx.shadowBlur = 24; ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI * 0.75, Math.PI * 0.75 + Math.PI * 1.5 * val / 100); ctx.stroke();
       ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = `800 ${r * 0.62}px ${FD}`; ctx.fillText(Math.round(val) + '%', cx, cy + r * 0.2);
-      ctx.font = `500 ${r * 0.14}px ${F}`; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillText('chance some cancer survives', cx, cy + r * 0.48); ctx.restore(); }
+      ctx.font = `500 ${r * 0.14}px ${F}`; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillText('chance of residual disease', cx, cy + r * 0.48); ctx.restore(); }
     // what moved the number
     const rows = [['Starting point', 'average for this subtype', '60%', '#8e8e93', 0], ['Cell division', 'very high in this tumour', '−10 pts', '#FF453A', -10], ['Immune activity', 'very high in this tumour', '−17 pts', '#5AC8FA', -17]];
     rows.forEach(([n, sub, v, c], i) => { const st = 6.4 + i * 0.75, a = p(lt, st, 0.4) * fo; if (a <= 0) return; const y = 440 + i * 92;
@@ -356,7 +355,7 @@ function overlay(t, extra) {
     if (lt > 5.8) { ctx.save(); ctx.globalAlpha = p(lt, 6.0, 0.4) * fo; ctx.font = `700 24px ${F}`; ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillText('WHAT MOVED THE NUMBER', 172, 420); ctx.restore(); }
     ctx.save(); ctx.globalAlpha = p(lt, 6.6, 0.4) * fo * 0.6; ctx.font = `500 18px ${F}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('Real output for a public TNBC sample (GEO GSE341672)', 540, 735); ctx.restore();
   }
-  if (inS('demo')) { tag(t, t < DEMO_SPLIT ? 'Genesis · real screen recording' : 'Genesis · a sample it won’t score', 60, 90, p(t, T.demo[0] + 0.4, 0.5) * (1 - p(t, T.demo[1] - 0.4, 0.3))); }
+  if (inS('demo')) { tag(t, t < DEMO_SPLIT ? 'Screen recording of the app' : 'A sample the app won’t score', 60, 90, p(t, T.demo[0] + 0.4, 0.5) * (1 - p(t, T.demo[1] - 0.4, 0.3))); }
   if (inS('test')) { const lt = t - T.test[0]; const fo = 1 - p(t, T.test[1] - 0.35, 0.3);
     // padlock
     const la = p(lt, 0.2, 0.5) * (1 - p(lt, 2.8, 0.4)); if (la > 0) { ctx.save(); ctx.globalAlpha = la; const cx = 540, cy = 430, sc = 2.2; ctx.translate(cx, cy); ctx.scale(sc, sc);
@@ -364,14 +363,14 @@ function overlay(t, extra) {
       ctx.beginPath(); ctx.moveTo(-28, -10); ctx.lineTo(-28, -40 - sh); ctx.arc(0, -40 - sh, 28, Math.PI, 0); ctx.lineTo(28, -30 - sh); ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(-46, -12, 92, 76, 12); ctx.fill(); ctx.fillStyle = '#03050a'; ctx.beginPath(); ctx.arc(0, 18, 10, 0, 7); ctx.fill(); ctx.fillRect(-4, 20, 8, 22); ctx.restore();
       ctx.save(); ctx.globalAlpha = la * p(lt, 1.3, 0.4); ctx.textAlign = 'center'; ctx.font = `600 26px ${F}`; ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillText('Model frozen 22:45  ·  tested once 22:51', 540, 640); ctx.restore(); }
-    if (extra.test) { label('Beat chance  ✓', 300, 200, '#5AC8FA', fo * p(lt, 5.6, 0.4), 28);
-      label('Stricter target  ✗', 780, 200, '#ff7a3d', fo * p(lt, 6.2, 0.4), 28); }
-    tag(t, 'The honest part', 60, 90, p(lt, 0.3, 0.5) * fo);
+    if (extra.test) { label('Better than chance  ✓', 300, 200, '#5AC8FA', fo * p(lt, 5.6, 0.4), 28);
+      label('Pre-set target  ✗', 780, 200, '#ff7a3d', fo * p(lt, 6.2, 0.4), 28); }
+    tag(t, 'The final test', 60, 90, p(lt, 0.3, 0.5) * fo);
   }
   if (t >= T.end[0]) { const lt = t - T.end[0];
     ctx.save(); ctx.fillStyle = `rgba(3,5,10,${0.55 * p(lt, 0, 0.6)})`; ctx.fillRect(0, 0, W, H); ctx.restore();
-    kinetic('Gene Co-expression Test', 0.2, lt, 380, 76, { stagger: 0.08 });
-    kinetic('for *Breast Cancer*', 0.45, lt, 470, 76, { stagger: 0.08 });
+    kinetic('Gene Co-expression Test', 0.2, lt, 380, 72, { fam: FD, weight: 800 });
+    kinetic('for Breast Cancer', 0.45, lt, 470, 72, { fam: FD, weight: 800 });
     ctx.save(); ctx.globalAlpha = p(lt, 1.4, 0.5); ctx.textAlign = 'center'; ctx.font = `600 32px ${F}`; ctx.fillStyle = '#fff';
     ctx.fillText('Open source  ·  free app  ·  preprint on medRxiv', 540, 570); ctx.fillStyle = '#5AC8FA'; ctx.fillText('Links in the post', 540, 618); ctx.restore();
     ctx.save(); ctx.globalAlpha = p(lt, 2.2, 0.5); ctx.textAlign = 'center'; ctx.font = `700 34px ${F}`; ctx.fillStyle = '#fff'; ctx.fillText('Chingkheinganba Raj Kumar', 540, 740); ctx.restore();
