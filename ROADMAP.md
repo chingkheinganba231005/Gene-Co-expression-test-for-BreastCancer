@@ -434,7 +434,11 @@ Not in Phase 3: changing Model A v1, or calling anything here clinical before P3
 
 ## LATER
 
-- **Cell-line module–drug associations** (DepMap / GDSC / PRISM), deferred from O11.
+- **Cell-line module–drug associations — done** (`docs/CL_protocol.md`, `docs/reports/CL_drug_associations.md`).
+  61 breast lines, GDSC2 + PRISM. H1 (HER2 amplicon → lapatinib) passed in GDSC2 (ρ −0.57), not
+  replicated in PRISM (21 lines); H2–H5 (palbociclib, taxanes, epirubicin) not supported. By the
+  declared rule nothing is cited in the app. Exploratory leads: basal-like lines → DNA-damage-checkpoint
+  inhibitors; HER2-amplified → afatinib, alpelisib.
 
 - **Model B (relapse) — development done, not accepted** (`docs/MB_protocol.md`,
   `docs/reports/MB_development.md`). SCAN-B (2,893 patients, 155 relapses) and TCGA-BRCA (903,
