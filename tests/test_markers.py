@@ -6,6 +6,8 @@ from coexpr.drugs.o11 import CUR, FROZEN, MarkerLayer, ROOT
 
 
 @pytest.mark.skipif(not (FROZEN / "markers.json").exists(), reason="frozen marker reference not built")
+@pytest.mark.skipif(not (ROOT / "data/processed/counts_ensembl/GSE240671.parquet").exists(),
+                    reason="processed counts_ensembl parquet not downloaded yet")
 def test_marker_layer_reproduces_stored_levels_one_sample_at_a_time():
     L = pd.read_csv(CUR / "o11_markers.tsv", sep="\t", index_col=0)
     ml = MarkerLayer.load()

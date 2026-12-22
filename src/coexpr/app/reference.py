@@ -38,7 +38,11 @@ class Reference:
         self.v2 = FrozenModelV2.load(FROZEN / "A_v2.json")
         self.gate = json.loads((FROZEN_V1 / "gate.json").read_text())
         self.gate_sets = json.loads((FROZEN_V1 / "C2.json").read_text())["gene_sets"]
-        self.cohdef = json.loads((ROOT / self.gate["coherence_definition"]).read_text())["coherence"]
+        coh_path = ROOT / self.gate["coherence_definition"]
+        if coh_path.exists():
+            self.cohdef = json.loads(coh_path.read_text())["coherence"]
+        else:
+            self.cohdef = json.loads((ROOT / "app/public/bundle/coherence.json").read_text())
         self.markers = MarkerLayer.load()
         self.universe = self.v2.universe
         mv = FROZEN / "module_view.json"

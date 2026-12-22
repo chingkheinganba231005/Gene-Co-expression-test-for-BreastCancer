@@ -14,8 +14,12 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 def load_lengths() -> pd.Series:
-    return pd.read_csv(ROOT / "data/reference/ensembl116_gene_lengths.tsv", sep="\t",
-                       index_col=0).union_exon_length
+    p = ROOT / "data/reference/ensembl116_gene_lengths.tsv"
+    if p.exists():
+        return pd.read_csv(p, sep="\t", index_col=0).union_exon_length
+    import json
+    u = json.loads((ROOT / "app/public/bundle/universe.json").read_text())
+    return pd.Series(u["length"], index=u["ensembl"], name="union_exon_length")
 
 
 def length_normalize(counts: pd.DataFrame, lengths: pd.Series) -> pd.DataFrame:
