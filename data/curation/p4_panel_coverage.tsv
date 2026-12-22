@@ -1,0 +1,26 @@
+cohort	platform	input_type	samples	panel_genes_present
+GSE123845	RNA-seq	rnaseq_log2	112	124/124
+GSE163882	RNA-seq	rnaseq_cpm_log2	218	124/124
+GSE164458	RNA-seq log2	rnaseq_log2	479	124/124
+GSE16446	GPL570	microarray_log2	120	123/124
+GSE192341	RNA-seq	rnaseq_cpm_log2	87	124/124
+GSE20194	GPL96	microarray_log2	278	115/124
+GSE20271	GPL96	microarray_log2	178	115/124
+GSE22093	GPL96	microarray_log2	103	115/124
+GSE231629	GPL570	microarray_log2	109	123/124
+GSE23988	GPL96	microarray_log2	61	115/124
+GSE240671	RNA-seq	rnaseq_cpm_log2	112	124/124
+GSE243375	RNA-seq	rnaseq_cpm_log2	130	124/124
+GSE25066	GPL96	microarray_log2	508	115/124
+GSE280902	RNA-seq	rnaseq_cpm_log2	55	124/124
+GSE32646	GPL570	microarray_log2	115	123/124
+GSE34138	GPL6884	microarray_log2	178	119/124
+GSE341672	RNA-seq	rnaseq_cpm_log2	160	124/124
+GSE37946	GPL96	microarray_log2	50	115/124
+GSE41656	GPL6884	microarray_log2	60	119/124
+GSE41998	GPL571	microarray_log2	253	115/124
+GSE42822	GPL96	microarray_log2	91	115/124
+GSE4779	GPL1352	microarray_log2	102	124/124
+GSE50948	GPL570	microarray_log2	156	123/124
+GSE66305	GPL570	microarray_log2	88	123/124
+I-SPY2	Agilent	microarray_log2	987	124/124
